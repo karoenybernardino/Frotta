@@ -31,8 +31,8 @@ describe("gerarArquivo", () => {
   });
 
   it("campo faltando: erro com linha e campo, e nenhum byte", () => {
-    const [primeiro] = fixture("994");
-    const { renavam: _, ...semRenavam } = primeiro!;
+    const semRenavam = { ...fixture("994")[0]! };
+    delete semRenavam.renavam;
     const { bytes, erros } = gerarArquivo("994", [semRenavam], "202601", LAYOUT_2026);
     expect(bytes.length).toBe(0);
     expect(erros).toMatchObject([{ codigo: "VAZIO", tabela: "994", linha: 1, campo: "renavam" }]);

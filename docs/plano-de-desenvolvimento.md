@@ -57,7 +57,7 @@ Planos executáveis já escritos: [Etapa 0](fases/etapa-0-fundacao.md) e [Etapa 
 
 ## 4. Etapas
 
-**Situação em 11/12/2026:** Etapa 0 em revisão no PR #1 (`karoenybernardino/Frotta`, privado). Próxima: Etapa 1 (núcleo do SIM), que não precisa de banco.
+**Situação em 11/12/2026:** Etapa 0 concluída (PR #1, no `main`). Etapa 1 (núcleo do SIM) com código e testes prontos na branch `etapa-1`; faltam a conferência do layout contra o PDF e o teste da amostra no PGI de um município.
 
 Cada etapa é um ou mais planos próprios, escritos quando a anterior fecha (escrever todos agora produz plano velho). Tamanho: P, M ou G, relativo entre elas; sem prazo em dias porque não medi ritmo.
 
