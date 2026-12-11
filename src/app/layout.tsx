@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow, Sora } from "next/font/google";
+import { headers } from "next/headers";
+import { scriptTema } from "@/lib/tema";
 import "./globals.css";
 
 const sora = Sora({ variable: "--font-sora", subsets: ["latin"], weight: ["400", "600", "700"] });
@@ -10,10 +12,14 @@ export const metadata: Metadata = {
   description: "Gestão de frota para Prefeituras e Câmaras do Ceará",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
-  // Escuro é o padrão do web; a escolha gravada e o "seguir o aparelho" entram na Task 3.
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Nonce da CSP, gerado no src/proxy.ts. Ler o cabeçalho torna toda página dinâmica.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
-    <html lang="pt-BR" data-tema="escuro" className={`${sora.variable} ${barlow.variable}`}>
+    <html lang="pt-BR" data-tema="escuro" className={`${sora.variable} ${barlow.variable}`} suppressHydrationWarning>
+      <head>
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: scriptTema }} />
+      </head>
       <body>{children}</body>
     </html>
   );
