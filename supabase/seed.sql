@@ -1,0 +1,2 @@
+-- Dados fictícios de teste. Nenhum dado pessoal real (regra 3 do CLAUDE.md).
+-- Vazio na Etapa 0: as tabelas de negócio nascem na Etapa 2.
