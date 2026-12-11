@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { conferirArquivo } from "./conferir.ts";
 import { gerarArquivo } from "./gerar.ts";
 import { LAYOUT_2026 } from "./layout-2026.ts";
 import type { CodigoTabela, Registro } from "./tipos.ts";
@@ -46,6 +47,22 @@ describe("gerarArquivo", () => {
       ["REFERENCIA", 2],
       ["REFERENCIA", 3],
     ]);
+  });
+
+  it.each(TABELAS)("saída da %s com textos hostis passa no conferidor independente", (t) => {
+    const hostil = 'Olá, "mundo"\r\nçº – 😀, fim';
+    const textosLivres = LAYOUT_2026.tabelas[t].campos.filter((c) => c.tipo === "C" && c.tamanho.modo === "max" && c.tamanho.n >= 30);
+    const registros = fixture(t).map((r) => ({ ...r, ...Object.fromEntries(textosLivres.map((c) => [c.nome, hostil])) }));
+    const { nome, bytes, erros } = gerarArquivo(t, registros, "202601", LAYOUT_2026);
+    expect(erros).toEqual([]);
+    expect(conferirArquivo(nome, bytes, "202601", LAYOUT_2026)).toEqual([]);
+  });
+
+  it("arquivo grande (6.000 linhas) passa no conferidor", () => {
+    const registros = Array.from({ length: 6000 }, () => fixture("994")[0]!);
+    const { nome, bytes } = gerarArquivo("994", registros, "202601", LAYOUT_2026);
+    expect(bytes.length).toBeGreaterThan(1_000_000);
+    expect(conferirArquivo(nome, bytes, "202601", LAYOUT_2026)).toEqual([]);
   });
 
   it("lista vazia: sem bytes e sem erro", () => {
