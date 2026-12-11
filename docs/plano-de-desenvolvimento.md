@@ -375,7 +375,7 @@ Feito significa: critério da etapa provado com saída real, revisões resolvida
 5. O prefeito precisa aprovar o fechamento? (proposta: não na v1; só registra quem fechou.)
 6. ~~Escuro como padrão no web~~ **Decidido:** sim, aprovado com as telas.
 7. DPO, advogado e pentest.
-8. Docker nesta máquina.
+8. ~~Docker nesta máquina~~ **Decidido (11/12/2026):** sem Docker. A responsável vê o sistema só no fim, funcionando. Até lá, banco e telas com dados são testados no CI (Supabase local do GitHub). Supabase e Vercel de verdade só na Etapa 7.
 9. Manter ou tirar o portal do posto no computador (P01 a P03), agora que o posto usa o app (decidir antes da 8b).
 10. Modelo de ofício da entidade, para ajustar o papel timbrado (antes da 2e).
 11. E-mail e WhatsApp de contato do site (antes da 7c).
