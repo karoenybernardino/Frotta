@@ -1,5 +1,7 @@
 # Fundação — Plano de implementação (Etapa 0)
 
+**Situação (11/12/2026):** Tasks 1 a 6 feitas na branch `etapa-0`, PR #1 no repositório privado `karoenybernardino/Frotta`. Diferenças em relação ao texto abaixo: sem `zod`, `@supabase/ssr` e `fflate` por enquanto (entram quando forem usados); componentes em `PascalCase` (`Botao.tsx`, `Campo.tsx`, `Painel.tsx`); sem variante "vidro" no painel, porque o web não usa vidro (`DESIGN_SYSTEM.md`, 05); `politicaCsp` fica em `src/lib/csp.ts`; tokens copiados de `docs/telas/base.css`. Sem Docker na máquina: pgTAP só no CI. Graphify (Task 7, Step 1) não rodado.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** repositório com app vazio, CI que barra erro, tema claro e escuro, CSP e convenção de RLS, portados do LicCONT, sem tela nem tabela de negócio.

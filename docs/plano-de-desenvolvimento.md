@@ -57,6 +57,8 @@ Planos executáveis já escritos: [Etapa 0](fases/etapa-0-fundacao.md) e [Etapa 
 
 ## 4. Etapas
 
+**Situação em 11/12/2026:** Etapa 0 em revisão no PR #1 (`karoenybernardino/Frotta`, privado). Próxima: Etapa 1 (núcleo do SIM), que não precisa de banco.
+
 Cada etapa é um ou mais planos próprios, escritos quando a anterior fecha (escrever todos agora produz plano velho). Tamanho: P, M ou G, relativo entre elas; sem prazo em dias porque não medi ritmo.
 
 | Etapa | Entrega | Pronta quando | Depende de | Tam. |
@@ -375,7 +377,7 @@ Feito significa: critério da etapa provado com saída real, revisões resolvida
 5. O prefeito precisa aprovar o fechamento? (proposta: não na v1; só registra quem fechou.)
 6. ~~Escuro como padrão no web~~ **Decidido:** sim, aprovado com as telas.
 7. DPO, advogado e pentest.
-8. Docker nesta máquina.
+8. ~~Docker nesta máquina~~ **Decidido (11/12/2026):** sem Docker. A responsável vê o sistema só no fim, funcionando. Até lá, banco e telas com dados são testados no CI (Supabase local do GitHub). Supabase e Vercel de verdade só na Etapa 7.
 9. Manter ou tirar o portal do posto no computador (P01 a P03), agora que o posto usa o app (decidir antes da 8b).
 10. Modelo de ofício da entidade, para ajustar o papel timbrado (antes da 2e).
 11. E-mail e WhatsApp de contato do site (antes da 7c).

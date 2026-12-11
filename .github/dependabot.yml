@@ -1,0 +1,34 @@
+# Regra em docs/plano-de-desenvolvimento.md (seção 9); mesma regra do LicCONT:
+# bibliotecas do app: major ignorada; patch e minor num só PR por semana.
+# Ações do GitHub: todas as atualizações (inclusive major) num só PR.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Fortaleza
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      npm-pequenas:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Fortaleza
+    cooldown:
+      default-days: 7
+    # Ações: sem ignorar major; tudo num único PR, revisado antes do piloto.
+    groups:
+      acoes-github:
+        patterns: ["*"]
