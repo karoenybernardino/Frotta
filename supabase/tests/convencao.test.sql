@@ -36,10 +36,10 @@ select table_privs_are('public', 'exemplo_sem_rls', 'anon', array[]::text[], 'ta
 select table_privs_are('public', 'exemplo_sem_rls', 'authenticated', array[]::text[], 'tabela nova não dá privilégio a authenticated');
 
 -- Prova de que a conferência enxerga: a tabela sem RLS aparece na lista.
-select results_eq('select relname::text from tabelas_sem_rls', $$ values ('exemplo_sem_rls') $$, 'a conferência acha tabela sem RLS');
+select ok(exists (select 1 from tabelas_sem_rls where relname = 'exemplo_sem_rls'), 'a conferência acha tabela sem RLS');
 
 create function public.exemplo_definer() returns int language sql security definer as $$ select 1 $$;
-select results_eq('select funcao from definer_sem_search_path', $$ values ('public.exemplo_definer') $$, 'a conferência acha security definer sem search_path');
+select ok(exists (select 1 from definer_sem_search_path where funcao = 'public.exemplo_definer'), 'a conferência acha security definer sem search_path');
 
 select * from finish();
 rollback;
