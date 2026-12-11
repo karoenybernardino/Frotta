@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { scriptTema } from "@/lib/tema";
 import "./globals.css";
 
-const sora = Sora({ variable: "--font-sora", subsets: ["latin"], weight: ["400", "600", "700"] });
+const sora = Sora({ variable: "--font-sora", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 const barlow = Barlow({ variable: "--font-barlow", subsets: ["latin"], weight: ["500", "600"] });
 
 export const metadata: Metadata = {

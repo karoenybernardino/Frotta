@@ -5,7 +5,7 @@
 :root {
   --petroleo: #002941; --petroleo-escuro: #001B2B; --petroleo-medio: #0F4C66; --ambar: #F2A93B;
   --bg: #F5F7FA; --surface: #FFFFFF; --surface-2: #E8EEF4; --text: #002941; --text-muted: #475F6B;
-  --border: #D8E0E8; --border-forte: #7A939C; --accent: #F2A93B; --accent-text: #9A5B0C; --accent-contraste: #002941;
+  --border: #D8E0E8; --border-forte: #7A939C; --accent: #F2A93B; --accent-text: #9A5B0C; --accent-contraste: #002941; --accent-hover: #FFBE5C;
   --sucesso: #1E7A4E; --erro: #B4322A; --info: #2B6CB0;
   --sucesso-fundo: #E6F3EC; --erro-fundo: #FBEBE9; --aviso-fundo: #FDF3E1;
   --principal: #002941; --principal-texto: #FFFFFF; --principal-borda: #002941;
@@ -41,12 +41,15 @@
   --color-info: var(--info);
   --color-principal: var(--principal);
   --color-principal-texto: var(--principal-texto);
+  --color-principal-borda: var(--principal-borda);
+  --color-principal-hover: var(--petroleo-medio);
+  --color-accent-hover: var(--accent-hover);
   --font-sans: var(--font-sora), system-ui, sans-serif;
   --font-titulo: var(--font-barlow), var(--font-sora), sans-serif;
 }
 
 html { background: var(--bg); }
-body { min-height: 100vh; color: var(--text); font: 400 14px/20px var(--font-sans); }
+body { min-height: 100vh; color: var(--text); font: 400 14px/20px var(--font-sans); accent-color: var(--accent); }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--fundo); }
 h1, h2 { font-family: var(--font-titulo); font-weight: 600; }
 :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
