@@ -57,6 +57,8 @@ Planos executáveis já escritos: [Etapa 0](fases/etapa-0-fundacao.md) e [Etapa 
 
 ## 4. Etapas
 
+**Situação em 11/12/2026:** Etapa 0 em revisão no PR #1 (`karoenybernardino/Frotta`, privado). Próxima: Etapa 1 (núcleo do SIM), que não precisa de banco.
+
 Cada etapa é um ou mais planos próprios, escritos quando a anterior fecha (escrever todos agora produz plano velho). Tamanho: P, M ou G, relativo entre elas; sem prazo em dias porque não medi ritmo.
 
 | Etapa | Entrega | Pronta quando | Depende de | Tam. |
