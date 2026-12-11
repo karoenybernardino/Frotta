@@ -41,8 +41,9 @@ const chaveDestinacao = (r: Partial<Registro>) =>
 const normalizar = (s: string) => s.trim().toUpperCase().replace(/^0+(?=\d)/, "");
 
 /** Valor decimal em inteiro escalado; null se o formato não fecha (formatar/conferir já acusam). */
-function escalar(valor: string, casas: number): bigint | null {
-  return new RegExp(`^\\d+\\.\\d{${casas}}$`).test(valor) ? BigInt(valor.replace(".", "")) : null;
+function escalar(valor: string, casas: 2 | 3): bigint | null {
+  const formato = casas === 2 ? /^\d+\.\d{2}$/ : /^\d+\.\d{3}$/;
+  return formato.test(valor) ? BigInt(valor.replace(".", "")) : null;
 }
 
 function agrupar(itens: Linha[], chave: (l: Linha) => string): Map<string, Linha[]> {

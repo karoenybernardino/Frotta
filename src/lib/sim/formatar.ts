@@ -70,13 +70,15 @@ function formatarTexto(campo: Campo, valor: string): CampoFormatado {
   return tamanhoErrado(campo, limpo.length) ?? foraDaLista(campo, limpo) ?? { ok: true, texto: `"${limpo}"` };
 }
 
+/** Sem zero à esquerda e com o número exato de casas. Fixas, sem RegExp montada em tempo de execução. */
+const FORMATO_NUMERO = { 0: /^(0|[1-9]\d*)$/, 2: /^(0|[1-9]\d*)\.\d{2}$/, 3: /^(0|[1-9]\d*)\.\d{3}$/ } as const;
+
 function formatarNumero(campo: Campo, valor: string): CampoFormatado {
   const zero = /^0+(\.0+)?$/.test(valor);
   if (valor === "" || (zero && !ZERO_VALIDO.has(campo.nome))) return erro("VAZIO", campo, "não pode ficar vazio nem zero.");
 
   const d = campo.decimais;
-  const formato = d ? new RegExp(`^(0|[1-9]\\d*)\\.\\d{${d}}$`) : /^(0|[1-9]\d*)$/;
-  if (!formato.test(valor)) {
+  if (!FORMATO_NUMERO[d].test(valor)) {
     return erro("NUMERO", campo, d ? `use número com ponto e ${d} casas decimais.` : "use só dígitos, sem zero à esquerda.");
   }
 
