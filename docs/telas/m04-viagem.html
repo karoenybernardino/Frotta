@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M04 Em viagem · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>main>section{display:grid;gap:12px}.cart{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:16px;display:grid;gap:8px}.cart b{font-weight:600}.lista{list-style:none;padding:0;display:grid;gap:10px}</style></head><body><main>
+
+<section><div class="cart"><span class="st av" data-ic="aviso">Em viagem desde 08:02</span><div><span class="placa g">OSB4C21</span></div><span class="fraco">Saída: 84.920 km. Destino: Hospital Geral, Fortaleza.</span></div>
+<a class="bt des" href="m06-abastecer.html" data-ic="bomba">Abastecer</a><a class="bt" href="m07-ocorrencia.html" data-ic="aviso">Registrar ocorrência</a><a class="bt" href="m05-retorno.html" data-ic="esq">Retornar</a></section>
+</main><script>
+app('Em viagem','hoje');document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))});
+</script></body></html>

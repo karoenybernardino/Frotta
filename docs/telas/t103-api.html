@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T103 Chaves de API · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Chaves de API</h1><p>Para outros sistemas lerem os dados do FROTTA. No começo, só leitura. A chave aparece uma vez, na criação.</p></div><button class="bt des" id="novo" data-ic="mais">Nova chave</button></div>
+<section class="painel"><header><h2>Chaves</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Chaves"><table><thead><tr><th>Nome</th><th>Começa com</th><th>Criada em</th><th>Último uso</th><th>Situação</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Nova chave</h2><div class="corpo grade"><div class="campo s12"><label for="nome">Nome (para que serve)</label><input id="nome" maxlength="40" required></div><div class="campo s12"><label for="esc">Acesso</label><select id="esc"><option>Só leitura</option></select></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Criar chave</button></div></form></dialog><dialog id="dk" aria-labelledby="dkt"><div class="corpo grade"><h2 id="dkt" class="s12">Chave criada</h2><p class="s12">Copie agora. Depois desta tela a chave não aparece mais.</p><code class="s12" id="kv" style="display:block;padding:12px;border-radius:8px;background:var(--surface-2);word-break:break-all"></code></div><div class="rod"><button type="button" class="bt pri" data-fecha="dk">Já copiei</button></div></dialog><dialog id="dr" aria-labelledby="drt"><form id="drf" novalidate><h2 id="drt">Revogar chave</h2><div class="corpo grade"><p class="s12" id="rm"></p><p class="s12 fraco peq">Quem usa esta chave perde o acesso na hora.</p></div><div class="rod"><button type="button" class="bt" data-fecha="dr">Cancelar</button><button class="bt pri">Revogar</button></div></form></dialog>
+</main><script>
+
+montar("t94-administracao");const {E,BR,ST}=FR;
+const K=[["Painel da Controladoria","fr_3k9a","2026-09-12","2026-12-09",1],["Portal da Transparência","fr_7mq2","2026-10-01","2026-12-08",1]];let at=0;
+const pinta=()=>tb.innerHTML=K.map((k,i)=>`<tr><td>${E(k[0])}</td><td><code>${k[1]}…</code></td><td>${BR(k[2])}</td><td>${BR(k[3])}</td><td>${k[4]?ST("ok","certo","Ativa"):ST("ne","x","Revogada")}</td><td>${k[4]?`<button class="bt min" data-i="${i}">Revogar</button>`:""}</td></tr>`).join("");pinta();
+novo.onclick=()=>{dlf.reset();listasProprias();dl.showModal()};tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;at=+b.dataset.i;rm.textContent=K[at][0];dr.showModal()};
+const R={nome:v=>v.length>=4?"":"Dê um nome com pelo menos 4 letras."};dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;const s="fr_"+Math.random().toString(36).slice(2,6);K.push([nome.value,s,"2026-12-09","2026-12-09",1]);pinta();dl.close();kv.textContent=s+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);dk.showModal()};
+drf.onsubmit=e=>{e.preventDefault();K[at][4]=0;pinta();ok.textContent="Chave revogada.";dr.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M10 Garagem · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>main>section{display:grid;gap:12px}.cart{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:16px;display:grid;gap:8px}.cart b{font-weight:600}.lista{list-style:none;padding:0;display:grid;gap:10px}</style></head><body><main>
+
+<section><p class="fraco" id="ms" role="status">Toque para registrar a saída ou a entrada.</p><ul class="lista" id="ls"></ul></section>
+</main><script>
+
+app("Garagem","hoje");const {ST}=FR;
+const G=[["OSB4C21","Ambulância Fiat Ducato","na","José Ribeiro"],["PNK2D07","Caminhão Atego","na",""],["HXA9F55","Picape L200","fora","Pedro Alves"],["NQV7H18","Ônibus escolar","na",""]];
+function pinta(){ls.innerHTML=G.map((g,i)=>`<li class="cart"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="placa">${g[0]}</span>${g[2]==="na"?FR.ST("ok","certo","Na garagem"):FR.ST("av","aviso","Fora, "+g[3])}</div><span class="fraco">${g[1]}</span><button class="bt ${g[2]==="na"?"des":""}" data-i="${i}">${g[2]==="na"?"Registrar saída":"Registrar entrada"}</button>${g[2]==="na"?`<label class="op"><input type="checkbox" data-p="${i}">Pernoite autorizado</label>`:""}</li>`).join("")}
+pinta();ls.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;const g=G[+b.dataset.i];const sai=g[2]==="na";g[2]=sai?"fora":"na";g[3]=sai?"Motorista do dia":"";pinta();ms.textContent=`${g[0]}: ${sai?"saída":"entrada"} registrada às 09:21. A chave foi ${sai?"entregue":"devolvida"}.`};
+document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))});
+</script></body></html>

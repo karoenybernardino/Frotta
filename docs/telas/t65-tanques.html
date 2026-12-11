@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T65 Tanques e saldo · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>.tq{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}.tq .painel{margin:0}</style></head><body><main>
+
+<div class="cab"><div><h1>Tanques e saldo</h1><p>Combustível do posto da Prefeitura. O saldo muda em cada entrada, saída e ajuste.</p></div><div class="acoes"><a class="bt" href="t66-entrada.html">Entrada por compra</a><a class="bt" href="t67-saida.html">Saída e transferência</a><a class="bt" href="t68-ajuste.html">Ajustar estoque</a></div></div>
+<div class="tq" id="tq"></div>
+<section class="painel"><header><h2>Últimos movimentos</h2></header><div class="rolar" tabindex="0" role="region" aria-label="Movimentos"><table><thead><tr><th>Dia</th><th>Tanque</th><th>Movimento</th><th class="n">Litros</th><th>Quem</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+
+</main><script>
+
+montar("t65-tanques");const {E,BR,ST,TANQ}=FR;
+tq.innerHTML=TANQ.map(t=>{const p=Math.round(t[2]/t[1]*100),baixo=t[2]<=t[3];return `<section class="painel"><header><h2>${t[0]}</h2>${baixo?ST("er","aviso","Estoque baixo"):ST("ok","certo","Estoque normal")}</header><div class="corpo"><p><span class="num" style="font:600 32px/40px Barlow,sans-serif">${t[2].toLocaleString("pt-BR")} L</span> <span class="fraco peq">de ${t[1].toLocaleString("pt-BR")} L</span></p><div class="bar${baixo?" er":""}" style="margin:12px 0 6px"><i style="--w:${p}%"></i></div><p class="fraco peq">Alerta abaixo de ${t[3].toLocaleString("pt-BR")} L.${baixo?" Peça uma nova compra.":""}</p></div></section>`}).join("");
+const M=[["2026-12-08","Diesel S10","Saída: PNK2D07",-150,"Raimundo Lopes"],["2026-12-05","Gasolina comum","Saída: RIE5A80",-30,"Raimundo Lopes"],["2026-12-02","Diesel S10","Entrada: NF 5521",5000,"Paulo Nunes"],["2026-11-30","Gasolina comum","Ajuste: medição",-12,"Marta Alves"]];
+tb.innerHTML=M.map(r=>`<tr><td>${BR(r[0])}</td><td>${r[1]}</td><td>${E(r[2])}</td><td class="n">${r[3]>0?"+":""}${r[3].toLocaleString("pt-BR")}</td><td>${r[4]}</td></tr>`).join("");
+
+</script></body></html>

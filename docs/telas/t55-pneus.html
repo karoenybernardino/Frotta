@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T55 Pneus · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+
+<div class="cab"><div><h1>Pneus</h1><p>Posição, km rodados e sulco de cada pneu. Sulco abaixo de 1,6 mm é ilegal.</p></div><div class="acoes"><button class="bt" id="rod">Rodízio</button><button class="bt des" id="troca" data-ic="mais">Registrar troca</button></div></div>
+<section class="painel"><header><h2 id="tt">Pneus</h2><span class="peq fraco" id="ok" role="status"></span></header>
+<div class="filtros"><div class="campo" style="min-width:260px"><label for="vei" class="so-leitor">Veículo</label><select id="vei"></select></div></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Pneus do veículo"><table><thead><tr><th>Posição</th><th>Número de fogo</th><th>Marca e medida</th><th class="n">Km rodados</th><th class="n">Sulco</th><th>Situação</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dt" aria-labelledby="dtt"><form id="dtf" novalidate><h2 id="dtt">Registrar troca</h2><div class="corpo grade"><div class="campo s6"><label for="pos">Posição</label><select id="pos" required></select></div><div class="campo s6"><label for="fogo">Número de fogo novo</label><input id="fogo" maxlength="8" required></div><div class="campo s6"><label for="marca">Marca e medida</label><input id="marca" maxlength="40" required></div><div class="campo s6"><label for="kmv">Km do veículo</label><input id="kmv" inputmode="numeric" required></div></div><div class="rod"><button type="button" class="bt" data-fecha="dt">Cancelar</button><button class="bt pri">Registrar troca</button></div></form></dialog><dialog id="dr" aria-labelledby="drt"><form id="drf" novalidate><h2 id="drt">Rodízio</h2><div class="corpo grade"><div class="campo s6"><label for="p1">Posição</label><select id="p1" required></select></div><div class="campo s6"><label for="p2">Trocar com</label><select id="p2" required></select></div></div><div class="rod"><button type="button" class="bt" data-fecha="dr">Cancelar</button><button class="bt pri">Fazer rodízio</button></div></form></dialog>
+</main><script>
+
+montar("t55-pneus");const {E,ST,VEIC}=FR;
+const D={OSB4C21:[["Dianteiro esquerdo","DF1021","Pirelli 225/75 R16",41800,5.1],["Dianteiro direito","DF1022","Pirelli 225/75 R16",41800,4.8],["Traseiro esquerdo","DF0977","Goodyear 225/75 R16",52100,2.4],["Traseiro direito","DF0978","Goodyear 225/75 R16",52100,1.4],["Estepe","DF0850","Goodyear 225/75 R16",3100,7.0]],NQV7H18:[["Dianteiro esquerdo","DF2201","Michelin 275/80 R22.5",61000,3.6],["Dianteiro direito","DF2202","Michelin 275/80 R22.5",61000,3.4],["Traseiro esq. externo","DF2211","Bridgestone 275/80 R22.5",48200,5.2],["Traseiro esq. interno","DF2212","Bridgestone 275/80 R22.5",48200,5.0],["Traseiro dir. externo","DF2213","Bridgestone 275/80 R22.5",48200,4.9],["Traseiro dir. interno","DF2214","Bridgestone 275/80 R22.5",48200,4.4]]};
+vei.innerHTML=Object.keys(D).map(p=>`<option value="${p}">${p}, ${VEIC.find(v=>v[0]===p)[1]}</option>`).join("");listasProprias();
+const sit=s=>s<1.6?ST("er","x","Abaixo do mínimo legal"):s<3?ST("av","aviso","Perto do limite"):ST("ok","certo","Bom");
+const pinta=()=>{tb.innerHTML=D[vei.value].map(p=>`<tr><td>${p[0]}</td><td>${E(p[1])}</td><td>${E(p[2])}</td><td class="n">${p[3].toLocaleString("pt-BR")}</td><td class="n">${String(p[4]).replace(".",",")} mm</td><td>${sit(p[4])}</td></tr>`).join("");tt.textContent=`Pneus de ${vei.value}`};
+const posOpts=()=>'<option value="">Escolha</option>'+D[vei.value].map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("");
+pinta();vei.onchange=pinta;
+troca.onclick=()=>{dtf.reset();pos.innerHTML=posOpts();listasProprias();dt.showModal()};rod.onclick=()=>{drf.reset();p1.innerHTML=p2.innerHTML=posOpts();listasProprias();dr.showModal()};
+const R={fogo:v=>/^[A-Za-z0-9]{4,8}$/.test(v)?"":"Use de 4 a 8 letras ou números.",kmv:v=>/^\d{1,7}$/.test(v)?"":"Só números.",p2:v=>v===p1.value?"Escolha outra posição.":""};
+dtf.oninput=drf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dtf.onsubmit=e=>{e.preventDefault();if(!valida(dtf,R))return;D[vei.value][+pos.value]=[D[vei.value][+pos.value][0],fogo.value.toUpperCase(),marca.value,0,8.0];pinta();ok.textContent="Troca registrada.";dt.close()};
+drf.onsubmit=e=>{e.preventDefault();if(!valida(drf,R))return;const a=D[vei.value],i=+p1.value,j=+p2.value,[n1,n2]=[a[i][0],a[j][0]];[a[i],a[j]]=[a[j],a[i]];a[i][0]=n1;a[j][0]=n2;pinta();ok.textContent="Rodízio registrado.";dr.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

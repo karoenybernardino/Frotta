@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P04 Solicitações recebidas e envio de orçamento · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Solicitações recebidas</h1><p>Pedidos de orçamento da Prefeitura de Serra Verde. Responda dentro do prazo, com o orçamento em PDF, para entrar na comparação.</p></div></div>
+<dl class="nums"><div><dt>Para responder</dt><dd><span class="num" id="n1"></span></dd></div><div><dt>Vencem hoje</dt><dd><span class="num" id="n2"></span></dd></div><div><dt>Enviados</dt><dd><span class="num" id="n3"></span></dd></div><div><dt>Contrato</dt><dd><span class="num">009/2026</span></dd></div></dl>
+<section class="painel"><header><h2>Pedidos</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Pedidos"><table><thead><tr><th>Pedido</th><th>Veículo</th><th>Serviço</th><th>Responder até</th><th>Situação</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Enviar orçamento</h2><div class="corpo grade"><p class="s12" id="dm"></p>
+<div class="s12"><h3 class="sub-t" style="margin-bottom:10px">Peças e serviços</h3><div id="its"></div></div>
+<div class="campo s4"><label for="pz">Prazo de execução (dias)</label><input id="pz" inputmode="numeric" required></div>
+<div class="campo s4"><label for="gar">Garantia</label><select id="gar"><option>30 dias</option><option>60 dias</option><option>90 dias</option><option>12 meses</option></select></div>
+<div class="campo s4"><label for="vld">Proposta vale até</label><input id="vld" type="date" required></div>
+<div class="campo s6"><label for="rsp">Responsável pela proposta</label><input id="rsp" maxlength="60" required></div>
+<div class="campo s6"><label for="cnpj">CNPJ</label><input id="cnpj" value="23.456.789/0001-01" disabled></div>
+<div class="campo s12"><label for="obs">Observações (opcional)</label><textarea id="obs" rows="2" maxlength="300"></textarea></div>
+<div class="campo s12"><label for="pdf">Orçamento em PDF, assinado pela empresa</label><input id="pdf" type="file" accept=".pdf" required><span class="dica">Obrigatório. Fica guardado no processo da cotação e não pode ser trocado depois do envio.</span></div>
+<label class="op s12"><input type="checkbox" id="dec">Declaro que os valores acima são os mesmos do PDF.</label><p class="peq s12" style="color:var(--erro)" id="e-dec" role="alert"></p></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Enviar orçamento</button></div></form></dialog>
+</main><script>
+portal("Portal da oficina · Auto Center Irmãos Silva",[["Orçamentos","p04-orcamentos",1],["Ordens","p05-ordens"]]);const {E,BR,HJ,ST,dif}=FR;
+const S=[
+ {id:"MAN-2026-0087",pl:"POT3B64",vm:"Renault Kwid 1.0, 2022",km:"61.240",sv:"Troca de embreagem e revisão de freios",pz:"2026-12-09",desc:"Embreagem patinando em subida e pedal alto. Freio com ruído.",fotos:"embreagem.jpg, painel.jpg"},
+ {id:"MAN-2026-0085",pl:"OCL1J09",vm:"Fiat Uno Mille, 2013",km:"142.800",sv:"Alinhamento e balanceamento",pz:"2026-12-12",desc:"Volante puxando para a direita.",fotos:"pneus.jpg"},
+ {id:"MAN-2026-0080",pl:"HXA9F55",vm:"Mitsubishi L200 Triton, 2021",km:"98.640",sv:"Troca de correia dentada",pz:"2026-12-01",desc:"Troca preventiva por quilometragem.",fotos:"motor.jpg",env:{arq:"orcamento-MAN-2026-0080.pdf",itens:[["Correia dentada",1,260],["Mão de obra",1,150]],total:410,pz:"2",gar:"90 dias",quando:"30/11/2026 14:12"}}];let at=0;
+const sit=s=>s.env?ST("ok","certo","Orçamento enviado"):dif(s.pz)<=0?ST("er","aviso","Responder hoje"):ST("av","aviso","Aguardando você");
+const conta=()=>{n1.textContent=S.filter(s=>!s.env).length;n2.textContent=S.filter(s=>!s.env&&dif(s.pz)<=0).length;n3.textContent=S.filter(s=>s.env).length};
+const pinta=()=>(conta(),tb.innerHTML=S.map((s,i)=>`<tr><td><b>${s.id}</b></td><td><span class="placa">${s.pl}</span></td><td>${E(s.sv)}</td><td>${BR(s.pz)}</td><td>${sit(s)}</td><td><div class="linha-bt"><button class="bt min" data-v="${i}" aria-label="Ver pedido ${s.id}">Ver pedido</button>${s.env?`<button class="bt min" data-o="${i}">Meu orçamento</button>`:`<button class="bt min" data-i="${i}">Enviar orçamento</button>`}</div></td></tr>`).join(""));pinta();
+const li=listaItens(its,"Peça ou serviço");
+tb.onclick=e=>{const v=e.target.closest("[data-v]"),o=e.target.closest("[data-o]"),b=e.target.closest("[data-i]");
+ if(v){const s=S[+v.dataset.v];verDoc(`pedido-${s.id}.pdf`,{titulo:`Pedido de orçamento ${s.id}`,sub:`Responder até ${BR(s.pz)}`,secoes:[["Veículo",[["Placa",s.pl],["Modelo",s.vm],["Hodômetro",s.km+" km"]]],["Serviço",[["Pedido",s.sv],["Descrição",s.desc],["Fotos",s.fotos],["Onde ver o veículo","Garagem central, 7h às 17h"],["Contrato","009/2026"]]]]})}
+ if(o){const s=S[+o.dataset.o],r=s.env;verDoc(r.arq,{empresa:["Auto Center Irmãos Silva","23.456.789/0001-01"],titulo:`Orçamento para ${s.id}`,sub:`Enviado em ${r.quando}`,cab:["Peça ou serviço","Qtd.","Unitário","Total"],linhas:r.itens.map(([n,q,v])=>[n,String(q),reais(v),reais(q*v)]),total:reais(r.total),texto:`Prazo de ${r.pz} dias. Garantia de ${r.gar}.`})}
+ if(b){at=+b.dataset.i;dm.textContent=`${S[at].id}, ${S[at].pl}: ${S[at].sv}.`;dlf.reset();li.limpa();document.getElementById("e-dec").textContent="";listasProprias();dl.showModal()}};
+const R={...REGRAS_ITENS,pz:v=>/^\d{1,2}$/.test(v)&&+v>0?"":"Informe os dias, só números.",vld:v=>v>HJ?"":"A validade precisa ser depois de hoje.",pdf:v=>/\.pdf$/i.test(v)?"":"Anexe um arquivo PDF."};
+const rev=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};dlf.oninput=dlf.onchange=rev;
+dlf.onsubmit=e=>{e.preventDefault();const bom=valida(dlf,R);document.getElementById("e-dec").textContent=dec.checked?"":"Marque a declaração.";if(!bom||!dec.checked)return;
+ S[at].env={arq:nomesArquivos(pdf)[0],itens:li.linhas(),total:li.total(),pz:pz.value,gar:gar.value,quando:`${BR(HJ)} 11:05`};pinta();ok.textContent=`Orçamento enviado, com o PDF. Recibo de envio: ${BR(HJ)} 11:05.`;dl.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T07 Treinamento · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>.mod{display:grid;gap:12px;padding:20px;border-bottom:1px solid var(--border)}.mod:last-child{border:0}.mod .l{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.cert{border:2px solid var(--accent-text);border-radius:14px;padding:32px;text-align:center;display:grid;gap:8px;margin:20px}.cert h3{font:600 28px/34px Barlow,sans-serif}@media print{.lado,.topo,.conta,.cab,.painel:not(#pc){display:none!important}}</style></head><body><main>
+
+<div class="cab"><div><h1>Treinamento</h1><p>Trilha para o perfil Gestor geral da frota. Complete todos os módulos para gerar o certificado.</p></div></div>
+<dl class="nums"><div><dt>Perfil</dt><dd><span class="num" style="font-size:22px">Gestor geral</span></dd></div><div><dt>Lições feitas</dt><dd><span class="num" id="nf"></span></dd></div><div><dt>Módulos completos</dt><dd><span class="num" id="nm"></span></dd></div><div><dt>Certificado</dt><dd><span class="num" id="nc" style="font-size:22px"></span></dd></div></dl>
+<section class="painel"><header><h2>Módulos</h2><span class="peq fraco" id="ok" role="status"></span></header><div id="mods"></div></section>
+<section class="painel" id="pc" hidden><header><h2>Certificado</h2><button class="bt min" id="imp">Imprimir</button></header><div class="cert"><span class="fraco">FROTTA, Prefeitura de Serra Verde</span><h3>Certificado de treinamento</h3><p>Marta Alves concluiu a trilha do perfil <b>Gestor geral da frota</b>.</p><p class="fraco peq" id="cod"></p></div></section>
+
+</main><script>
+
+montar("t07-treinamento");const {ST}=FR;
+const M=[["Lançar abastecimento",5,5],["Fechar o mês e gerar os arquivos do SIM",6,6],["Tratar alertas",4,2],["Conferir notas fiscais",5,0]];
+function pinta(){const tl=M.reduce((a,m)=>a+m[1],0),tf=M.reduce((a,m)=>a+m[2],0),ok=M.filter(m=>m[2]===m[1]).length;
+ mods.innerHTML=M.map((m,i)=>`<div class="mod"><div class="l"><div><b>${m[0]}</b><br><span class="fraco peq">${m[2]} de ${m[1]} lições</span></div>${m[2]===m[1]?ST("ok","certo","Completo"):`<button class="bt min" data-i="${i}">${m[2]?"Continuar":"Começar"}</button>`}</div><div class="bar"><i style="--w:${m[2]/m[1]*100}%"></i></div></div>`).join("");
+ nf.textContent=`${tf} de ${tl}`;nm.textContent=`${ok} de ${M.length}`;nc.textContent=ok===M.length?"Pronto":"Falta terminar";pc.hidden=ok!==M.length;if(ok===M.length)cod.textContent="Código DOC-2026-0912, emitido em 09/12/2026"}
+pinta();mods.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;const m=M[+b.dataset.i];m[2]++;pinta();document.getElementById("ok").textContent=`Lição concluída em "${m[0]}".`};
+imp.onclick=()=>window.print();
+
+</script></body></html>

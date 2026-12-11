@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T34 Mapa diário do veículo · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>@media print{.filtros,.acoes{display:none}}</style></head><body><main>
+
+<div class="cab"><div><h1>Mapa diário do veículo</h1><p>Saídas e retornos do dia, gerados pelos registros dos motoristas. O usuário dá o visto de cada viagem.</p></div><div class="acoes"><button class="bt" id="imp" data-ic="doc">Imprimir</button></div></div>
+<section class="painel"><header><h2 id="tt">Viagens</h2><span class="peq fraco" id="ok" role="status"></span></header>
+<div class="filtros"><div class="campo" style="min-width:260px"><label for="vei" class="so-leitor">Veículo</label><select id="vei"></select></div><div class="campo" style="width:190px"><label for="data" class="so-leitor">Dia</label><input id="data" type="date" value="2026-12-09"></div></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Viagens do dia"><table><thead><tr><th>Condutor</th><th>Saída</th><th>Retorno</th><th class="n">Km rodado</th><th>Passageiros</th><th>Visto</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="vazio" id="vz" hidden><b>Sem viagens neste dia</b><span class="fraco">Escolha outro dia ou outro veículo.</span></div>
+<div class="pe" style="padding:12px 20px;border-top:1px solid var(--border)" id="tot"></div></section>
+
+</main><script>
+
+montar("t34-mapa-diario");const {E,HJ,VEIC,ST}=FR;
+vei.innerHTML=["OSB4C21","NQV7H18"].map(p=>`<option value="${p}">${p}, ${VEIC.find(v=>v[0]===p)[1]}</option>`).join("");listasProprias();
+// condutor, saída (hora, km), retorno (hora, km), passageiros, visto
+const V={OSB4C21:[["José Ribeiro","07:10",84640,"08:55",84702,"Paciente M. Souza","José Ribeiro 08:56"],["José Ribeiro","09:40",84702,"11:30",84790,"Pacientes (2)","José Ribeiro 11:31"],["José Ribeiro","13:05",84795,"",0,"Paciente L. Dias",""]],NQV7H18:[["Antônia Sousa","06:15",148021,"07:40",148056,"38 alunos","Antônia Sousa 07:41"],["Antônia Sousa","11:30",148056,"12:55",148077,"40 alunos","Antônia Sousa 12:56"]]};
+function pinta(){const l=data.value===HJ?V[vei.value]:[];tb.innerHTML=l.map((v,i)=>{const ret=v[4]?`${v[3]}, ${v[4].toLocaleString("pt-BR")} km`:"Ainda na rua";const ant=i&&l[i-1][4];const quebra=ant&&ant!==v[2];
+ return `<tr><td>${v[0]}</td><td>${v[1]}, ${v[2].toLocaleString("pt-BR")} km${quebra?`<br><span class="st er">${ic("aviso","p")}Diferente do retorno anterior (${ant.toLocaleString("pt-BR")} km)</span>`:""}</td><td>${ret}</td><td class="n">${v[4]?(v[4]-v[2]).toLocaleString("pt-BR"):"-"}</td><td>${E(v[5])}</td><td>${v[6]?ST("ok","certo",E(v[6])):v[4]?`<button class="bt min" data-i="${i}">Dar visto</button>`:ST("ne","cadeado","Viagem em andamento")}</td></tr>`}).join("");
+ vz.hidden=!!l.length;const km=l.reduce((a,v)=>a+(v[4]?v[4]-v[2]:0),0);tot.innerHTML=l.length?`<b>${l.length} viagens, ${km.toLocaleString("pt-BR")} km rodados</b>`:"";tt.textContent=`Viagens de ${vei.value}`}
+pinta();vei.onchange=data.onchange=pinta;
+tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;V[vei.value][+b.dataset.i][6]="Marta Alves 09/12";pinta();ok.textContent="Visto registrado."};
+imp.onclick=()=>window.print();
+
+</script></body></html>

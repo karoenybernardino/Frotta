@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FROTTA: gestão de frota para Prefeituras e Câmaras do Ceará</title>
+<meta name="description" content="Registre o dia a dia da frota e gere os arquivos de veículos que o TCE-CE exige no SIM, tabelas 989 a 995.">
+<link rel="icon" href="../../marca/logo/png/frotta-icone-app-64.png">
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>
+/* Site público: faixas meia-noite (iguais nos dois modos) alternadas com faixas que seguem o tema */
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body.site{font-size:16px;line-height:26px;overflow-x:clip}
+body.site main{max-width:none;padding:0;display:block}
+.noite{--surface:#04172A;--surface-2:#0B2A40;--text:#FFFFFF;--text-muted:#B5C9D8;--border:#17405A;--border-forte:#6A93A8;--accent-text:#F2A93B;--sucesso:#6BD3A0;--erro:#FF9A91;color:var(--text);color-scheme:dark}
+.in{width:min(1160px,100% - 48px);margin-inline:auto}
+.site h1{font-size:clamp(34px,4.2vw,54px);line-height:1.08;letter-spacing:-.02em;max-width:16ch}
+.site h2{font-size:clamp(28px,3.6vw,44px);line-height:1.12;letter-spacing:-.015em;text-wrap:balance;max-width:20ch}
+.site h3{font:600 19px/26px Barlow,sans-serif}
+.site p{max-width:62ch;text-wrap:pretty}
+.lead{font-size:clamp(16px,1.5vw,19px);line-height:1.65;color:var(--text-muted)}
+.site .bt{min-height:48px;padding:0 22px;font-size:14px}
+.sec{padding:clamp(52px,6vw,80px) 0}
+.site h2+p{margin-top:20px}
+
+.topo-s{position:sticky;top:0;z-index:20;background:#001B2B;border-bottom:1px solid #12344A}
+.topo-s .in{display:flex;align-items:center;gap:28px;min-height:72px}
+.topo-s img{width:118px;display:block}
+.topo-s nav{display:flex;gap:26px;margin-left:auto}
+.topo-s nav a{color:var(--text-muted);font-size:14px;text-decoration:none;padding:10px 0}
+.topo-s nav a:hover{color:#fff}
+.acoes{display:flex;align-items:center;gap:10px}
+.site .acoes .bt{min-height:40px;padding:0 16px;font-size:13px}
+.redondo{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--border);border-radius:10px;background:none}
+#abre{display:none}
+@media(max-width:1080px){#abre{display:grid}.topo-s .in{gap:12px}.acoes{margin-left:auto}
+ .topo-s nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;padding:8px 24px 16px;background:#001B2B;border-bottom:1px solid #12344A}
+ .topo-s nav.aberto{display:flex}}
+@media(max-width:520px){.topo-s .demo{display:none}}
+
+.capa{position:relative;padding:clamp(40px,5vw,72px) 0;background:radial-gradient(70% 55% at 6% 0%,#0F5470,transparent 70%),radial-gradient(55% 40% at 78% 100%,rgba(242,169,59,.28),transparent 72%),#00111C}
+.capa .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px 56px;align-items:center}
+.capa .lead{margin-top:20px;font-size:16px;line-height:1.65}
+.chamadas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+@media(max-width:900px){.capa .in{grid-template-columns:minmax(0,1fr)}.capa .vitrine{width:100%;max-width:400px;margin-inline:auto}.sim-tela{max-width:420px}}
+.vitrine{position:relative;padding-bottom:40px}
+.janela{margin:0;border:1px solid #1C4A63;border-radius:16px;overflow:hidden;background:#001B2B;box-shadow:0 40px 80px -30px rgba(0,0,0,.75)}
+.janela img,.fone img{display:block;width:100%;height:auto}
+.fone{margin:0;border:7px solid #04172A;outline:1px solid #2C5A74;border-radius:30px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.vitrine>.janela{width:92%}
+.vitrine>.fone{position:absolute;right:0;bottom:0;width:min(140px,26%);border-width:4px;border-radius:20px}
+.legenda{margin-top:14px;font-size:12px;color:var(--text-muted)}
+@media(max-width:640px){.vitrine>.janela{width:100%}.vitrine>.fone{width:30%;bottom:8px}.vitrine .legenda{max-width:60%}}
+
+.caminho{list-style:none;padding:0;margin:56px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;counter-reset:p}
+.caminho li{position:relative;padding-top:62px;counter-increment:p}
+.caminho li::before{content:counter(p);position:absolute;top:0;left:0;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--border-forte);border-radius:50%;background:var(--bg);font:600 17px/1 Barlow,sans-serif;z-index:1}
+.caminho li::after{content:"";position:absolute;top:20px;left:40px;right:-20px;height:2px;background:var(--ambar);transform-origin:left;transition:transform .5s cubic-bezier(.16,1,.3,1) var(--d)}
+.caminho li:last-child::after{display:none}
+.caminho li:last-child::before{background:var(--ambar);border-color:var(--ambar);color:var(--petroleo)}
+.caminho.espera li::after{transform:scaleX(0)}
+.caminho p{margin-top:8px;font-size:14px;line-height:22px;color:var(--text-muted)}
+.caminho code{display:inline-block;margin-top:10px;padding:4px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font:600 13px/20px Barlow,sans-serif;letter-spacing:.04em}
+@media(max-width:900px){.caminho{grid-template-columns:minmax(0,1fr);gap:28px}.caminho li{padding:6px 0 0 62px;min-height:48px}.caminho li::after{top:40px;left:19px;right:auto;bottom:-28px;width:2px;height:auto;transform-origin:top}.caminho.espera li::after{transform:scaleY(0)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.caminho li::after{transition:none}}
+
+.faixa-cor{background:var(--surface);border-block:1px solid var(--border)}
+.dois{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,80px);align-items:start}
+.dois.meio{align-items:center}
+@media(max-width:900px){.dois{grid-template-columns:minmax(0,1fr)}}
+
+.travas{list-style:none;padding:0;margin:0;border-top:1px solid var(--border)}
+.travas li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:center;padding:20px 0;border-bottom:1px solid var(--border)}
+.travas b{font:600 18px/24px Barlow,sans-serif}
+.travas span{grid-column:1;font-size:14px;line-height:22px;color:var(--text-muted)}
+.travas em{grid-column:2;grid-row:1/span 2;display:inline-flex;gap:6px;align-items:center;font:600 12px/16px Sora,sans-serif;font-style:normal;padding:6px 12px;border-radius:999px}
+.travas em.bloqueia{background:var(--erro-fundo);color:var(--erro)}.travas em.avisa{background:var(--aviso-fundo);color:var(--accent-text)}
+@media(max-width:480px){.travas li{grid-template-columns:minmax(0,1fr)}.travas em{grid-column:1;grid-row:auto;justify-self:start}}
+
+.tabelas{width:100%;border-collapse:collapse;font-size:15px}
+.tabelas th,.tabelas td{text-align:left;padding:14px 12px 14px 0;border-bottom:1px solid var(--border);vertical-align:baseline}
+.tabelas tbody tr:last-child td{border-bottom:1px solid var(--border)}
+.tabelas th{font:600 12px/16px Sora,sans-serif;color:var(--text-muted)}
+.tabelas td:first-child{font:600 22px/26px Barlow,sans-serif;color:var(--accent-text);width:70px}
+.tabelas td:last-child{color:var(--text-muted);font-size:14px}
+@media(max-width:560px){.tabelas td:last-child,.tabelas th:last-child{display:none}}
+.nota-sim{margin-top:24px;font-size:14px;color:var(--text-muted)}
+.sim-tela{max-width:760px;margin:56px auto 0}
+@media(max-width:900px){.sim-tela{max-width:420px}}
+.sim-tela+.legenda{text-align:center;margin-inline:auto}
+
+.difs{background:radial-gradient(55% 45% at 100% 0%,#0F5470,transparent 70%),radial-gradient(45% 40% at 0% 100%,rgba(242,169,59,.18),transparent 70%),#00111C}
+.grupos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;margin-top:48px}
+.grupos h3{padding-bottom:14px;border-bottom:2px solid var(--ambar)}
+.grupos ul{list-style:none;padding:0;margin:0}
+.grupos li{padding:16px 0;border-bottom:1px solid var(--border);font-size:14px;line-height:22px;color:var(--text-muted)}
+.grupos li b{display:block;font:600 17px/24px Barlow,sans-serif;color:var(--text)}
+@media(max-width:900px){.grupos{grid-template-columns:minmax(0,1fr);gap:36px}}
+
+.controle{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 40px}
+.controle li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 14px;align-content:start}
+.controle i{grid-row:1/span 2;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--ambar);color:var(--accent-text)}
+.controle h3{font-size:17px;line-height:22px}
+.controle p{font-size:13.5px;line-height:21px;color:var(--text-muted)}
+@media(max-width:900px){.controle{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.controle{grid-template-columns:minmax(0,1fr)}}
+.leis{list-style:none;padding:0;margin:36px 0 0;border-top:1px solid var(--border)}
+.leis li{display:grid;grid-template-columns:230px minmax(0,1fr);gap:4px 32px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--border)}
+.leis b{font:600 20px/26px Barlow,sans-serif;color:var(--accent-text)}
+.leis h3{font-size:17px;line-height:24px}
+.leis p{grid-column:2;max-width:78ch;font-size:14px;line-height:22px;color:var(--text-muted)}
+@media(max-width:700px){.leis li{grid-template-columns:minmax(0,1fr)}.leis p{grid-column:1}}
+.convite{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between;margin-top:32px;padding:24px 28px;border-radius:14px;background:#002941}
+.convite h3{font-size:20px;line-height:26px}.convite p{margin-top:4px;font-size:14px;line-height:22px;color:var(--text-muted)}
+
+.celulares{display:flex;gap:clamp(12px,3vw,28px);justify-content:center;align-items:flex-start}
+.celulares .fone{width:min(260px,47%)}.celulares .fone+.fone{margin-top:56px}
+.quem{margin:32px 0 0;display:grid;gap:0}
+.quem div{padding:18px 0;border-top:1px solid var(--border)}
+.quem dt{font:600 19px/26px Barlow,sans-serif}.quem dd{margin:4px 0 0;font-size:14px;line-height:22px;color:var(--text-muted);max-width:56ch}
+
+.colunas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 48px;margin-top:56px}
+.colunas h3{padding-top:18px;border-top:2px solid var(--ambar)}
+.colunas p{margin-top:10px;font-size:14px;line-height:23px;color:var(--text-muted)}
+@media(max-width:900px){.colunas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.colunas{grid-template-columns:minmax(0,1fr)}}
+
+.centro{text-align:center}.site .centro h2,.site .centro p{margin-inline:auto}
+#contratar{padding:56px 0}
+.modulos{margin:32px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:14px}
+.modulos>li{flex:1 1 200px;padding:18px 16px;border:1px solid var(--border);border-radius:14px;background:var(--bg)}
+.modulos i{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:var(--petroleo);color:var(--ambar)}
+.modulos h3{margin-top:12px;font-size:17px;line-height:22px}
+.modulos ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:7px}
+.modulos ul li{display:flex;gap:7px;font-size:12.5px;line-height:18px;color:var(--text-muted)}
+.modulos ul svg{color:var(--accent-text);margin-top:2px;width:13px;height:13px}
+.depois{margin-top:28px;font-size:14px;line-height:22px}.site .depois p{margin-top:10px}.depois .chamadas{justify-content:center;margin-top:22px}
+
+.site .faq details{padding:20px 0}.site .faq summary{font:600 18px/26px Barlow,sans-serif}
+.site .faq p{color:var(--text-muted);font-size:15px;line-height:24px}
+
+.contato{background:radial-gradient(60% 70% at 0% 100%,rgba(242,169,59,.2),transparent 70%),radial-gradient(70% 70% at 100% 0%,#0F5470,transparent 70%),#00111C}
+.caixa{padding:clamp(20px,3vw,34px);border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+.contato .campo input,.contato .campo textarea{background:#020C15}
+.site .contato .campo input,.site .contato .campo .sel-btn{min-height:46px}
+.site .caixa .bt.des{width:100%;margin-top:20px}
+.rodape{background:#001B2B;border-top:1px solid #12344A;padding:48px 0 32px;font-size:14px}
+.rodape .in{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:32px}
+.rodape img{width:130px}.rodape p{margin-top:14px;color:var(--text-muted);font-size:13px;line-height:21px}
+.rodape ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.rodape a{color:var(--text-muted);text-decoration:none}.rodape a:hover{color:#fff}
+@media(max-width:700px){.rodape .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head><body class="site">
+
+<header class="topo-s noite"><div class="in">
+ <a href="#topo" aria-label="FROTTA, voltar ao começo"><img src="../../marca/logo/frotta-logo-negativo.svg" alt="FROTTA"></a>
+ <nav id="menu" aria-label="Seções"><a href="#como">Como funciona</a><a href="#diferenciais">Diferenciais</a><a href="#sim">TCE-CE</a><a href="#app">App</a><a href="#contratar">Módulos</a><a href="#perguntas">Perguntas</a></nav>
+ <div class="acoes">
+  <button class="redondo" id="tm" type="button"></button>
+  <a class="bt" data-t="t01-login">Entrar</a>
+  <a class="bt des demo" href="#contato">Pedir demonstração</a>
+  <button class="redondo" id="abre" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"></button>
+ </div>
+</div></header>
+
+<main id="topo">
+<section class="capa noite" aria-labelledby="h-capa"><div class="in">
+ <div>
+ <h1 id="h-capa">A frota da prefeitura pronta para o TCE-CE.</h1>
+ <p class="lead">O FROTTA registra cada saída, abastecimento e manutenção, confere o dado na hora e gera os arquivos de veículos que o SIM exige. Para Prefeituras e Câmaras do Ceará.</p>
+ <div class="chamadas"><a class="bt des" href="#contato">Pedir demonstração</a><a class="bt" href="#como">Ver como funciona</a></div>
+ </div>
+ <div class="vitrine">
+  <figure class="janela"><img src="img/site-inicio.jpg" width="1920" height="1200" alt="Tela inicial do FROTTA: novembro fecha com 6 correções, com a lista do que resolver e a situação de cada tabela do SIM."></figure>
+  <figure class="fone"><img src="img/site-app.jpg" width="780" height="1560" alt="App do motorista: veículo do dia, botão Iniciar saída e as viagens de hoje."></figure>
+  <p class="legenda">Telas com dados de exemplo.</p>
+ </div>
+</div></section>
+
+<section class="sec" id="como" aria-labelledby="h-como"><div class="in">
+ <h2 id="h-como">Um abastecimento, do pedido ao arquivo do SIM</h2>
+ <p class="lead">O dado é digitado uma vez, por quem estava lá. Depois disso ele só anda.</p>
+ <ol class="caminho" id="caminho">
+  <li style="--d:0s"><h3>Requisição</h3><p>O responsável autoriza veículo, combustível e litros. Sai um QR que vale uma vez.</p><code>REQ-2026-0152</code></li>
+  <li style="--d:.35s"><h3>Posto</h3><p>O frentista lê o QR no mesmo app, vê o limite e confirma. O preço vem do contrato.</p></li>
+  <li style="--d:.7s"><h3>Três provas</h3><p>Foto da bomba, foto do painel e o local, lido só naquele momento.</p></li>
+  <li style="--d:1.05s"><h3>Conferência</h3><p>Hodômetro, tanque, intervalo e preço são testados. O que não fecha é apontado na hora.</p></li>
+  <li style="--d:1.4s"><h3>Arquivo do mês</h3><p>No fechamento, o lançamento entra na tabela 994, pronto para a contabilidade.</p><code>CV202611.VCL</code></li>
+ </ol>
+</div></section>
+
+<section class="sec faixa-cor" id="travas" aria-labelledby="h-travas"><div class="in dois">
+ <div><h2 id="h-travas">O erro para antes de virar achado de auditoria</h2>
+  <p class="lead">Cada lançamento passa por travas. Algumas impedem de salvar, outras avisam quem fiscaliza. A mensagem diz o que houve e como corrigir.</p></div>
+ <ul class="travas" id="lt"></ul>
+</div></section>
+
+<section class="sec" id="controle" aria-labelledby="h-ctl"><div class="in">
+ <div class="centro"><h2 id="h-ctl">Controle completo para frotas públicas</h2>
+  <p class="lead">Do abastecimento ao relatório, cada etapa deixa registro.</p></div>
+ <ul class="controle" id="lc">
+  <li><i data-i="bomba"></i><h3>Abastecimento com QR</h3><p>Cada requisição vale um abastecimento. O posto confirma no celular, sem cartão e sem vale de papel.</p></li>
+  <li><i data-i="chave"></i><h3>Manutenção planejada e corretiva</h3><p>Revisão por quilometragem, hora ou prazo, e ordem de serviço aprovada antes de o carro entrar na oficina.</p></li>
+  <li><i data-i="multa"></i><h3>Multas sem perder prazo</h3><p>Infração ligada ao veículo e a quem dirigia, com as datas de indicação, recurso e pagamento.</p></li>
+  <li><i data-i="doc"></i><h3>Fornecedores e contratos</h3><p>Postos e oficinas com vigência, preço contratado, saldo e aviso antes de vencer.</p></li>
+  <li><i data-i="rel"></i><h3>Relatórios que respondem</h3><p>Custo e consumo por veículo, motorista, secretaria ou fornecedor.</p></li>
+  <li><i data-i="olho"></i><h3>Rastro de cada registro</h3><p>Quem fez, quando e o que mudou. Dá para reconstituir qualquer lançamento.</p></li>
+ </ul>
+</div></section>
+
+<section class="sec faixa-cor" id="sim" aria-labelledby="h-sim"><div class="in">
+ <div class="dois">
+  <div><h2 id="h-sim">As sete tabelas de veículos do SIM, no mesmo lugar</h2>
+   <p class="lead">O FROTTA mostra o que falta em cada tabela, aponta o registro com erro e só gera os arquivos quando o mês está certo.</p>
+   <p class="nota-sim">O FROTTA entrega os arquivos da frota. A contabilidade junta à remessa do mês e envia pelo SimWeb.</p></div>
+  <table class="tabelas"><thead><tr><th scope="col">Tabela</th><th scope="col">Conteúdo</th><th scope="col">Quando vai</th></tr></thead><tbody id="ts"></tbody></table>
+ </div>
+ <figure class="janela sim-tela"><img src="img/site-fechamento.jpg" width="1920" height="1200" loading="lazy" alt="Tela de fechamento do mês: as tabelas 989 a 995 com a quantidade de registros, os erros a corrigir e os quatro passos da entrega."></figure>
+ <p class="legenda">Fechamento do mês, com dados de exemplo.</p>
+</div></section>
+
+<section class="sec" id="leis" aria-labelledby="h-leis"><div class="in">
+ <h2 id="h-leis">Feito para quem presta contas</h2>
+ <p class="lead">O que a lei e o Tribunal cobram, e o que o FROTTA entrega em cada caso.</p>
+ <ul class="leis">
+  <li><b>TCE-CE, SIM</b><h3>Arquivos de veículos conferidos</h3><p>Tabelas 989 a 995 geradas a partir do que foi lançado no mês, com os erros apontados antes da entrega.</p></li>
+  <li><b>Lei 14.133/2021</b><h3>Contratação bem instruída</h3><p>Gerador gratuito de DFD, ETP e termo de referência, sem marca de fornecedor, e contratos de combustível e oficina acompanhados no sistema.</p></li>
+  <li><b>Lei 12.527/2011</b><h3>Acesso à informação</h3><p>Resposta a pedidos com dados filtrados e sem dados pessoais, e Portal da Transparência que o prefeito liga quando quiser.</p></li>
+  <li><b>Lei 13.709/2018</b><h3>Proteção de dados</h3><p>Cada perfil vê só o necessário, CPF e CNH mascarados e registro de quem consultou.</p></li>
+  <li><b>Fim do contrato</b><h3>Os dados são do órgão</h3><p>Entrega de todo o histórico e dos anexos em formato aberto, com termo de entrega.</p></li>
+ </ul>
+ <div class="convite noite"><div><h3>Vai preparar a contratação?</h3><p>Monte o DFD, o ETP e o termo de referência de graça e baixe em Word.</p></div><a class="bt des" data-t="w03-gerador">Gerar os documentos</a></div>
+</div></section>
+
+<section class="sec difs noite" id="diferenciais" aria-labelledby="h-dif"><div class="in">
+ <h2 id="h-dif">O que o FROTTA tem de diferente</h2>
+ <p class="lead">Além do controle que se espera de um sistema de frota.</p>
+ <div class="grupos">
+  <div><h3>Contra o desperdício</h3><ul><li><b>Preço comparado com a ANP</b>O litro pago ao lado da média da pesquisa no município ou no estado.</li><li><b>Veículo que dá prejuízo</b>Aviso quando a manutenção do ano pesa demais sobre o valor do veículo, e quando ele fica parado.</li><li><b>Fora do lugar</b>Abastecimento longe do posto ou fora do município é apontado.</li><li><b>Máquina por hora</b>Trator e retroescavadeira têm consumo medido em litros por hora.</li><li><b>Do pátio ao leilão</b>Laudo, avaliação, leilão e baixa do patrimônio no mesmo registro.</li></ul></div>
+  <div><h3>Na hora da auditoria</h3><ul><li><b>Pacote de defesa</b>Um PDF por veículo ou período com lançamentos, fotos, notas e a trilha de quem fez.</li><li><b>Pedido de informação</b>Os dados saem filtrados e sem dados pessoais, para responder pela Lei de Acesso.</li><li><b>Assinatura com conferência</b>Assina com a senha do sistema. Qualquer pessoa confere o documento pelo código.</li><li><b>Papel timbrado da entidade</b>Todo documento sai com o brasão, o cabeçalho e o rodapé que o órgão já usa.</li><li><b>Controle Interno só consulta</b>Acesso de leitura para auditar sem alterar nada.</li></ul></div>
+  <div><h3>No dia a dia do município</h3><ul><li><b>Transporte escolar e de pacientes</b>Rotas, alunos, custo por rota e agenda de viagens de TFD.</li><li><b>Painel do prefeito</b>Poucos números no celular: custo, ociosos, alertas graves e o prazo do SIM.</li><li><b>Portal do fornecedor</b>A oficina recebe o pedido de orçamento e responde com o PDF dela.</li><li><b>Dados do próprio TCE-CE</b>Órgãos e unidades orçamentárias vêm da base pública do Tribunal, sem digitar.</li><li><b>Suporte ao vivo e treinamento</b>Conversa com a equipe e aulas dentro do sistema.</li></ul></div>
+ </div>
+</div></section>
+
+<section class="sec faixa-cor" id="app" aria-labelledby="h-app"><div class="in dois meio">
+ <div><h2 id="h-app">Um app para quem está na rua e no posto</h2>
+  <p class="lead">O código de acesso decide o que cada um vê.</p>
+  <dl class="quem">
+   <div><dt>Motorista</dt><dd>Veículo do dia, saída e retorno, abastecimento e ocorrência. Sem sinal, guarda e envia depois.</dd></div>
+   <div><dt>Guarda da garagem</dt><dd>Registra quem saiu e quem voltou, com hodômetro e hora.</dd></div>
+   <div><dt>Posto</dt><dd>O frentista lê o QR e confirma os litros. O gerente envia a nota fiscal e acompanha o saldo do contrato.</dd></div>
+  </dl></div>
+ <div><div class="celulares">
+  <figure class="fone"><img src="img/site-app-abastecer.jpg" width="780" height="1560" loading="lazy" alt="App: QR da requisição para mostrar ao posto e as três provas do abastecimento."></figure>
+  <figure class="fone"><img src="img/site-app.jpg" width="780" height="1560" loading="lazy" alt="App: veículo do dia do motorista."></figure>
+ </div></div>
+</div></section>
+
+<section class="sec" id="seguranca" aria-labelledby="h-seg"><div class="in">
+ <h2 id="h-seg">Quem lançou, quando e com que prova</h2>
+ <p class="lead">É a pergunta que o controle interno e o Tribunal fazem. O sistema guarda a resposta.</p>
+ <div class="colunas">
+  <div><h3>Trilha de auditoria</h3><p>Toda mudança fica registrada com autor, data e o valor anterior. Ninguém apaga o registro.</p></div>
+  <div><h3>Funções separadas</h3><p>Quem pede não autoriza, e quem lança não confere. O bloqueio é do sistema, não de um combinado.</p></div>
+  <div><h3>Acesso de cada um</h3><p>Código próprio, senha e segundo fator. Cada entidade vê somente os próprios dados.</p></div>
+  <div><h3>Dados pessoais</h3><p>CPF e CNH aparecem mascarados para quem não precisa ver. A consulta a dados pessoais é registrada.</p></div>
+  <div><h3>Documento de tudo</h3><p>Pedidos, requisições e cotações viram PDF com protocolo, assinaturas e código de conferência.</p></div>
+  <div><h3>Sem rastrear ninguém</h3><p>Não há rastreador no veículo. O local é lido só no momento do abastecimento.</p></div>
+ </div>
+</div></section>
+
+<section class="sec faixa-cor" id="contratar" aria-labelledby="h-cont"><div class="in">
+ <div class="centro"><h2 id="h-cont">Módulos do FROTTA</h2>
+  <p class="lead">Use só o que a sua frota precisa.</p></div>
+ <ul class="modulos" id="lm"></ul>
+ <div class="depois centro">
+  <p class="fraco">O Portal da Transparência vai para toda entidade. O prefeito, ou o presidente da Câmara, decide se liga.</p></div>
+</div></section>
+
+<section class="sec" id="perguntas" aria-labelledby="h-faq"><div class="in dois">
+ <h2 id="h-faq">Perguntas que a prefeitura faz</h2>
+ <div class="faq">
+  <details><summary>Precisa instalar algum equipamento no veículo?</summary><p>Não. O FROTTA funciona no navegador e no celular. Não usa rastreador nem telemetria.</p></details>
+  <details><summary>O motorista consegue usar sem internet?</summary><p>Sim. O app guarda os registros e envia quando o sinal volta. Só a confirmação do posto precisa de internet, porque o QR vale uma vez.</p></details>
+  <details><summary>O FROTTA envia os arquivos ao Tribunal?</summary><p>Ele gera e confere os arquivos de veículos. Quem envia é a contabilidade, pelo SimWeb, junto com a remessa do mês.</p></details>
+  <details><summary>Atende outros Tribunais de Contas?</summary><p>Não. O sistema é feito para o SIM do TCE-CE.</p></details>
+  <details><summary>Serve para Câmara Municipal?</summary><p>Sim. Prefeituras e Câmaras do Ceará.</p></details>
+  <details><summary>Se o contrato acabar, os dados ficam presos?</summary><p>Não. A entidade exporta tudo, com os registros e os anexos.</p></details>
+ </div>
+</div></section>
+
+<section class="sec contato noite" id="contato" aria-labelledby="h-fale"><div class="in dois">
+ <div><h2 id="h-fale">Veja o FROTTA com a rotina da sua frota</h2>
+  <p class="lead">Conte quantos veículos a entidade tem e como o controle é feito hoje. A demonstração parte daí.</p></div>
+ <div class="caixa">
+  <form id="f" novalidate>
+   <div class="grade">
+    <div class="campo s6"><label for="nome">Seu nome</label><input id="nome" autocomplete="name" required></div>
+    <div class="campo s6"><label for="cargo">Cargo</label><input id="cargo" autocomplete="organization-title" required></div>
+    <div class="campo s6"><label for="orgao">Órgão</label><select id="orgao" required><option value="">Escolha</option><option>Prefeitura</option><option>Câmara Municipal</option><option>Outro</option></select></div>
+    <div class="campo s6"><label for="mun">Município</label><input id="mun" required></div>
+    <div class="campo s6"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
+    <div class="campo s6"><label for="tel">Telefone ou WhatsApp</label><input id="tel" type="tel" autocomplete="tel" required></div>
+    <div class="campo s12"><label for="msg">Quantos veículos e como controlam hoje (opcional)</label><textarea id="msg" rows="3"></textarea></div>
+   </div>
+   <button class="bt des">Pedir demonstração</button>
+   <p class="peq fraco" style="margin-top:12px">Usamos estes dados só para responder ao seu pedido.</p>
+  </form>
+  <div id="ok" hidden role="status" tabindex="-1"><h3>Pedido registrado</h3><p class="fraco" style="margin-top:8px">Este é um quadro de demonstração: nada foi enviado.</p><button class="bt" type="button" id="outro" style="margin-top:20px">Fazer outro pedido</button></div>
+ </div>
+</div></section>
+</main>
+
+<footer class="rodape noite"><div class="in">
+ <div><img src="../../marca/logo/frotta-logo-negativo.svg" alt="FROTTA"><p>Gestão de frota para Prefeituras e Câmaras do Ceará.<br>E-mail e WhatsApp de contato: a definir.</p></div>
+ <ul><li><a data-t="t01-login">Entrar no sistema</a></li><li><a data-t="w04-conferir">Conferir assinatura de documento</a></li><li><a data-t="w01-frota">Exemplo de Portal da Transparência</a></li></ul>
+ <ul><li><a data-t="w03-gerador">Gerador de DFD, ETP e TR</a></li><li><a href="#perguntas">Perguntas frequentes</a></li><li><a href="#contato">Falar com a gente</a></li></ul>
+</div></footer>
+
+<script>
+document.querySelectorAll("[data-t]").forEach(a=>a.href=url(a.dataset.t));
+const escuro=tema==="escuro";
+tm.innerHTML=ic(escuro?"sol":"lua");tm.setAttribute("aria-label",escuro?"Modo claro":"Modo escuro");
+tm.onclick=()=>{const q=new URLSearchParams(location.search);q.set("tema",escuro?"claro":"escuro");location.search=q};
+abre.innerHTML=ic("menu");
+const menuAbre=v=>{menu.classList.toggle("aberto",v);abre.setAttribute("aria-expanded",v)};
+abre.onclick=()=>menuAbre(abre.getAttribute("aria-expanded")!=="true");
+menu.onclick=e=>{if(e.target.closest("a"))menuAbre(false)};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.classList.contains("aberto")){menuAbre(false);abre.focus()}});
+
+lc.querySelectorAll("[data-i]").forEach(e=>e.innerHTML=ic(e.dataset.i));
+lt.innerHTML=[["Hodômetro menor que o anterior","O número informado é comparado com o último registro do veículo.",1],
+ ["Litros acima da capacidade do tanque","Não dá para lançar mais do que o veículo carrega.",1],
+ ["QR já usado","A mesma requisição não abastece duas vezes.",1],
+ ["Preço acima do contrato","O litro cobrado é comparado com o contrato do posto.",0],
+ ["Preço acima da referência da ANP","Compara com a pesquisa de preços do município ou do estado.",0],
+ ["Abastecimento longe do posto","O local da hora do abastecimento não bate com o endereço do posto.",0]]
+ .map(([t,d,b])=>`<li><b>${t}</b><span>${d}</span><em class="${b?"bloqueia":"avisa"}">${ic(b?"x":"aviso","p")}${b?"Impede salvar":"Avisa o fiscal"}</em></li>`).join("");
+lm.innerHTML=[["frota","Base",["Veículos, locados e cedidos","Arquivos do SIM","Condutores, escala e garagem","Fornecedores e contratos","Relatórios e auditoria"]],
+ ["bomba","Combustível",["Requisição com QR","Posto confirma no celular","Fotos e local","Preço contra a ANP","Tanque próprio"]],
+ ["chave","Manutenção",["Ordem de serviço","Cotação entre oficinas","Preventiva por km, prazo ou hora","Pneus e peças","Veículo substituto"]],
+ ["multa","Multas e sinistros",["Multa por condutor","Prazos de recurso","Licenciamento e seguro","Sinistro com fotos","Outras despesas"]],
+ ["escola","Escolar e pacientes",["Rotas e alunos","Custo por rota","Viagens de TFD","Só os dados necessários","Prestação de contas"]]]
+ .map(([i,n,l])=>`<li><i>${ic(i)}</i><h3>${n}</h3><ul>${l.map(x=>`<li>${ic("certo","p")}${x}</li>`).join("")}</ul></li>`).join("");
+ts.innerHTML=[[989,"Veículos municipais","Entrada ou mudança de dado"],[990,"Veículos locados","Contrato de locação"],[991,"Veículos cedidos por terceiros","Termo de cessão"],[992,"Destinação de veículos","Janeiro e a cada mudança"],[993,"Baixa na destinação","Fim ou troca de destinação"],[994,"Controle de abastecimento","Todo mês"],[995,"Controle de manutenção","Mês da ordem de serviço"]]
+ .map(([n,c,q])=>`<tr><td>${n}</td><th scope="row" style="font:400 15px/22px Sora;color:var(--text)">${c}</th><td>${q}</td></tr>`).join("");
+
+// a linha do caminho se desenha uma vez; sem script ou sem movimento ela já aparece pronta
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&caminho.getBoundingClientRect().top>innerHeight){
+ caminho.classList.add("espera");
+ new IntersectionObserver(([e],o)=>{if(e.isIntersecting){caminho.classList.remove("espera");o.disconnect()}},{threshold:.35}).observe(caminho)}
+
+const R={email:v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?"":"Confira o e-mail, como nome@municipio.ce.gov.br.",tel:v=>v.replace(/\D/g,"").length>=10?"":"Informe o telefone com DDD."};
+f.oninput=f.onchange=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;f.hidden=true;ok.hidden=false;ok.focus()};
+outro.onclick=()=>{f.reset();f.querySelectorAll("select").forEach(s=>s.dispatchEvent(new Event("change")));ok.hidden=true;f.hidden=false;nome.focus()};
+listasProprias();
+</script>
+</body></html>

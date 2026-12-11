@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T43 Nova requisição de abastecimento · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+
+<div class="cab"><div><h1>Nova requisição de abastecimento</h1><p>Autoriza um veículo a abastecer em um posto. O sistema gera um QR Code que o posto lê.</p></div><a class="bt" href="t44-requisicoes.html">Cancelar</a></div>
+<section class="painel" id="pn"><form class="corpo" style="padding-top:20px" id="f" novalidate><fieldset><legend>Autorização</legend><div class="grade">
+ <div class="campo s6"><label for="vei">Veículo</label><select id="vei" required><option value="">Escolha</option></select></div>
+ <div class="campo s6"><label for="mot">Motorista</label><select id="mot" required><option value="">Escolha</option></select></div>
+ <div class="campo s3"><label for="comb">Combustível</label><input id="comb" disabled></div>
+ <div class="campo s3"><label for="lit">Litros no máximo</label><input id="lit" inputmode="numeric" required><span class="dica" id="tq"></span></div>
+ <div class="campo s6"><label for="posto">Posto</label><select id="posto" required><option value="">Escolha</option><option>Posto Serra Verde Ltda (contrato 014/2026)</option></select></div>
+ <div class="campo s3"><label for="km">Hodômetro atual (km)</label><input id="km" inputmode="numeric" required></div>
+ <div class="campo s3"><label for="dot">Dotação</label><select id="dot" required><option value="">Escolha</option><option>Saúde</option><option>Educação</option><option>Obras</option><option>Agricultura</option><option>Administração</option></select></div>
+ <div class="campo s6"><label for="rota">Para qual serviço ou rota</label><input id="rota" maxlength="100" required></div>
+ <p class="s12 peq" id="est" role="status"></p>
+ <div class="campo s12"><label for="obs">Observação (opcional)</label><input id="obs" maxlength="200"></div>
+ <div class="campo s4"><label for="val">Vale até</label><input id="val" type="date" required><span class="dica">No máximo 7 dias.</span></div>
+ <p class="fraco peq s8">Quem autoriza a requisição não pode ser o fiscal que confere a nota fiscal dela.</p>
+</div></fieldset>
+<div class="acoes" style="justify-content:flex-end;align-items:center;margin-top:22px"><span class="peq fraco" id="msg" role="status"></span><button class="bt pri">Gerar requisição</button></div></form></section>
+<section class="painel" id="fim" hidden><div class="fim"><h2 id="fimt" tabindex="-1"></h2><div id="qr"></div><p class="fraco" id="fimp"></p><div id="fimf" style="width:100%"></div><div class="acoes"><button class="bt" id="vdoc">Ver documento</button><a class="bt des" href="t44-requisicoes.html">Ver requisições</a></div></div></section>
+
+</main><script>
+
+montar("t44-requisicoes");const {BR,HJ,dif,VEIC,COND}=FR;solicitante(f);
+vei.insertAdjacentHTML("beforeend",VEIC.filter(v=>v[0]!=="POT3B64").map(v=>`<option value="${v[0]}">${v[0]}, ${v[1]}</option>`).join(""));
+mot.insertAdjacentHTML("beforeend",COND.map(c=>`<option${dif(c[6])<0?" disabled":""}>${c[1]}${dif(c[6])<0?", CNH vencida":""}</option>`).join(""));listasProprias();
+const V=()=>VEIC.find(v=>v[0]===vei.value);
+const preco=()=>V()&&V()[4]==="Gasolina"?6.12:6.29,estima=()=>est.textContent=V()&&+lit.value?`Valor estimado: ${reais(+lit.value*preco())} (${reais(preco())} por litro, contrato 014/2026).`:"";f.addEventListener("input",estima);
+vei.onchange=()=>{comb.value=V()?V()[4]:"";tq.textContent=V()?`Tanque de ${V()[5]} L.`:"";estima()};
+const R={km:v=>/^\d{1,7}$/.test(v)?"":"Só números.",rota:v=>v.length>=5?"":"Diga o serviço ou a rota.",lit:v=>!/^\d+$/.test(v)||+v<1?"Informe os litros, só números.":V()&&+v>V()[5]?`O tanque comporta ${V()[5]} L.`:"",val:v=>v<HJ?"A data já passou.":dif(v)>7?"No máximo 7 dias a partir de hoje.":""};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R)){msg.textContent="Corrija o que está em vermelho.";return}pn.hidden=true;fim.hidden=false;fimt.textContent="Requisição REQ-2026-0153 gerada";qr.innerHTML=FR.qr("REQ-2026-0153");fimp.textContent=`${vei.value}, até ${lit.value} L de ${comb.value}, válida até ${BR(val.value)}. O QR vale para um abastecimento só.`;const p=[["Emitida",FR.EU.nome],["Confirmada","Posto, pelo QR"],["Nota conferida","Fiscal do contrato"],["Paga","Financeiro"]];fimf.innerHTML=fluxo(p,1);
+const d={titulo:"Requisição de abastecimento REQ-2026-0153",sub:`Emitida em ${BR(HJ)} 11:05`,secoes:[["Autorização",[["Quem autoriza",`${FR.EU.nome}, ${FR.EU.cargo}`],["Setor",document.getElementById("q-sec").value],["Veículo",vei.value],["Motorista",mot.value],["Combustível",`até ${lit.value} L de ${comb.value}`],["Hodômetro",km.value+" km"],["Posto",posto.value],["Valor estimado",reais(+lit.value*preco())],["Dotação",dot.value],["Serviço ou rota",rota.value],["Observação",obs.value||"Nenhuma"],["Vale até",BR(val.value)]]]],assinaturas:[`${FR.EU.nome}, assinado com a senha do FROTTA em ${BR(HJ)} 11:05`]};vdoc.onclick=()=>verDoc("REQ-2026-0153.pdf",d);fimt.focus()};
+
+</script></body></html>

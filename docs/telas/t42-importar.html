@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T42 Importar do cartão · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>
+.parte{padding:20px}.parte>h2{margin-bottom:14px}.parte>p{margin-bottom:14px}
+</style></head><body><main>
+<div class="cab"><div><h1>Importar relatório do cartão</h1><p>O arquivo da administradora passa pelas mesmas travas do lançamento manual.</p></div><a class="bt" href="t40-abastecimentos.html">Cancelar</a></div>
+<div class="assist"><nav aria-label="Passos"><ol class="passos" id="passos"></ol></nav>
+<section class="painel"><div id="todo">
+ <div class="parte"><h2>Enviar o arquivo</h2><div class="solta" id="sol"><span class="mini" data-ic="sobe"></span><div style="flex:1;min-width:180px"><b id="solt">Arraste o relatório para cá</b><br><span class="peq fraco">CSV ou XLSX, até 10 MB</span></div><button class="bt min" id="esc">Escolher arquivo</button></div>
+  <div class="arq" id="arq" hidden><span class="mini" data-ic="doc"></span><div><b>cartao-novembro.csv</b> <span class="fraco peq">84 KB, 44 linhas</span><br><span class="st ok peq" data-ic="certo">Enviado</span></div><button class="bt min" id="rem">Remover</button></div></div>
+ <div class="parte"><h2>Dizer o que é cada coluna</h2><p class="fraco peq">Já sugerimos pelas colunas do arquivo. O sistema lembra para o próximo mês.</p><form class="grade" id="map" novalidate></form></div>
+ <div class="parte"><h2>Conferir os erros</h2><div class="faixa" data-ic="aviso"><div><b>40 linhas aceitas, 4 travadas</b><br><span class="peq">As travadas não entram. Corrija no veículo ou peça o arquivo certo à administradora.</span></div></div>
+  <div class="rolar" tabindex="0" role="region" aria-label="Linhas travadas" style="margin:12px -20px 0"><table><thead><tr><th class="n">Linha</th><th>Placa</th><th>O que houve</th><th>Como corrigir</th></tr></thead><tbody>
+   <tr><td class="n">7</td><td><span class="placa">OSB4C21</span></td><td><span class="st er" data-ic="x">Hodômetro menor</span></td><td>Confira o painel e lance à mão</td></tr>
+   <tr><td class="n">18</td><td><span class="placa">XYZ1A23</span></td><td><span class="st er" data-ic="x">Placa não cadastrada</span></td><td>Cadastre o veículo e importe de novo</td></tr>
+   <tr><td class="n">29</td><td><span class="placa">SAM8E33</span></td><td><span class="st er" data-ic="x">28 L num tanque de 16 L</span></td><td>Peça o comprovante ao posto</td></tr>
+   <tr><td class="n">31</td><td><span class="placa">RIE5A80</span></td><td><span class="st er" data-ic="x">Repetido: mesmo dia e hodômetro</span></td><td>Já está lançado, pode ignorar</td></tr>
+  </tbody></table></div></div>
+ <div class="parte"><h2>Confirmar</h2><p>Entram <b>40 abastecimentos</b> de novembro, pagos por <b>cartão combustível</b>. No SIM, o fornecedor é a administradora do cartão, não o posto.</p><div class="grade"><div class="campo s8"><label for="adm">Administradora do cartão</label><select id="adm"><option>Cartão Frota Brasil Ltda, 45.678.901/0001-22</option></select></div></div></div>
+ <div class="rod"><span class="peq fraco" id="msg" role="status"></span><button class="bt" id="volta">Voltar</button><button class="bt des" id="segue">Continuar</button></div></div>
+ <div class="fim" id="fim" hidden><span data-ic="certo"></span><h2 id="fimt" tabindex="-1">40 abastecimentos importados</h2><p class="fraco">4 linhas ficaram de fora.</p><div class="acoes"><button class="bt" data-ic="desce">Baixar as travadas</button><a class="bt des" href="t40-abastecimentos.html">Ver a lista</a></div></div>
+</section></div>
+</main><script>
+montar("t40-abastecimentos");
+const N=["Arquivo","Colunas","Erros","Confirmar"],partes=[...document.querySelectorAll(".parte")];
+const COL=["DATA_TRANS","PLACA","KM","PRODUTO","QTD_LITROS","VL_UNIT","CPF_MOTORISTA"];
+map.innerHTML=[["Data","data"],["Placa","placa"],["Hodômetro","hod"],["Combustível","comb"],["Litros","lit"],["Preço por litro","preco"],["CPF do servidor","cpf"]].map(([t,id],i)=>`<div class="campo s6"><label for="${id}">${t}</label><select id="${id}" required><option value="">Escolha a coluna</option>${COL.map((c,j)=>`<option${i===j?" selected":""}>${c}</option>`).join("")}</select></div>`).join("");
+const R=Object.fromEntries([...map.querySelectorAll("select")].map(s=>[s.id,v=>[...map.querySelectorAll("select")].filter(o=>o.value===v).length>1?"Esta coluna já foi usada em outro campo.":""]));
+passos.innerHTML=N.map((n,i)=>`<li><button type="button"><i aria-hidden="true">${i+1}</i><span>${n}</span></button></li>`).join("");
+const botoes=[...passos.querySelectorAll("button")];let atual=0;
+function vai(n){atual=n;partes.forEach((p,i)=>p.hidden=i!==n);botoes.forEach((b,i)=>{b.disabled=i>n;if(i===n)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
+ volta.disabled=!n;segue.textContent=n===3?"Importar 40 abastecimentos":"Continuar";segue.disabled=!n&&arq.hidden;msg.textContent=segue.disabled?"Escolha o arquivo para continuar.":`Passo ${n+1} de 4`}
+const envia=v=>{arq.hidden=!v;sol.hidden=v;vai(0)};
+esc.onclick=()=>envia(true);rem.onclick=()=>envia(false);
+sol.addEventListener("dragover",e=>{e.preventDefault();sol.classList.add("sobre");solt.textContent="Solte para enviar"});
+["dragleave","drop"].forEach(t=>sol.addEventListener(t,e=>{e.preventDefault();sol.classList.remove("sobre");solt.textContent="Arraste o relatório para cá";if(t==="drop")envia(true)}));
+botoes.forEach((b,i)=>b.onclick=()=>vai(i));
+volta.onclick=()=>vai(atual-1);
+segue.onclick=()=>{if(atual===1&&!valida(map,R)){msg.textContent="Corrija as colunas em vermelho.";return}
+ if(atual<3){vai(atual+1);return}todo.hidden=true;fim.hidden=false;botoes.forEach(b=>b.disabled=true);fimt.focus()};
+map.onchange=()=>map.querySelectorAll(".com-erro select").forEach(s=>confere(s,R));
+map.onsubmit=e=>e.preventDefault();
+vai(0);
+</script></body></html>

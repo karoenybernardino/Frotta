@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T101 LGPD · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+
+<div class="cab"><div><h1>LGPD</h1><p>Quem consultou dados pessoais e os pedidos dos titulares. O prazo para responder é de 15 dias.</p></div></div>
+<section class="painel"><header><h2 id="tt"></h2><span class="peq fraco" id="ok" role="status"></span></header>
+<div class="filtros"><div class="abas" role="group" aria-label="Parte" id="abas"></div></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Lista"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Responder pedido</h2><div class="corpo grade"><p class="s12" id="dm"></p><div class="campo s12"><label for="res">Resposta ao titular</label><textarea id="res" rows="4" maxlength="500" required></textarea><span class="dica">Em pelo menos 20 letras.</span></div><div class="campo s12"><label for="sit">Situação</label><select id="sit"><option>Respondido</option><option>Negado, com motivo</option></select></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Registrar resposta</button></div></form></dialog>
+</main><script>
+
+montar("t101-lgpd");const {E,BR,dif,ST}=FR;
+const C=[["2026-12-09 08:50","Marta Alves","CPF e CNH de Carlos Mota","Conferir CNH antes de aprovar escala","200.12.34.5"],["2026-12-08 16:20","Paulo Nunes","CPF de Antônia Sousa","Conferência de multa","200.12.34.9"],["2026-12-08 09:05","Cláudia Rocha","CPF e CNH de Pedro Alves","Apuração de multa","200.12.35.2"],["2026-12-05 11:40","Marta Alves","CNH de Marcos Pinheiro","Renovação de CNH","200.12.34.5"]];
+const PD=[["LGPD-0007","Carlos Mota","Acesso aos meus dados","2026-12-01","Aberto"],["LGPD-0006","Rita Gomes","Correção de dado","2026-11-18","Aberto"],["LGPD-0005","Luzia Freitas","Portabilidade","2026-10-28","Respondido"]];
+let aba="c",at=0;
+function pinta(){tt.textContent=aba==="c"?"Consultas a dados pessoais":"Pedidos dos titulares";
+ th.innerHTML=aba==="c"?"<tr><th>Quando</th><th>Quem consultou</th><th>Dado</th><th>Motivo</th><th>IP</th></tr>":'<tr><th>Pedido</th><th>Titular</th><th>Tipo</th><th>Recebido</th><th>Prazo</th><th><span class="so-leitor">Ação</span></th></tr>';
+ tb.innerHTML=aba==="c"?C.map(c=>`<tr><td>${BR(c[0].slice(0,10))} ${c[0].slice(11)}</td><td>${c[1]}</td><td>${E(c[2])}</td><td>${E(c[3])}</td><td>${c[4]}</td></tr>`).join(""):PD.map((p,i)=>{const f=15+dif(p[3]);return `<tr><td><b>${p[0]}</b></td><td>${E(p[1])}</td><td>${p[2]}</td><td>${BR(p[3])}</td><td>${p[4]!=="Aberto"?ST("ok","certo",E(p[4])):f<0?ST("er","x",`Venceu há ${-f} dias`):f<=5?ST("av","aviso",`Faltam ${f} dias`):ST("ne","aviso",`Faltam ${f} dias`)}</td><td>${p[4]==="Aberto"?`<button class="bt min" data-i="${i}">Responder</button>`:""}</td></tr>`}).join("");
+ abas.innerHTML=[["c","Consultas"],["p","Pedidos dos titulares"]].map(([k,n])=>`<button class="aba" data-k="${k}" aria-pressed="${aba===k}">${n}</button>`).join("")}
+pinta();abas.onclick=e=>{const b=e.target.closest("[data-k]");if(b){aba=b.dataset.k;pinta()}};
+tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;at=+b.dataset.i;dm.textContent=`${PD[at][0]}: ${PD[at][1]}, ${PD[at][2].toLowerCase()}.`;dlf.reset();listasProprias();dl.showModal()};
+const R={res:v=>v.length>=20?"":"Escreva pelo menos 20 letras."};dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;PD[at][4]=sit.value;pinta();ok.textContent="Resposta registrada na trilha de auditoria.";dl.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>W05 Contratos da frota · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Contratos da frota</h1><p>Contratos de combustível, manutenção e locação, com o que já foi empenhado e pago.</p></div></div>
+<section class="painel"><header><h2>Contratos</h2></header><div class="filtros"><div class="campo" style="min-width:220px"><label for="obj" class="so-leitor">Tipo</label><select id="obj"><option value="">Todos os tipos</option><option>Combustível</option><option>Manutenção</option><option>Locação</option></select></div></div><div class="rolar" tabindex="0" role="region" aria-label="Contratos"><table><thead><tr><th>Contrato</th><th>Fornecedor</th><th>Tipo</th><th>Vigência</th><th class="n">Valor</th><th class="n">Pago</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+</main><script>
+transparencia("w05-contratos");const {E}=FR;
+// número, fornecedor, CNPJ, tipo, objeto, início, fim, valor, empenhado, pago, licitação, fiscal
+const C=[["014/2026","Posto Serra Verde Ltda","12.345.678/0001-90","Combustível","Fornecimento de gasolina, etanol e diesel","02/01/2026","31/12/2026",2800000,2650000,2398000,"Pregão eletrônico 003/2026","Portaria 018/2026"],
+["009/2026","Auto Center Irmãos Silva","23.456.789/0001-01","Manutenção","Manutenção preventiva e corretiva com peças","15/01/2026","14/01/2027",720000,610000,561000,"Pregão eletrônico 005/2026","Portaria 021/2026"],
+["031/2026","Locadora Vale Verde Ltda","45.678.901/0001-23","Locação","Locação de veículos sem motorista","01/02/2026","31/01/2027",420000,388000,354200,"Pregão eletrônico 011/2026","Portaria 044/2026"],
+["021/2026","Distribuidora Cearense Ltda","34.567.890/0001-12","Combustível","Diesel para o tanque próprio","02/03/2026","31/12/2026",600000,455000,431500,"Pregão eletrônico 009/2026","Portaria 052/2026"]];
+const pinta=()=>tb.innerHTML=C.filter(c=>!obj.value||c[3]===obj.value).map(c=>`<tr><td><b>${c[0]}</b></td><td>${E(c[1])}<br><span class="peq fraco">${c[2]}</span></td><td>${c[3]}</td><td>${c[5]} a ${c[6]}</td><td class="n">${reais(c[7])}</td><td class="n"><div class="bar" style="--w:${Math.round(c[9]/c[7]*100)}%"><b>${reais(c[9])}</b><i></i></div></td><td><button class="bt min" data-c="${c[0]}" aria-label="Ver contrato ${c[0]}">Ver</button></td></tr>`).join("");
+listasProprias();pinta();obj.onchange=pinta;
+tb.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const c=C.find(x=>x[0]===b.dataset.c);
+ verDoc("contrato-"+c[0].replace("/","-")+".pdf",{titulo:"Contrato "+c[0],sub:c[4],secoes:[["Partes",[["Fornecedor",c[1]],["CNPJ",c[2]],["Fiscal do contrato",c[11]]]],["Contratação",[["Licitação",c[10]],["Vigência",c[5]+" a "+c[6]],["Aditivos","Nenhum"]]],["Execução em 2026",[["Valor do contrato",reais(c[7])],["Empenhado",reais(c[8])],["Pago",reais(c[9])],["Saldo",reais(c[7]-c[8])]]]]})};
+</script></body></html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M11 Posto: ler QR · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>body.app main{align-content:center;min-height:calc(100vh - 153px)}</style>
+</head><body><main>
+<section id="p1"><div class="cart" style="justify-items:center;text-align:center"><b>Peça o QR ao motorista</b><span class="peq fraco">Cada QR vale para um abastecimento só.</span><button class="bt des" id="cam">Ler QR com a câmera</button></div>
+<form id="f" novalidate class="grande"><div class="campo"><label for="req">Ou digite o código da requisição</label><input id="req" maxlength="13" placeholder="REQ-2026-0152" autocapitalize="characters" required></div><button class="bt">Conferir</button></form></section>
+<section id="p2" hidden><div class="faixa ok"><div><b id="rt"></b></div></div><div class="cart"><dl class="dd" id="rd"></dl></div>
+<form id="g" novalidate class="grande"><div class="campo"><label for="lit">Litros abastecidos</label><input id="lit" inputmode="decimal" required></div><div class="campo"><label for="hod">Hodômetro (km)</label><input id="hod" inputmode="numeric" required></div><div class="campo"><label for="foto">Foto da bomba</label><input id="foto" type="file" accept="image/*" capture="environment" required></div><div class="cart"><div class="par"><span>Preço do contrato</span><b>R$ 6,59 por litro</b></div><div class="par"><span>Total</span><b id="tot">R$ 0,00</b></div></div><p class="peq" id="rede" role="alert" style="color:var(--erro)"></p><button class="bt des">Confirmar abastecimento</button><button type="button" class="bt" id="nao">Não abastecer</button></form></section>
+<section id="p3" hidden><div class="cart" style="justify-items:center;text-align:center"><span class="st ok" id="ok1">Abastecimento confirmado</span><b id="fd"></b><span class="peq fraco">O QR não vale mais. O motorista confere no app dele.</span></div><button class="bt" id="ver">Ver comprovante</button><button class="bt des" id="out">Ler outro QR</button></section>
+</main><script>
+app("Posto Serra Verde","posto-ler");
+ok1.insertAdjacentHTML("afterbegin",ic("certo","p"));
+// requisição: placa, veículo, combustível, limite, validade, motorista, situação, último hodômetro
+const Q={"REQ-2026-0152":["OSB4C21","Ambulância Fiat Ducato","Diesel S10",60,"2026-12-12","Antônio Reis","",148220],"REQ-2026-0146":["RIE5A80","Chevrolet Onix","Gasolina comum",30,"2026-12-02","Rosa Lima","cancelada",34610]};let id,q,ult;
+const usada=c=>postoLe().some(a=>a[2]===c),V=()=>req.value.toUpperCase();
+const R={req:v=>{const c=v.toUpperCase();return usada(c)?"Este QR já foi usado.":!Q[c]?"Código não encontrado. Confira com o motorista.":Q[c][6]==="cancelada"?"Esta requisição foi cancelada. Não abasteça.":""}};
+const passo=n=>[p1,p2,p3].forEach((p,i)=>p.hidden=i!==n-1);
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+cam.onclick=()=>{req.value="REQ-2026-0152";f.requestSubmit()};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;id=V();q=Q[id];g.reset();tot.textContent=reais(0);rede.textContent="";rt.textContent=id+" válida. Pode abastecer.";
+ rd.innerHTML=[["Veículo",q[0]+", "+q[1]],["Combustível",q[2]],["Limite",q[3]+" litros"],["Vale até",FR.BR(q[4])],["Motorista",q[5]]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("");passo(2)};
+const G={lit:v=>!/^\d+([.,]\d{1,2})?$/.test(v)||+v.replace(",",".")<=0?"Informe os litros, como 58,4.":+v.replace(",",".")>q[3]?`A requisição autoriza só ${q[3]} litros.`:"",hod:v=>!/^\d{1,7}$/.test(v)?"Só números.":+v<q[7]?`Menor que o último registro (${q[7].toLocaleString("pt-BR")} km). Confira no painel.`:""};
+g.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,G);const l=+lit.value.replace(",",".");tot.textContent=reais(l>0?l*6.59:0)};
+g.onsubmit=e=>{e.preventDefault();if(!valida(g,G))return;if(!navigator.onLine){rede.textContent="Sem internet não dá para confirmar. O motorista registra pelo app dele.";return}
+ const l=+lit.value.replace(",",".");ult=["2026-12-11",new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),id,q[0],q[2],l,6.59,+hod.value,postoQuem()[0]];
+ localStorage.setItem("frottaPosto",JSON.stringify([ult,...postoLe()]));fd.textContent=`${q[0]}: ${lit.value} L, ${reais(l*6.59)}`;passo(3)};
+nao.onclick=()=>passo(1);out.onclick=()=>{f.reset();passo(1)};ver.onclick=()=>postoComprovante(ult);
+</script></body></html>

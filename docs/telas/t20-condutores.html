@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T20 Condutores · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+
+<div class="cab"><div><h1>Condutores</h1><p>Quem pode dirigir os veículos da frota. CPF e CNH ficam escondidos na lista.</p></div><a class="bt des" href="t22-condutor.html" id="novo" data-ic="mais">Novo condutor</a></div>
+<section class="painel"><header><h2>Lista</h2><span class="peq fraco" id="cnt" role="status"></span></header>
+<div class="filtros"><div class="abas" role="group" aria-label="Situação da CNH" id="abas"></div>
+ <div class="campo" style="min-width:200px"><label for="sec" class="so-leitor">Secretaria</label><select id="sec"><option value="">Todas as secretarias</option></select></div>
+ <div class="busca"><span data-ic="lupa"></span><input id="q" type="search" placeholder="Nome ou matrícula" aria-label="Buscar por nome ou matrícula"></div></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Condutores"><table><thead><tr><th>Condutor</th><th>Secretaria</th><th>Vínculo</th><th>CNH</th><th>Validade</th><th>Escala</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="vazio" id="vz" hidden><b>Nenhum condutor com esse filtro</b><span class="fraco">Mude a secretaria ou limpe a busca.</span></div></section>
+
+</main><script>
+
+montar("t20-condutores");const {E,BR,dif,ST,COND}=FR;
+let aba="";const A=[["","Todos"],["v","CNH vencendo"],["x","CNH vencida"]];
+sec.insertAdjacentHTML("beforeend",[...new Set(COND.map(c=>c[3]))].map(s=>`<option>${s}</option>`).join(""));listasProprias();
+const situ=c=>{const d=dif(c[6]);return d<0?"x":d<=90?"v":"ok"};
+const cnh=c=>{const d=dif(c[6]);return d<0?ST("er","x",`Vencida há ${-d} dias`):d<=90?ST("av","aviso",`Vence em ${d} dias`):ST("ok","certo","Válida")};
+function pinta(){const t=q.value.trim().toLowerCase(),r=COND.filter(c=>(!aba||situ(c)===aba)&&(!sec.value||c[3]===sec.value)&&(!t||(c[1]+" "+c[2]).toLowerCase().includes(t)));
+ tb.innerHTML=r.map(c=>`<tr><td><a href="${url("t21-condutor")}&c=${c[0]}"><b>${E(c[1])}</b></a><br><span class="fraco peq">Matrícula ${c[2]}</span></td><td>${c[3]}</td><td>${c[4]}</td><td>Categoria ${c[5]}</td><td>${BR(c[6])}<br>${cnh(c)}</td><td>${situ(c)==="x"?ST("er","x","Bloqueado"):ST("ok","certo","Pode ser escalado")}</td></tr>`).join("");
+ vz.hidden=!!r.length;cnt.textContent=r.length+(r.length===1?" condutor":" condutores");
+ abas.innerHTML=A.map(([k,n])=>`<button class="aba" data-k="${k}" aria-pressed="${aba===k}">${n}${k?` (${COND.filter(c=>situ(c)===k).length})`:""}</button>`).join("")}
+abas.onclick=e=>{const b=e.target.closest("[data-k]");if(b){aba=b.dataset.k;pinta()}};sec.onchange=q.oninput=pinta;pinta();
+
+</script></body></html>

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M02 Hoje · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>main>section{display:grid;gap:12px}.cart{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:16px;display:grid;gap:8px}.cart b{font-weight:600}.lista{list-style:none;padding:0;display:grid;gap:10px}</style></head><body><main>
+
+<section><p class="fraco" id="dia"></p><div class="cart"><span class="peq fraco">Seu veículo hoje</span><div><span class="placa g">OSB4C21</span></div><b>Ambulância Fiat Ducato, Saúde</b><span class="fraco">Saída 08:00, retorno previsto 17:00</span><a class="bt des" href="m03-saida.html" data-ic="dir">Iniciar saída</a></div></section>
+<section><h2>Viagens de hoje</h2><ul class="lista" id="vg"></ul></section>
+
+</main><script>
+
+app("Hoje","hoje");const V=[["08:00","Hospital Geral, Fortaleza","2 pacientes"],["13:30","Posto de saúde do Sítio Boa Vista","Entrega de insumos"]];
+dia.textContent="Quarta-feira, 9 de dezembro. Olá, José.";vg.innerHTML=V.map(v=>`<li class="cart"><b>${v[0]}</b><span>${v[1]}</span><span class="fraco peq">${v[2]}</span></li>`).join("");
+document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))});
+</script></body></html>

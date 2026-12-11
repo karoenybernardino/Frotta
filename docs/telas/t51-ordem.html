@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T51 Ordem de serviço · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script></head><body><main>
+<div class="cab"><div><h1 id="titulo">Nova ordem de serviço</h1><p>Os dados que o SIM pede. A conferência acontece enquanto você preenche.</p></div><a class="bt" href="t50-ordens.html">Ver todas</a></div>
+<div class="duas"><section class="painel"><form class="corpo" style="padding-top:20px" id="f" novalidate>
+ <fieldset><legend>Veículo e ordem</legend><div class="grade">
+  <div class="campo s12"><label for="vei">Veículo</label><select id="vei" required><option value="">Escolha</option><option value="NQV7H18">NQV7H18, VW 15.190 ônibus escolar</option><option value="OSB4C21">OSB4C21, Fiat Ducato ambulância</option><option value="POT3B64">POT3B64, Renault Kwid</option></select><span class="dica" id="dvei">A secretaria vem da destinação do veículo.</span></div>
+  <div class="campo s4"><label for="os">Número da ordem</label><input id="os" maxlength="10" required></div>
+  <div class="campo s4"><label for="dos">Data da ordem</label><input id="dos" type="date" required></div>
+  <div class="campo s4"><label for="km">Hodômetro na data (km)</label><input id="km" inputmode="numeric" maxlength="6" required></div>
+  <div class="campo s12"><label for="desc">Serviço feito</label><textarea id="desc" rows="3" maxlength="255" required></textarea><span class="dica" id="cont"></span></div></div></fieldset>
+ <fieldset><legend>Oficina e valor</legend><div class="grade">
+  <div class="campo s3"><label for="tdoc">Documento</label><select id="tdoc"><option>CNPJ</option><option>CPF</option></select></div>
+  <div class="campo s4"><label for="doc">Número</label><input id="doc" inputmode="numeric" required></div>
+  <div class="campo s5"><label for="ofi">Nome da oficina</label><input id="ofi" maxlength="60" required></div>
+  <div class="campo s4"><label for="val">Valor total (R$)</label><input id="val" inputmode="decimal" required></div></div></fieldset>
+ <fieldset><legend>Empenho e responsável</legend><div class="grade">
+  <div class="campo s6"><label for="emp">Número da nota de empenho</label><input id="emp" maxlength="8" required><span class="dica">Um empenho pode cobrir várias ordens.</span></div>
+  <div class="campo s6"><label for="demp">Data do empenho</label><input id="demp" type="date" required></div>
+  <div class="campo s4"><label for="cpf">CPF do responsável</label><input id="cpf" inputmode="numeric" required></div>
+  <div class="campo s8"><label for="resp">Nome do responsável</label><input id="resp" required></div></div></fieldset>
+</form><div class="rod"><span class="peq fraco" id="msg" role="status"></span><button class="bt des" form="f">Salvar ordem</button></div></section>
+<div class="lat"><section class="painel"><header><h2>Conferência</h2></header><div class="corpo" aria-live="polite"><div class="resumo" id="res"></div><ul class="trav" id="tr"></ul></div></section></div></div>
+</main><script>
+montar("t50-ordens");
+const V={NQV7H18:["Educação, Ensino Fundamental",148077],OSB4C21:["Saúde, Hospital Municipal",84910],POT3B64:["Administração, Garagem Central",36918]};
+const br=d=>d.split("-").reverse().join("/");
+const R={km:v=>/^\d{1,6}$/.test(v)?"":"Só números, até 999999.",
+ doc:v=>v.replace(/\D/g,"").length===(tdoc.value==="CPF"?11:14)?"":`O ${tdoc.value} tem ${tdoc.value==="CPF"?11:14} números.`,
+ val:v=>/^[\d.]+(,\d{1,2})?$/.test(v)?"":"Use o formato 1.234,56.",
+ cpf:v=>v.replace(/\D/g,"").length===11?"":"O CPF tem 11 números.",
+ desc:v=>v.length>255?`Máximo de 255 letras. Esta tem ${v.length}. Encurte.`:"",
+ demp:v=>dos.value&&v>dos.value?"O empenho precisa ser anterior à ordem. Confira as duas datas.":""};
+function trava(){const v=V[vei.value],T=[];
+ T.push(!demp.value||!dos.value?["ne","relogio","Empenho antes da ordem","Informe as duas datas"]:demp.value>dos.value?["er","x","Ordem antes do empenho",`Ordem em ${br(dos.value)}, empenho em ${br(demp.value)}`]:["ok","certo","Empenho antes da ordem",br(demp.value)]);
+ T.push(v?["ok","certo","Destinação ativa",v[0]]:["ne","relogio","Destinação","Escolha o veículo"]);
+ T.push(!v||!km.value?["ne","relogio","Hodômetro","Escolha o veículo e informe"]:+km.value<v[1]-5000?["av","aviso","Hodômetro bem menor que o atual",`Última leitura: ${v[1].toLocaleString("pt-BR")} km`]:["ok","certo","Hodômetro coerente",""]);
+ const e=T.filter(t=>t[0]==="er").length;
+ tr.innerHTML=T.map(t=>`<li class="${t[0]}">${ic(t[1])}<div><b>${t[2]}</b>${t[3]?`<span class="fraco peq">${t[3]}</span>`:""}</div></li>`).join("");
+ res.className="resumo "+(e?"er":T.every(t=>t[0]==="ok")?"ok":"ne");res.innerHTML=e?ic("x")+"1 trava impede salvar":T.every(t=>t[0]==="ok")?gota+"Tudo conferido":ic("relogio")+"Aguardando os dados";
+ dvei.textContent=v?`${v[0]}. Última leitura: ${v[1].toLocaleString("pt-BR")} km.`:"A secretaria vem da destinação do veículo.";
+ cont.textContent=`${desc.value.length} de 255 letras`}
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R);if(e.target===demp||e.target===dos)confere(demp,demp.value?R:{});trava()};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R)){msg.textContent="Corrija o que está em vermelho para salvar.";return}msg.textContent=`Ordem salva. Vai na remessa do mês ${br(dos.value).slice(3)}.`};
+// as duas ordens de exemplo abrem preenchidas
+const EX={"0231":{vei:"NQV7H18",dos:"2026-11-04",km:"146920",desc:"Revisão de freios, troca de pastilhas e discos",doc:"23.456.789/0001-10",ofi:"Oficina Dois Amigos",val:"2.310,00",emp:"11090012",demp:"2026-11-09",cpf:"123.456.789-09",resp:"Rita Gomes"},"0227":{vei:"POT3B64",dos:"2026-11-02",km:"36800",desc:"Revisão completa do sistema de ar-condicionado: troca do compressor, do filtro secador e do gás, limpeza do evaporador e do condensador, substituição das mangueiras, teste de pressão e de vazamento, emissão de laudo e garantia de noventa dias para as peças trocadas, conforme o contrato e a proposta aprovada pelo responsável da secretaria".slice(0,271),doc:"34.567.890/0001-21",ofi:"Clima Serra",val:"760,00",emp:"10300008",demp:"2026-10-30",cpf:"123.456.789-09",resp:"Pedro Rocha"},"0218":{vei:"OSB4C21",dos:"2026-10-21",km:"82100",desc:"Troca de óleo e filtros",doc:"23.456.789/0001-10",ofi:"Oficina Dois Amigos",val:"682,00",emp:"10230044",demp:"2026-10-20",cpf:"123.456.789-09",resp:"João da Silva"}};
+const n=new URLSearchParams(location.search).get("os");
+if(EX[n]){Object.entries(EX[n]).forEach(([i,v])=>document.getElementById(i).value=v);os.value=n;titulo.textContent="Ordem de serviço "+n;[demp,desc].forEach(i=>confere(i,R))}
+trava();
+</script></body></html>

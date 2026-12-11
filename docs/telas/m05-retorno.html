@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M05 Retornar · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>main>section{display:grid;gap:12px}.cart{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:16px;display:grid;gap:8px}.cart b{font-weight:600}.lista{list-style:none;padding:0;display:grid;gap:10px}</style></head><body><main>
+
+<section><form id="f" novalidate class="grande"><div class="campo"><label for="hod">Hodômetro na chegada (km)</label><input id="hod" inputmode="numeric" required><span class="dica">Saída: 84.920 km.</span></div>
+<div class="campo"><label for="oco">Teve ocorrência?</label><select id="oco"><option>Não</option><option>Sim, já registrei</option><option>Sim, vou registrar agora</option></select></div>
+<div class="campo"><label for="obs">Observações</label><textarea id="obs" rows="3" maxlength="300"></textarea></div><button class="bt pri">Registrar retorno</button></form>
+<div class="cart" id="fim" hidden><span class="st ok" data-ic="certo">Retorno registrado</span><span id="fd"></span><a class="bt des" href="m02-hoje.html">Voltar para Hoje</a></div></section>
+</main><script>
+
+app("Retornar","hoje","m04-viagem");
+const R={hod:v=>!/^\d{1,7}$/.test(v)?"Só números.":+v<84920?"O hodômetro não pode ser menor que o da saída (84.920).":+v-84920>600?"Mais de 600 km em um dia. Confira o número.":""};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;f.hidden=true;fim.hidden=false;fd.textContent=`${+hod.value-84920} km rodados. O mapa diário fica pronto para o seu visto.`;document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))})};
+document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))});
+</script></body></html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E04 Suporte ao vivo · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script><script src="equipe.js"></script><script src="chat.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Suporte ao vivo</h1><p>Conversa em tempo real com os clientes. Para ver, abra o suporte da prefeitura em outra aba: <a href="t113-suporte.html" target="_blank">lado do cliente</a>.</p></div></div>
+<p class="peq" id="ok" role="status"></p>
+<div class="chat"><section class="painel"><header><h2>Conversas</h2></header><div class="filtros"><div class="abas" role="group" aria-label="Mostrar" id="abas"></div></div><ul class="conv" id="cv"></ul></section><section class="painel chat-c"><header><div><h2 id="ct"></h2><span class="peq fraco" id="cs"></span></div><div class="acoes" id="ca"></div></header><div class="msgs" id="ms" role="log" aria-label="Mensagens" tabindex="0"></div><div class="corpo" id="extra"></div><form class="envio" id="fe" novalidate><label for="tx" class="so-leitor">Mensagem</label><textarea id="tx" rows="2" maxlength="1000" placeholder="Escreva a mensagem"></textarea><label class="anexar" title="Anexar arquivo"><input type="file" id="fl" aria-label="Anexar arquivo"></label><button class="bt pri">Enviar</button></form></section></div>
+<dialog id="da" aria-labelledby="dat"><form id="daf" novalidate><h2 id="dat">Pedir acesso ao ambiente</h2><div class="corpo grade"><p class="s12" id="am"></p><div class="campo s8"><label for="motivo">Por que precisa entrar</label><input id="motivo" maxlength="120"  required></div><div class="campo s4"><label for="horas">Por quanto tempo</label><select id="horas"><option>1 hora</option><option>4 horas</option><option>1 dia</option></select></div><p class="s12 fraco peq">Nada abre agora. A pessoa responsável no cliente precisa autorizar, e tudo fica registrado.</p></div><div class="rod"><button type="button" class="bt" data-fecha="da">Cancelar</button><button class="bt pri">Pedir autorização</button></div></form></dialog><dialog id="df" aria-labelledby="dft"><form id="dff" novalidate><h2 id="dft">Encerrar chamado</h2><div class="corpo grade"><div class="campo s12"><label for="sol">O que resolveu</label><textarea id="sol" rows="3" maxlength="600" required></textarea></div></div><div class="rod"><button type="button" class="bt" data-fecha="df">Cancelar</button><button class="bt pri">Encerrar</button></div></form></dialog>
+</main><script>
+navEquipe("e04-suporte");const {E,ST}=FR;let at=new URLSearchParams(location.search).get("s")||"SUP-0044",f="Aberto";
+function pinta(){const L=chatLe(),l=L.filter(c=>f==="Todos"||(c.sit==="Encerrado")===(f==="Encerrado")),c=L.find(x=>x.id===at)||L[0];at=c.id;
+ abas.innerHTML=["Aberto","Encerrado","Todos"].map(k=>`<button class="aba" data-f="${k}" aria-pressed="${f===k}">${k==="Aberto"?"Abertas":k==="Encerrado"?"Encerradas":"Todas"}</button>`).join("");
+ cv.innerHTML=l.map(x=>{const u=x.msgs.at(-1);return `<li><button data-s="${x.id}" aria-pressed="${x.id===at}"><b>${E(x.entidade)}</b><span>${E(x.assunto)}</span><small>${x.id} · ${x.prio} · ${u.de==="cliente"&&x.sit!=="Encerrado"?"Esperando nossa resposta":x.sit}</small></button></li>`}).join("")||"<li>Nenhuma conversa.</li>";
+ ct.textContent=c.assunto;cs.textContent=`${c.id} · ${c.entidade} · ${c.quem} · ${c.area} · prioridade ${c.prio.toLowerCase()} · aberto em ${c.aberto} · responsável: ${c.resp}`;
+ const fim=c.sit==="Encerrado";ca.innerHTML=fim?`<button class="bt min" id="reab">Reabrir</button>`:`${c.resp==="Rafael Lima"?"":`<button class="bt min" id="assumir">Assumir</button>`}<button class="bt min" id="pede">Pedir acesso</button><button class="bt min" id="encerra">Encerrar</button>`;
+ extra.innerHTML=c.acesso?`<div class="faixa${c.acesso.startsWith("Autorizado")?" ok":""}"><div><b>Acesso ao ambiente: ${E(c.acesso)}</b></div></div>`:"";
+ ms.innerHTML=chatBolhas(c,"equipe");ms.scrollTop=ms.scrollHeight;fe.hidden=fim}
+pinta();chatOuve(pinta);
+const diz=(texto,fazer)=>{chatMuda(at,c=>{fazer?.(c);c.msgs.push({de:"sistema",hora:chatHora(),texto})});pinta()};
+document.querySelector("main").addEventListener("click",e=>{const s=e.target.closest("[data-s]"),k=e.target.closest("[data-f]"),b=e.target.closest("button");
+ if(s){at=s.dataset.s;pinta()}else if(k){f=k.dataset.f;pinta()}
+ else if(b?.id==="assumir")diz("Rafael Lima assumiu o chamado.",c=>c.resp="Rafael Lima");
+ else if(b?.id==="reab")diz("Chamado reaberto.",c=>c.sit="Aberto");
+ else if(b?.id==="pede"){daf.reset();am.textContent=ct.textContent;listasProprias();da.showModal()}
+ else if(b?.id==="encerra"){dff.reset();df.showModal()}});
+fe.onsubmit=e=>{e.preventDefault();const t=tx.value.trim(),a=nomesArquivos(fl)[0];if(!t&&!a){tx.focus();return}chatMuda(at,c=>{c.msgs.push({de:"equipe",nome:"Rafael Lima",hora:chatHora(),texto:t,anexo:a});if(c.resp==="Sem responsável")c.resp="Rafael Lima"});fe.reset();pinta()};
+tx.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();fe.requestSubmit()}};
+const R={motivo:v=>v.length>=10?"":"Explique em pelo menos 10 letras.",sol:v=>v.length>=10?"":"Escreva pelo menos 10 letras."};
+document.querySelectorAll("dialog form").forEach(x=>x.addEventListener("input",e=>{if(e.target.closest(".com-erro"))confere(e.target,R)}));
+daf.onsubmit=e=>{e.preventDefault();if(!valida(daf,R))return;diz(`Rafael Lima pediu acesso ao ambiente por ${horas.value}. Motivo: ${motivo.value}.`,c=>c.acesso=`Aguardando autorização (${horas.value})`);ok.textContent="Pedido de acesso enviado ao cliente.";da.close()};
+dff.onsubmit=e=>{e.preventDefault();if(!valida(dff,R))return;diz(`Chamado encerrado. Solução: ${sol.value}`,c=>{c.sit="Encerrado";c.acesso=""});ok.textContent="Chamado encerrado.";df.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

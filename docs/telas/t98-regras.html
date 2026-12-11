@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T98 Regras e alertas · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>.vl{display:flex;align-items:center;gap:8px;min-width:150px}.vl .campo{width:90px}.vl .un{font-size:13px;color:var(--text-muted)}</style></head><body><main>
+<div class="cab"><div><h1>Regras e alertas</h1><p>Os limites que disparam alerta. O valor padrão vem de <code>docs/requisitos.md</code>; cada município pode mudar.</p></div></div>
+<form id="f" novalidate>
+<section class="painel"><header><h2>Limites</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Limites dos alertas"><table><thead><tr><th>Alerta</th><th class="n">Padrão</th><th>Valor do município</th><th>Situação</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section class="painel"><header><h2>Por onde os alertas chegam</h2></header><div class="corpo grade">
+ <label class="op s4"><input type="checkbox" checked disabled>No sistema (sempre)</label><label class="op s4"><input type="checkbox" checked>E-mail</label><label class="op s4"><input type="checkbox">WhatsApp</label>
+ <label class="op s12"><input type="checkbox" checked>Resumo diário para o gestor geral</label>
+</div></section>
+<div class="acoes" style="justify-content:flex-end"><button class="bt pri">Salvar regras</button></div></form>
+</main><script>
+montar("t94-administracao");
+const A=[["Intervalo mínimo entre abastecimentos do mesmo veículo","horas",12],["Consumo improvável: abaixo de","% da referência do modelo",50],["Consumo em atenção: abaixo de","% da referência",70],["Preço acima da referência da ANP (município)","% acima",10],["Hodômetro repetido","abastecimentos seguidos",3],["Distância do posto cadastrado","metros",500],["Manutenção acumulada no ano","% do valor de mercado",30],["Veículo parado","meses sem uso",2],["CNH vencendo","meses antes",3],["Revisão preventiva próxima","% do intervalo do plano",10]];
+const badge=(i,v)=>+String(v).replace(",",".")===A[i][2]?'<span class="st ne">Padrão</span>':'<span class="st av">'+ic("aviso","p")+'Alterado</span>';
+const sit=i=>badge(i,document.getElementById("r"+i).value);
+tb.innerHTML=A.map((a,i)=>`<tr><td>${a[0]}</td><td class="n">${a[2]}</td><td><div class="vl"><div class="campo"><input id="r${i}" inputmode="decimal" value="${a[2]}" aria-label="${a[0]}"></div><span class="un">${a[1]}</span><button type="button" class="bt min" data-r="${i}" aria-label="Voltar ao padrão: ${a[0]}">Padrão</button></div></td><td id="s${i}">${badge(i,a[2])}</td></tr>`).join("");
+const R=Object.fromEntries(A.map((a,i)=>["r"+i,v=>/^\d+(,\d+)?$/.test(v)&&+v.replace(",",".")>0?"":"Digite um número maior que zero."]));
+f.oninput=e=>{ok.textContent="";const i=e.target.id;if(!/^r\d+$/.test(i))return;if(e.target.closest(".com-erro"))confere(e.target,R);document.getElementById("s"+i.slice(1)).innerHTML=sit(+i.slice(1))};
+tb.onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;const i=b.dataset.r,c=document.getElementById("r"+i);c.value=A[i][2];confere(c,R);document.getElementById("s"+i).innerHTML=sit(i);c.focus()};
+f.onsubmit=e=>{e.preventDefault();if(valida(f,R))ok.textContent="Regras salvas. Cada mudança fica na trilha de auditoria."};
+</script></body></html>

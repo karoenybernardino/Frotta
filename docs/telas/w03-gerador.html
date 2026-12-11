@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>W03 Gerador gratuito de DFD, ETP e TR · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>
+body.portal main{max-width:1240px;padding-top:20px;gap:16px}
+.cab h1{font-size:26px;line-height:32px}
+.abas.passos{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:22px;margin-bottom:16px}
+.passos .aba{position:relative;flex:0 1 auto;min-width:0;min-height:36px;padding:0 10px;white-space:nowrap}
+.passos .aba:not(:last-child)::after{content:"";position:absolute;right:-15px;top:50%;width:7px;height:7px;border:solid var(--border-forte);border-width:2px 2px 0 0;translate:0 -50%;rotate:45deg}
+.passos .aba.feito::after{border-color:var(--ambar)}
+@media(max-width:480px){.abas.passos{gap:12px}.passos .aba{padding:0 3px;font-size:11px}.passos .aba:not(:last-child)::after{right:-9px;width:5px;height:5px}}
+.ger .grade{gap:12px 14px}.ger .campo textarea{min-height:104px}
+.nav-p{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.nav-p .des{margin-left:auto}
+@media(max-width:480px){.nav-p .des{margin-left:0;width:100%}}
+.ger{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}.ger>*{min-width:0}
+@media(max-width:960px){.ger{grid-template-columns:minmax(0,1fr)}}
+.ger fieldset{border:0;padding:0;margin:0;min-width:0}
+.folha mark{background:#FDE7BC;color:#001B2B;padding:0 3px;border-radius:3px}
+.folha ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.folha .assina{margin-top:28px;border-top:1px solid #001B2B;padding-top:4px;width:min(280px,100%);justify-self:center;text-align:center}
+.rolo{max-height:max(320px,calc(100vh - 420px));overflow:auto;border-radius:6px}
+.botoes{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+@media print{.ptopo,.cab,.ger>section:first-child,.botoes,#falta,.abas,#vazio{display:none!important}.ger{display:block}.rolo{max-height:none;overflow:visible}.painel{border:0;background:none}.folha mark{background:none}}
+</style>
+</head><body><main>
+<div class="cab"><div><h1>Gerador gratuito de DFD, ETP e TR</h1><p>Para a Prefeitura ou Câmara contratar um sistema de gestão de frota pela Lei 14.133. Preencha uma vez e saem os três documentos. Nada é enviado nem fica guardado.</p></div><button class="bt" type="button" id="exemplo">Preencher com exemplo</button></div>
+<div class="ger">
+<section class="painel" aria-label="Dados da contratação"><form class="corpo" style="padding-top:20px" id="f" novalidate>
+<div class="abas passos" role="group" aria-label="Passos"><button type="button" class="aba" data-p="0">1. Órgão</button><button type="button" class="aba" data-p="1">2. Frota</button><button type="button" class="aba" data-p="2">3. Funções</button><button type="button" class="aba" data-p="3">4. Contratação</button></div>
+<fieldset><legend class="so-leitor">Órgão</legend><div class="grade">
+ <div class="campo s8"><label for="org">Nome do órgão</label><input id="org" maxlength="100" required placeholder="Prefeitura Municipal de ..."></div>
+ <div class="campo s4"><label for="mun">Município</label><input id="mun" maxlength="60" required></div>
+ <div class="campo s8"><label for="sec">Secretaria ou setor que pede</label><input id="sec" maxlength="80" required></div>
+ <div class="campo s4"><label for="cnpj">CNPJ (opcional)</label><input id="cnpj" maxlength="18" inputmode="numeric"></div>
+ <div class="campo s6"><label for="resp">Responsável pelo pedido</label><input id="resp" maxlength="80" required></div>
+ <div class="campo s6"><label for="cargo">Cargo e matrícula</label><input id="cargo" maxlength="80" required></div>
+ <div class="campo s12"><label for="brasao">Brasão para o cabeçalho (opcional)</label><input id="brasao" type="file" accept="image/png,image/jpeg"><span class="dica">PNG ou JPG, até 1 MB.</span></div>
+</div></fieldset>
+<fieldset><legend class="so-leitor">Frota e necessidade</legend><div class="grade">
+ <div class="campo s4"><label for="veic">Veículos</label><input id="veic" inputmode="numeric" required></div>
+ <div class="campo s4"><label for="maq">Máquinas</label><input id="maq" inputmode="numeric" required value="0"></div>
+ <div class="campo s4"><label for="usu">Usuários</label><input id="usu" inputmode="numeric" required></div>
+ <div class="campo s12"><label for="hoje">Como o controle é feito hoje</label><select id="hoje" required><option value="">Escolha</option><option value="em papel">Em papel</option><option value="em planilhas">Em planilhas</option><option value="em papel e planilhas">Em papel e planilhas</option><option value="pelo sistema de uma empresa de cartão combustível">Pelo cartão combustível</option><option value="em outro sistema">Em outro sistema</option></select></div>
+ <div class="campo s12"><label for="prob">Qual é o problema hoje</label><textarea id="prob" rows="4" maxlength="1200" required></textarea><span class="dica">Pelo menos 20 palavras. Diga o que falha: controle, prazo do SIM, apontamento de auditoria.</span></div>
+</div></fieldset>
+<fieldset><legend class="so-leitor">O que o sistema precisa fazer</legend><p class="peq fraco" style="margin-bottom:8px">Frota, arquivos do SIM e auditoria entram sempre.</p><div class="grade">
+ <label class="op s6"><input type="checkbox" name="mod" value="comb" checked>Abastecimento</label>
+ <label class="op s6"><input type="checkbox" name="mod" value="man" checked>Manutenção</label>
+ <label class="op s6"><input type="checkbox" name="mod" value="multa">Multas e sinistros</label>
+ <label class="op s6"><input type="checkbox" name="mod" value="esc">Escolar e pacientes</label>
+ <label class="op s6"><input type="checkbox" name="mod" value="tran">Página de transparência</label>
+</div></fieldset>
+<fieldset><legend class="so-leitor">Contratação</legend><div class="grade">
+ <div class="campo s6"><label for="forma">Forma</label><select id="forma"><option value="pregao">Pregão eletrônico</option><option value="dispensa">Dispensa por valor</option></select></div>
+ <div class="campo s6"><label for="vig">Vigência (meses)</label><input id="vig" inputmode="numeric" value="12" required></div>
+ <div class="campo s6"><label for="valor">Valor mensal estimado (opcional)</label><input id="valor" inputmode="decimal" placeholder="0,00"><span class="dica">Da pesquisa de preços. Sem ela, fica para preencher.</span></div>
+ <div class="campo s6"><label for="fonte">De onde veio o preço</label><select id="fonte"><option value="">Ainda não pesquisado</option><option value="contratações semelhantes publicadas no PNCP">Contratações no PNCP</option><option value="cotação direta com fornecedores">Cotação com fornecedores</option><option value="contratações semelhantes publicadas no PNCP e cotação direta com fornecedores">As duas</option></select></div>
+ <div class="campo s6"><label for="pca">Está no plano anual de contratações?</label><select id="pca"><option value="">Não sei</option><option value="sim">Sim</option><option value="nao">Não</option><option value="sem">O órgão não tem plano</option></select></div>
+ <div class="campo s6"><label for="dot">Dotação orçamentária (opcional)</label><input id="dot" maxlength="80"></div>
+</div></fieldset>
+<div class="nav-p"><button type="button" class="bt" id="volta">Voltar</button><button type="button" class="bt" id="segue">Próximo</button><button class="bt des">Gerar os documentos</button></div>
+</form></section>
+
+<section class="painel" aria-label="Documentos"><div class="corpo" style="padding-top:20px">
+ <h2 class="so-leitor">Documentos gerados</h2>
+ <div class="abas" role="group" aria-label="Documento"><button class="aba" type="button" data-d="dfd" aria-pressed="true">DFD</button><button class="aba" type="button" data-d="etp" aria-pressed="false">ETP</button><button class="aba" type="button" data-d="tr" aria-pressed="false">TR</button></div>
+ <p class="fraco" id="vazio" style="margin-top:14px">Preencha os dados e gere. O DFD abre o pedido, o ETP estuda a solução e o TR define o que será contratado.</p>
+ <div id="pronto" hidden>
+  <div class="botoes"><button class="bt pri" type="button" id="word">Baixar em Word</button><button class="bt" type="button" id="imp">Imprimir ou salvar PDF</button></div>
+  <p class="peq" id="falta" role="status"></p>
+  <div class="rolo" tabindex="0" role="region" aria-label="Prévia do documento" style="margin-top:10px"><article class="folha" id="folha"></article></div>
+ </div>
+</div></section>
+</div>
+</main><script>
+portal("FROTTA · Gerador gratuito",[["Gerador","w03-gerador",1]]);
+const E=FR.E,PR=x=>`<mark>[PREENCHER: ${x}]</mark>`;
+let img="",D=null,at="dfd";
+
+const MOD={base:["Frota, SIM e auditoria",["cadastro de veículos próprios, locados e cedidos, com destinação e baixa","geração e conferência dos arquivos de veículos do SIM do TCE-CE (tabelas 989 a 995)","cadastro de condutores, com aviso de vencimento da habilitação","controle de saída e retorno dos veículos","perfis de acesso, separação de funções e registro de auditoria que não possa ser apagado","relatórios por veículo e por secretaria, exportáveis em formato aberto"]],
+ comb:["Abastecimento",["requisição de abastecimento com identificação de uso único","registro com hodômetro, litros, preço, posto, responsável e comprovação","travas para hodômetro menor que o anterior e volume acima da capacidade do tanque","comparação do preço pago com o contratado e com referência pública"]],
+ man:["Manutenção",["solicitação, orçamento, autorização e ordem de serviço","manutenção preventiva por quilometragem, horas ou prazo","histórico e custo por veículo"]],
+ multa:["Multas e sinistros",["registro de multas com condutor e prazos","controle de licenciamento e seguro","registro de sinistros com anexos"]],
+ esc:["Transporte escolar e de pacientes",["rotas, alunos por rota e custo","agenda de viagens para tratamento fora do domicílio, só com os dados necessários"]],
+ tran:["Transparência",["página pública da frota, sem dados pessoais, que o órgão possa ligar ou desligar"]]};
+
+const h=(t)=>`<h4>${t}</h4>`,p=(t)=>`<p>${t}</p>`,ul=(l)=>`<ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+const sec=(t,...c)=>h(t)+c.join("");
+const requisitosFunc=d=>d.mods.map(m=>p(`<b>${MOD[m][0]}</b>`)+ul(MOD[m][1].map(x=>x+";"))).join("");
+const GERAIS=["acesso pelo navegador, sem instalação nos computadores do órgão;","aplicativo para celular que registre dados sem internet e envie depois;","proteção de dados pessoais conforme a Lei 13.709/2018 (LGPD);","separação dos dados do órgão e cópia de segurança diária;","exportação completa dos dados e anexos, em formato aberto, ao fim do contrato, sem custo adicional."];
+const objeto=d=>`Contratação de sistema informatizado de gestão de frota, fornecido como serviço (SaaS), com implantação, treinamento e suporte, para ${d.org}, pelo prazo de ${d.vig} meses.`;
+const qtd=d=>`${d.veic} veículo(s), ${d.maq} máquina(s) e cerca de ${d.usu} usuário(s)`;
+const total=d=>d.valor?`${reais(d.valor)} por mês, ${reais(d.valor*d.vig)} no período de ${d.vig} meses`:PR("valor mensal e total, apurados na pesquisa de preços (art. 23)");
+const fonte=d=>d.fonte?`Fonte da pesquisa: ${d.fonte}. ${PR("juntar os comprovantes e o cálculo")}`:PR("fontes da pesquisa de preços e memória de cálculo");
+const planoAnual=d=>({sim:`A contratação consta no plano anual de contratações. ${PR("número do item no plano")}`,nao:`A contratação não consta no plano anual de contratações. ${PR("justificar a inclusão")}`,sem:"O órgão não tem plano anual de contratações."}[d.pca]||PR("informar se consta no plano anual de contratações"));
+const dotacao=d=>d.dot?d.dot:PR("dotação orçamentária e declaração de adequação");
+const forma=d=>d.forma==="pregao"?"Pregão eletrônico, com critério de julgamento pelo menor preço.":`Dispensa de licitação em razão do valor (art. 75, II), com critério de menor preço. ${PR("confirmar que o valor está dentro do limite vigente")}`;
+
+const DOC={
+ dfd:{nome:"Documento de Formalização da Demanda",corpo:d=>[
+  sec("1. Setor que pede",p(`${d.sec}. Responsável: ${d.resp}, ${d.cargo}.`)),
+  sec("2. Necessidade",p(d.prob),p(`Hoje o controle é feito ${d.hoje}.`)),
+  sec("3. Objeto pretendido",p(objeto(d))),
+  sec("4. Quantidade",p(qtd(d)+".")),
+  sec("5. Estimativa de valor",p(total(d)+".")),
+  sec("6. Prioridade e data desejada",p(`Prioridade: ${PR("alta, média ou baixa")}. Início desejado: ${PR("data")}.`)),
+  sec("7. Plano anual de contratações",p(planoAnual(d)))].join("")},
+ etp:{nome:"Estudo Técnico Preliminar",corpo:d=>[
+  p("Elaborado conforme o art. 18, § 1º, da Lei 14.133/2021."),
+  sec("I. Descrição da necessidade",p(d.prob),p(`Hoje o controle é feito ${d.hoje}. O órgão precisa registrar o uso, o abastecimento e a manutenção da frota com comprovação e entregar ao TCE-CE os dados de veículos exigidos no SIM. O interesse público está no uso correto do recurso e na prestação de contas no prazo.`)),
+  sec("II. Previsão no plano de contratações anual",p(planoAnual(d))),
+  sec("III. Requisitos da contratação",ul(GERAIS),requisitosFunc(d)),
+  sec("IV. Estimativa das quantidades",p(`Foram considerados ${qtd(d)}. ${PR("juntar a relação dos veículos e a memória de cálculo")}`)),
+  sec("V. Levantamento de mercado",p("Alternativas analisadas:"),ul(["manter o controle atual: não resolve a necessidade descrita e mantém o risco de erro e de falta de comprovação;","desenvolver sistema próprio: exige equipe, prazo e manutenção contínua que o órgão precisaria ter;","contratar sistema como serviço: solução disponível no mercado, com implantação e atualização incluídas."]),p(`Escolha: contratação de sistema como serviço. ${PR("citar fornecedores e contratações consultados")}`)),
+  sec("VI. Estimativa do valor",p(total(d)+"."),p(fonte(d))),
+  sec("VII. Descrição da solução como um todo",p("Sistema web e aplicativo, com implantação, carga inicial dos cadastros, treinamento dos usuários, suporte, correções, atualização quando o TCE-CE mudar o leiaute e entrega dos dados ao fim do contrato.")),
+  sec("VIII. Parcelamento",p("A contratação não será parcelada: os módulos usam o mesmo cadastro de veículos e condutores. Fornecedores diferentes duplicariam dados, exigiriam integração e dificultariam a fiscalização.")),
+  sec("IX. Resultados pretendidos",ul(["arquivos do SIM conferidos antes da entrega;","comprovação de cada abastecimento e serviço, com autor e data;","redução de retrabalho no fechamento do mês;","identificação de veículos ociosos ou antieconômicos."])),
+  sec("X. Providências antes do contrato",ul(["designar gestor e fiscal do contrato e capacitá-los;","reunir os documentos dos veículos e a lista de condutores;","definir os usuários e os perfis de acesso."])),
+  sec("XI. Contratações relacionadas",p(`Contratos de combustível, manutenção e locação de veículos fornecem os dados registrados no sistema. ${PR("indicar os contratos vigentes")}`)),
+  sec("XII. Impactos ambientais",p("Não há impacto ambiental relevante: trata-se de serviço de software. O registro digital reduz o uso de papel.")),
+  sec("XIII. Conclusão",p("A contratação é adequada e necessária para atender à necessidade descrita."))].join("")},
+ tr:{nome:"Termo de Referência",corpo:d=>[
+  p("Elaborado conforme os arts. 6º, XXIII, e 40, § 1º, da Lei 14.133/2021."),
+  sec("a) Objeto, quantidade e prazo",p(objeto(d)),p(`Quantidade: ${qtd(d)}. Prorrogação: ${PR("se admitida, na forma dos arts. 106 e 107")}.`)),
+  sec("b) Fundamentação",p("A necessidade e a escolha da solução estão no Estudo Técnico Preliminar que acompanha este termo."),p(d.prob)),
+  sec("c) Solução como um todo",p("Sistema como serviço, do início da implantação até a entrega dos dados ao fim do contrato, com atualizações, suporte e treinamento incluídos no valor mensal.")),
+  sec("d) Requisitos",ul(GERAIS),requisitosFunc(d)),
+  sec("e) Modelo de execução",ul([`implantação e carga inicial em até ${PR("número")} dias da ordem de serviço;`,"treinamento por perfil de usuário;",`suporte em dias úteis, com primeira resposta em até ${PR("número")} horas;`,`disponibilidade mínima de ${PR("percentual")} ao mês, fora as paradas avisadas;`,"correções de leiaute do SIM antes do prazo de entrega do mês em que passarem a valer."])),
+  sec("f) Gestão e fiscalização",p(`Gestor: ${PR("nome e cargo")}. Fiscal: ${PR("nome e portaria")}. O fiscal registra as ocorrências e atesta o serviço de cada mês.`)),
+  sec("g) Medição e pagamento",p(`Pagamento mensal pelo serviço prestado, após o ateste do fiscal e a nota fiscal, em até ${PR("número")} dias. Falhas de disponibilidade ou de suporte podem gerar desconto proporcional.`)),
+  sec("h) Seleção do fornecedor",p(forma(d)),p(`Habilitação: documentos dos arts. 62 a 70 e comprovação de serviço semelhante já prestado. ${PR("exigências específicas, sem restringir a competição")}`)),
+  sec("i) Valor estimado",p(total(d)+"."),p(fonte(d))),
+  sec("j) Adequação orçamentária",p(dotacao(d))),
+  sec("Especificação, entrega e garantia (art. 40, § 1º)",ul(["especificação: requisitos do item d;","local de entrega: serviço pela internet; treinamento na sede do órgão ou à distância;",`recebimento: provisório após a implantação e definitivo após ${PR("número")} dias de uso sem pendência;`,"garantia e assistência: correção de falhas durante toda a vigência, sem custo adicional."]))].join("")}};
+
+function pinta(){
+ const d=D,k=DOC[at];
+ folha.innerHTML=`<div class="tb">${img?`<img src="${img}" width="64" height="74" alt="Brasão">`:""}<div><b>${d.org}</b><span>${d.sec}</span>${d.cnpj?`<span>CNPJ ${d.cnpj}</span>`:""}</div></div><h3>${k.nome}</h3>${k.corpo(d)}<p class="local">${d.mun}/CE, ____ de ______________ de ______.</p><p class="assina">${d.resp}<br>${d.cargo}</p><p class="m">Minuta para revisão do setor jurídico. Os trechos marcados precisam ser preenchidos.</p>`;
+ const n=folha.querySelectorAll("mark").length;
+ falta.textContent=n?`${n} trecho(s) marcado(s) para completar no Word.`:"Nenhum trecho em branco. Revise com o jurídico antes de usar.";
+}
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{at=b.dataset.d;document.querySelectorAll("[data-d]").forEach(x=>x.setAttribute("aria-pressed",x===b));if(D)pinta()});
+
+const inteiro=(min,txt)=>v=>/^\d{1,5}$/.test(v)&&+v>=min?"":txt;
+const R={org:v=>v.length>=8?"":"Escreva o nome completo do órgão.",veic:inteiro(1,"Só números, pelo menos 1."),maq:inteiro(0,"Só números."),usu:inteiro(1,"Só números, pelo menos 1."),
+ vig:v=>/^\d+$/.test(v)&&+v>=1&&+v<=60?"":"Entre 1 e 60 meses.",valor:v=>/^[\d.]+(,\d{1,2})?$/.test(v)&&paraNumero(v)>0?"":"Ex.: 1.500,00.",
+ prob:v=>{const n=v.split(/\s+/).filter(x=>x.length>1).length;return n>=20?"":`Explique melhor: ${n} de 20 palavras.`},
+ brasao:()=>{const a=brasao.files[0];return a&&(a.size>1e6||!/^image\/(png|jpeg)$/.test(a.type))?"Use PNG ou JPG de até 1 MB.":""}};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+brasao.onchange=()=>{img="";if(!confere(brasao,R)||!brasao.files[0])return;const r=new FileReader();r.onload=()=>{img=r.result;if(D)pinta()};r.readAsDataURL(brasao.files[0])};
+const FS=[...f.querySelectorAll("fieldset")];let n=0;
+const passo=k=>{n=k;FS.forEach((s,i)=>s.hidden=i!==k);f.querySelectorAll("[data-p]").forEach((b,i)=>{b.setAttribute("aria-pressed",i===k);b.classList.toggle("feito",i<k)});volta.disabled=!k;segue.disabled=k===FS.length-1};
+f.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>passo(+b.dataset.p));
+volta.onclick=()=>passo(n-1);
+segue.onclick=()=>{if(valida(FS[n],R))passo(n+1)};
+passo(0);
+// campo escondido não é conferido: abre cada passo e para no primeiro com falta
+const tudoCerto=()=>FS.every((s,i)=>{passo(i);return valida(s,R)});
+f.onsubmit=e=>{e.preventDefault();const k=n;if(!tudoCerto())return;passo(k);
+ const v=i=>E(document.getElementById(i).value.trim());
+ D=Object.fromEntries(["org","mun","cnpj","sec","resp","cargo","veic","maq","usu","hoje","prob","forma","vig","fonte","pca","dot"].map(i=>[i,v(i)]));
+ D.vig=+D.vig;D.valor=valor.value.trim()?paraNumero(valor.value.trim()):0;
+ D.mods=["base",...[...f.querySelectorAll("[name=mod]:checked")].map(x=>x.value)];
+ vazio.hidden=true;pronto.hidden=false;pinta();
+ pronto.scrollIntoView({block:"nearest"});word.focus({preventScroll:true})};
+
+word.onclick=()=>{const css="body{font-family:Calibri,Arial,sans-serif;font-size:11pt}.tb,h3,.assina{text-align:center}.tb{border-bottom:2px solid #000}.local{text-align:right}.assina{margin-top:36pt}h3{font-size:14pt}h4{font-size:11pt;margin:12pt 0 4pt}mark{background:#ffe599}";
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob(["﻿",`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${folha.innerHTML}</body></html>`],{type:"application/msword"}));
+ a.download=`${at}-sistema-de-frota-${mun.value.trim().toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-")}.doc`;
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+imp.onclick=()=>print();
+
+exemplo.onclick=()=>{const X={org:"Prefeitura Municipal de Serra Verde",mun:"Serra Verde",cnpj:"07.000.000/0001-00",sec:"Secretaria de Administração, setor de Transportes",resp:"Marta Alves",cargo:"Chefe de transporte, matrícula 10045",veic:"64",maq:"6",usu:"25",hoje:"em papel e planilhas",vig:"12",
+ prob:"O controle da frota é feito em papel e planilhas separadas por secretaria. Faltam comprovantes de abastecimento, há hodômetros repetidos e o fechamento mensal do SIM exige retrabalho e corre risco de atraso."};
+ for(const [i,x] of Object.entries(X)){const c=document.getElementById(i);c.value=x;c.dispatchEvent(new Event("change"));c.closest(".campo").classList.remove("com-erro")}};
+</script></body></html>

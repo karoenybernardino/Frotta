@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T04 Início · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>
+main{gap:40px}h1{font-size:38px;line-height:46px;max-width:22ch}.abre .bt{min-height:44px;padding:0 20px}
+.abre{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end}.abre p{margin-top:10px;max-width:58ch}.ac{display:flex;gap:10px;flex-wrap:wrap}
+.lugar{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:4px 0;color:var(--text-muted);margin-bottom:8px}.lugar:hover{color:var(--text)}
+.dois{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:24px;align-items:start}
+.fila{list-style:none;padding:0}.fila li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:center;padding:13px 22px;border-top:1px solid var(--border)}.fila b{font-weight:500}.fila .id{font:600 15px/20px Barlow;letter-spacing:.04em}
+.tabs{list-style:none;padding:0 22px 10px}.tabs li{display:grid;grid-template-columns:40px 1fr auto;gap:8px;padding:10px 0;border-top:1px solid var(--border);align-items:center;font-size:13px}.tabs .num{font-size:15px}
+.graf{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:48px;padding:6px 22px 24px}
+.cols{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;height:200px;align-items:end}.cols div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;gap:6px}.cols i{width:100%;max-width:56px;border-radius:4px 4px 0 0;background:var(--serie2);height:calc(var(--v)*.6px)}.cols .hj i{background:var(--serie)}.cols .hj{font-weight:600}
+.sec{display:grid;gap:16px;align-content:center}.sec div{display:grid;grid-template-columns:1fr auto;gap:6px}.sec i{grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--serie2) var(--w),var(--surface-2) var(--w))}
+@media(max-width:960px){.dois,.graf,.abre{grid-template-columns:minmax(0,1fr)}.graf{gap:28px}}
+@media(max-width:560px){h1{font-size:28px;line-height:34px}.fila li{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:13px 16px}.fila .id{grid-column:1/-1}.painel>header,.tabs{padding-inline:16px}.graf{padding-inline:16px}.cols{gap:8px}.ac .bt{flex:1}}
+</style></head><body>
+<main>
+<section class="abre"><div><button class="lugar" id="lug">Todas as secretarias</button><h1>Novembro fecha com 6 correções</h1><p class="fraco">A remessa do SIM vai até 30 de dezembro. Cinco das sete tabelas já estão sem erro.</p></div><div class="ac"><a class="bt" href="t41-abastecer.html">Lançar abastecimento</a><a class="bt des" href="t80-fechamento.html">Abrir fechamento</a></div></section>
+<dl class="nums"><div><dt>Veículos em uso</dt><dd><span class="num">52</span><span class="fraco peq">de 64</span></dd></div><div><dt>Combustível no mês</dt><dd><span class="num">R$ 218.440</span><span class="fraco peq">3,1% menos</span></dd></div><div><dt>Consumo médio</dt><dd><span class="num">8,4 km/l</span><span class="fraco peq">veículos leves</span></dd></div><div><dt>Em manutenção</dt><dd><span class="num">7</span><span class="fraco peq">2 há mais de 15 dias</span></dd></div></dl>
+<div class="dois"><section class="painel"><header><h2>Para resolver</h2><div class="abas" id="abas" role="group" aria-label="Filtrar"></div></header><ul class="fila" id="fila"></ul></section>
+<section class="painel"><header><h2>Tabelas do SIM</h2><span class="fraco peq">Novembro</span></header><ul class="tabs" id="tabs"></ul></section></div>
+<section class="painel"><header><h2>Combustível</h2><span class="fraco peq">Colunas em milhares de R$</span></header><div class="graf"><div class="cols" id="cols" role="img" aria-label="Gasto em milhares de reais: junho 198, julho 224, agosto 231, setembro 209, outubro 225, novembro 218"></div><div class="sec" id="sec"></div></div></section>
+</main>
+<script>
+montar("t04-inicio");
+lug.insertAdjacentHTML("beforeend",ic("baixo","pq"));
+const F=[["e","OSB4C21","Hodômetro menor que o anterior","Saúde. Lançado 84.120, o último era 84.910","Corrigir"],["e","OS 0231","Ordem de serviço antes do empenho","Educação. OS em 04/11, empenho em 09/11","Corrigir"],["e","HXA9F55","Falta o CPF do servidor que abasteceu","Agricultura. Lançamento de 17/11","Corrigir"],["a","PNK2D07","Preço acima do contrato","Obras. Diesel a R$ 6,89, contrato R$ 6,59","Analisar"],["p","RIE5A80","Termo de cessão vence em 18 dias","Assistência Social. Termo 014/2025","Abrir"]];
+const A=[["","Tudo"],["e","Erros do SIM"],["a","Alertas"],["p","Prazos"]];let fa="";
+function pinta(){abas.innerHTML=A.map(x=>`<button class="aba" aria-pressed="${fa===x[0]}" data-f="${x[0]}">${x[1]}</button>`).join("");fila.innerHTML=F.filter(x=>!fa||x[0]===fa).map(x=>`<li><span class="id">${x[1]}</span><div><b>${x[2]}</b><div class="fraco peq">${x[3]}</div></div><button class="bt min">${x[4]}</button></li>`).join("")}
+abas.onclick=e=>{const b=e.target.closest("button");if(b){fa=b.dataset.f;pinta();abas.querySelector(`[data-f="${fa}"]`).focus()}};pinta();
+tabs.innerHTML=[[989,"Veículos","ok","2 certos"],[990,"Locados","ne","Nada no mês"],[991,"Cedidos","ne","Nada no mês"],[992,"Destinação","ok","3 certos"],[993,"Baixa","ok","1 certo"],[994,"Abastecimento","er","4 erros"],[995,"Manutenção","er","2 erros"]].map(t=>`<li><span class="num">${t[0]}</span>${t[1]}<span class="st ${t[2]}">${ic({ok:"certo",er:"x",ne:"relogio"}[t[2]],"pq")}${t[3]}</span></li>`).join("");
+cols.innerHTML=[["jun",198],["jul",224],["ago",231],["set",209],["out",225],["nov",218]].map(([n,v],i)=>`<div class="${i===5?"hj":""}">${v}<i style="--v:${v}"></i>${n}</div>`).join("");
+sec.innerHTML=[["Saúde","81.206",100],["Educação","64.918",80],["Obras","47.330",58],["Demais secretarias","24.986",31]].map(s=>`<div><span>${s[0]}</span><span class="num">R$ ${s[1]}</span><i style="--w:${s[2]}%"></i></div>`).join("");
+</script></body></html>

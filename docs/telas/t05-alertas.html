@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T05 Central de alertas · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>.filtros{display:flex;gap:12px;align-items:center;padding:14px 16px 14px 20px;flex-wrap:wrap;border-bottom:1px solid var(--border)}.vazio{padding:48px 20px;text-align:center;display:grid;gap:8px;justify-items:center}.abas{display:flex;gap:8px}.abas button{min-height:40px;padding:0 14px;border:0;border-radius:8px;background:none;color:var(--text-muted);font:inherit;cursor:pointer}.abas button[aria-pressed=true]{background:var(--surface-2);color:var(--text);font-weight:600}</style></head><body><main>
+<div class="cab"><div><h1>Central de alertas</h1><p>Tudo o que caiu nas regras de alerta. Para encerrar um alerta, escreva o que foi feito: a justificativa fica na trilha de auditoria.</p></div></div>
+<section class="painel"><header><h2>Alertas</h2><span class="peq fraco" id="ok" role="status"></span></header>
+<div class="filtros"><div class="abas" role="group" aria-label="Situação"><button data-s="a" aria-pressed="true" id="ba">Abertos</button><button data-s="t" aria-pressed="false" id="bt">Tratados</button></div>
+ <div class="campo" style="min-width:170px"><label for="tipo" class="so-leitor">Tipo</label><select id="tipo"><option value="">Todos os tipos</option><option>Abastecimento</option><option>Contrato</option><option>Manutenção</option><option>Documento</option></select></div>
+ <div class="campo" style="min-width:170px"><label for="gra" class="so-leitor">Gravidade</label><select id="gra"><option value="">Todas as gravidades</option><option>Grave</option><option>Atenção</option></select></div>
+ <div class="campo" style="min-width:190px"><label for="sec" class="so-leitor">Secretaria</label><select id="sec"><option value="">Todas as secretarias</option><option>Saúde</option><option>Educação</option><option>Obras</option><option>Agricultura</option><option>Administração</option></select></div></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Alertas"><table><thead><tr><th>Gravidade</th><th>Alerta</th><th>Veículo</th><th>Secretaria</th><th>Quando</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="vazio" id="vz" hidden><b>Nenhum alerta aqui</b><span class="fraco">Mude os filtros para ver outros.</span></div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate><h2 id="dt">Marcar como tratado</h2><div class="corpo grade">
+ <p class="s12" id="dm"></p>
+ <div class="campo s12"><label for="just">O que foi feito</label><textarea id="just" rows="3" maxlength="300" required></textarea><span class="dica">Escreva o motivo ou a providência. Mínimo de 15 letras.</span></div>
+</div><div class="rod"><button type="button" class="bt" id="canc">Cancelar</button><button class="bt pri">Marcar como tratado</button></div></form></dialog>
+<script>
+montar("t05-alertas");
+const A=[
+ ["Grave","Abastecimento","Hodômetro repetido","3 abastecimentos seguidos com 98.640 km.","HXA9F55","Agricultura","09/12/2026 07:55"],
+ ["Grave","Abastecimento","Hodômetro menor que o último","Informado 84.120 km, o último foi 84.910 km.","OSB4C21","Saúde","09/12/2026 08:41"],
+ ["Atenção","Abastecimento","Preço acima do contratado","R$ 6,59 por litro, o contrato diz R$ 6,12.","NQV7H18","Educação","08/12/2026 15:20"],
+ ["Atenção","Contrato","Km acima da franquia","310 km acima dos 2.500 contratados em novembro.","NQV7H18","Educação","01/12/2026 06:00"],
+ ["Atenção","Contrato","Contrato vence em 22 dias","Auto Center Irmãos Silva, contrato 009/2026.","","Administração","09/12/2026 06:00"],
+ ["Atenção","Manutenção","Manutenção acima de 30% do valor","31% do valor de mercado gastos em 2026.","POT3B64","Administração","06/12/2026 06:00"],
+ ["Atenção","Documento","CNH vencendo","CNH do condutor Carlos Mota vence em 3 meses.","","Obras","05/12/2026 06:00","Renovação já protocolada no Detran.","Marta Alves"],
+ ["Grave","Abastecimento","Abastecimento duplicado","Mesmo hodômetro e mesmos litros em 12 horas.","PNK2D07","Obras","02/12/2026 09:10","Era o mesmo cupom lançado duas vezes. Duplicado excluído.","Marta Alves"]];
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let sit="a",atual=-1;
+const grav=g=>g==="Grave"?`<span class="st er">${ic("x","p")}Grave</span>`:`<span class="st av">${ic("aviso","p")}Atenção</span>`;
+function pinta(){const r=A.map((a,i)=>[a,i]).filter(([a])=>(sit==="t")===!!a[7]&&(!tipo.value||a[1]===tipo.value)&&(!gra.value||a[0]===gra.value)&&(!sec.value||a[5]===sec.value));
+ tb.innerHTML=r.map(([a,i])=>`<tr><td>${grav(a[0])}</td><td><b>${a[2]}</b><br><span class="fraco peq">${esc(a[3])}</span>${a[7]?`<br><span class="peq">Tratado por ${a[8]}: ${esc(a[7])}</span>`:""}</td><td>${a[4]?`<span class="placa">${a[4]}</span>`:'<span class="fraco">Não se aplica</span>'}</td><td>${a[5]}</td><td>${a[6]}</td><td>${a[7]?"":`<button class="bt min" data-i="${i}">Tratar</button>`}</td></tr>`).join("");
+ vz.hidden=!!r.length;ba.textContent=`Abertos (${A.filter(a=>!a[7]).length})`;bt.textContent=`Tratados (${A.filter(a=>a[7]).length})`;}
+pinta();
+document.querySelector(".abas").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;sit=b.dataset.s;ba.setAttribute("aria-pressed",sit==="a");bt.setAttribute("aria-pressed",sit==="t");pinta()};
+tipo.onchange=gra.onchange=sec.onchange=pinta;
+tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;atual=+b.dataset.i;dm.textContent=`${A[atual][2]}. ${A[atual][3]}`;f.reset();dlg.showModal()};canc.onclick=()=>dlg.close();
+const R={just:v=>v.length>=15?"":"Explique em pelo menos 15 letras o que foi feito."};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;A[atual][7]=just.value;A[atual][8]="Marta Alves";pinta();ok.textContent="Alerta tratado. A justificativa ficou na trilha de auditoria.";dlg.close()};
+</script></body></html>

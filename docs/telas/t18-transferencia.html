@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T18 Transferência entre secretarias · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Transferência entre secretarias</h1><p>O veículo muda de secretaria. O termo registra o estado dele, vai para assinatura dos dois lados e gera nova destinação no SIM (tabela 992).</p></div><button class="bt des" id="novo" data-ic="mais">Nova transferência</button></div>
+<section class="painel"><header><h2>Transferências</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Transferências"><table><thead><tr><th>Termo</th><th>Veículo</th><th>De e para</th><th>Data</th><th>Situação</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dlg" aria-labelledby="dlgt"><form id="dlgf" novalidate><h2 id="dlgt">Nova transferência</h2><div class="corpo grade"><div class="campo s12"><label for="vei">Veículo</label><select id="vei" required><option value="">Escolha</option></select></div>
+<div class="campo s6"><label for="de">Secretaria atual</label><input id="de" disabled></div>
+<div class="campo s6"><label for="para">Passa para</label><select id="para" required><option value="">Escolha</option><option>Saúde</option><option>Educação</option><option>Obras</option><option>Agricultura</option><option>Assistência Social</option><option>Administração</option></select></div>
+<div class="campo s4"><label for="data">Data da transferência</label><input id="data" type="date" required></div>
+<div class="campo s4"><label for="mod">Tipo</label><select id="mod"><option>Definitiva</option><option>Temporária</option></select></div>
+<div class="campo s4" id="gret" hidden><label for="ret">Volta em</label><input id="ret" type="date"></div>
+<div class="campo s6"><label for="ato">Portaria ou ofício que autoriza</label><input id="ato" maxlength="40" required placeholder="Ex.: Portaria 112/2026"></div>
+<div class="campo s6"><label for="recebe">Quem recebe pela nova secretaria</label><select id="recebe" required><option value="">Escolha</option></select></div>
+<div class="campo s6"><label for="km">Hodômetro na entrega (km)</label><input id="km" inputmode="numeric" required></div>
+<div class="campo s6"><label for="comb">Combustível no tanque</label><select id="comb" required><option value="">Escolha</option><option>Cheio</option><option>3/4</option><option>Meio</option><option>1/4</option><option>Reserva</option></select></div>
+<div class="s12"><div class="sub-t" id="litem" style="margin-bottom:8px">O que vai junto</div><div class="grade" role="group" aria-labelledby="litem"><label class="op s4"><input type="checkbox" name="item" value="CRLV no veículo" checked>CRLV no veículo</label><label class="op s4"><input type="checkbox" name="item" value="Chave reserva" checked>Chave reserva</label><label class="op s4"><input type="checkbox" name="item" value="Estepe" checked>Estepe</label><label class="op s4"><input type="checkbox" name="item" value="Macaco e chave de roda" checked>Macaco e chave de roda</label><label class="op s4"><input type="checkbox" name="item" value="Triângulo" checked>Triângulo</label><label class="op s4"><input type="checkbox" name="item" value="Extintor" checked>Extintor</label></div></div>
+<div class="campo s12"><label for="av">Avarias e ressalvas</label><textarea id="av" rows="2" maxlength="300" required></textarea><span class="dica">Se não houver, escreva "Sem avarias".</span></div>
+<div class="campo s12"><label for="fotos">Fotos do veículo na entrega</label><input id="fotos" type="file" multiple required accept="image/*"></div>
+<div class="campo s12"><label for="mot">Motivo</label><textarea id="mot" rows="2" maxlength="300" required></textarea></div></div><div class="rod"><button type="button" class="bt" data-fecha="dlg">Cancelar</button><button class="bt pri">Gerar termo</button></div></form></dialog>
+</main><script>
+montar("t18-transferencia");const {E,BR,HJ,ST,VEIC,PESSOAS}=FR;
+const N=(n,v,de,para,d,mot,ok,extra)=>({n,v,de,para,d,mot,ok,extra});
+const T=[N("003/2026","OCL1J09","Garagem central","Obras","2026-11-04","Veículo ocioso há 5 meses, Obras precisa de apoio.",true,[["Autorização","Portaria 098/2026"],["Hodômetro","142.300 km"],["Quem recebe","Paulo Nunes"]]),N("002/2026","RIE5A80","Administração","Assistência Social","2026-08-19","Atender plantão social.",true,[["Autorização","Portaria 071/2026"],["Hodômetro","28.910 km"],["Quem recebe","Cláudia Rocha"]])];
+const termo=t=>verDoc(`termo-transferencia-${t.n.replace("/","-")}.pdf`,{titulo:`Termo de transferência ${t.n}`,sub:`${t.v}: de ${t.de} para ${t.para}, em ${BR(t.d)}`,secoes:[["Transferência",[["Motivo",t.mot],...t.extra]]],texto:"Quem recebe declara que conferiu o veículo no estado descrito e passa a responder por ele.",hist:[[BR(t.d),"Marta Alves gerou o termo."],...(t.ok?[[BR(t.d),"Assinado pelos dois lados."]]:[])],assinaturas:t.ok?["Marta Alves, entrega",`${t.para}, recebimento`]:["Marta Alves, entrega: falta assinar",`${t.para}, recebimento: falta assinar`]});
+const pinta=()=>tb.innerHTML=T.map((t,i)=>`<tr><td><b>${t.n}</b></td><td><span class="placa">${t.v}</span></td><td>${E(t.de)} para ${E(t.para)}<br><span class="fraco peq">${E(t.mot)}</span></td><td>${BR(t.d)}</td><td>${t.ok?ST("ok","certo","Concluída"):ST("av","aviso","Aguardando assinaturas")}</td><td><button class="bt min" data-i="${i}" aria-label="Ver termo ${t.n}">Ver termo</button></td></tr>`).join("");pinta();
+tb.onclick=e=>{const b=e.target.closest("[data-i]");if(b)termo(T[+b.dataset.i])};
+vei.insertAdjacentHTML("beforeend",VEIC.filter(v=>v[0]!=="POT3B64").map(v=>`<option value="${v[0]}">${v[0]}, ${v[1]}</option>`).join(""));recebe.insertAdjacentHTML("beforeend",PESSOAS.slice(1,5).map(p=>`<option>${p}</option>`).join(""));listasProprias();
+vei.onchange=()=>{de.value=(VEIC.find(v=>v[0]===vei.value)||[])[2]||""};
+const tipo=()=>{gret.hidden=mod.value!=="Temporária";ret.required=!gret.hidden};mod.onchange=tipo;
+novo.onclick=()=>{dlgf.reset();de.value="";tipo();listasProprias();dlg.showModal()};
+const R={para:v=>v===de.value?"A secretaria nova é a mesma de hoje. Escolha outra.":"",data:v=>v>HJ?"A data não pode ser futura.":"",ret:v=>v>data.value?"":"A volta precisa ser depois da transferência.",km:v=>/^\d{1,7}$/.test(v)?"":"Só números.",av:v=>v.length>=8?"":"Descreva, ou escreva Sem avarias.",mot:v=>v.length>=10?"":"Explique o motivo em pelo menos 10 letras."};
+const rev=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};dlgf.oninput=dlgf.onchange=rev;
+dlgf.onsubmit=e=>{e.preventDefault();if(!valida(dlgf,R))return;const n=`${String(T.length+2).padStart(3,"0")}/2026`;
+ T.unshift(N(n,vei.value,de.value,para.value,data.value,mot.value,false,[["Tipo",mod.value+(ret.required?`, volta em ${BR(ret.value)}`:"")],["Autorização",ato.value],["Quem recebe",recebe.value],["Hodômetro",km.value+" km"],["Combustível",comb.value],["Vai junto",[...dlgf.querySelectorAll("[name=item]:checked")].map(x=>x.value).join(", ")||"Nada"],["Avarias",av.value],["Fotos",nomesArquivos(fotos).join(", ")]]));
+ pinta();ok.textContent=`Termo ${n} gerado e enviado para assinatura. Entra no SIM como nova destinação.`;dlg.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

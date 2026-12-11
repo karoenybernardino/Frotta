@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T111 Enviar pedido ou documento · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Enviar pedido ou documento</h1><p>Escolha o tipo: o formulário muda para pedir o que aquele tipo precisa. Quem recebe pode despachar, devolver ou concluir.</p></div><a class="bt" href="t110-caixa.html">Cancelar</a></div>
+<section class="painel" id="pn"><form class="corpo" style="padding-top:20px" id="f" novalidate>
+<fieldset><legend>Para quem e o quê</legend><div class="grade">
+ <div class="campo s4"><label for="tipo">Tipo</label><select id="tipo"><option value="c">Pedido de compra</option><option value="s">Pedido de serviço</option><option value="i">Pedido de informação</option><option value="d">Documento</option></select></div>
+ <div class="campo s5"><label for="para">Para</label><select id="para" required><option value="">Escolha</option></select></div>
+ <div class="campo s3"><label for="prio">Prioridade</label><select id="prio"><option value="n">Normal</option><option value="a">Alta</option><option value="u">Urgente</option></select></div>
+ <div class="campo s8"><label for="ass">Assunto</label><input id="ass" maxlength="80" required></div>
+ <div class="campo s4"><label for="prazo">Prazo (opcional)</label><input id="prazo" type="date"></div>
+</div></fieldset>
+<fieldset data-g="c"><legend>O que comprar</legend><div id="its"></div></fieldset>
+<fieldset data-g="c"><legend>Entrega, orçamento e motivo</legend><div class="grade">
+ <div class="campo s6"><label for="veic">Veículo (se for para um)</label><select id="veic"><option value="">Nenhum</option></select></div>
+ <div class="campo s6"><label for="dot">Dotação</label><select id="dot" required><option value="">Escolha</option><option>Educação, transporte escolar</option><option>Saúde, manutenção da frota</option><option>Obras, manutenção de máquinas</option><option>Agricultura</option><option>Administração</option></select></div>
+ <div class="campo s6"><label for="local">Onde entregar</label><input id="local" maxlength="80" required value="Garagem central"></div>
+ <div class="campo s3"><label for="ate">Precisa até</label><input id="ate" type="date" required></div>
+ <div class="campo s3"><label for="rec">Quem recebe e confere</label><select id="rec" required><option value="">Escolha</option></select></div>
+ <div class="campo s12"><label for="fonte">De onde veio o preço estimado</label><select id="fonte" required><option value="">Escolha</option><option>Contrato ou ata vigente</option><option>Orçamentos de fornecedores</option><option>Painel de preços ou compras públicas</option><option>Compra anterior</option></select></div>
+ <div class="campo s12"><label for="jus">Por que precisa</label><textarea id="jus" rows="3" maxlength="600" required></textarea><span class="dica">O responsável pela compra decide se abre cotação.</span></div>
+</div></fieldset>
+<fieldset data-g="s" hidden><legend>Qual serviço</legend><div class="grade">
+ <div class="campo s6"><label for="veic2">Veículo</label><select id="veic2" required><option value="">Escolha</option></select></div>
+ <div class="campo s6"><label for="serv">Serviço</label><input id="serv" maxlength="60" required placeholder="Ex.: troca de embreagem"></div>
+ <div class="campo s12"><label for="desc">O que está acontecendo</label><textarea id="desc" rows="3" maxlength="400" required></textarea></div>
+ <div class="campo s6"><label for="slocal">Onde o serviço será feito</label><input id="slocal" maxlength="80" required></div>
+ <div class="campo s3"><label for="sate">Precisa até</label><input id="sate" type="date" required></div>
+ <div class="campo s3"><label for="sdot">Dotação</label><select id="sdot" required><option value="">Escolha</option><option>Saúde</option><option>Educação</option><option>Obras</option><option>Administração</option></select></div>
+</div></fieldset>
+<fieldset data-g="i" hidden><legend>A pergunta</legend><div class="grade"><div class="campo s12"><label for="perg">O que você quer saber</label><textarea id="perg" rows="4" maxlength="600" required></textarea></div></div></fieldset>
+<fieldset data-g="d" hidden><legend>O documento</legend><div class="grade">
+ <div class="campo s6"><label for="dtipo">Tipo de documento</label><select id="dtipo"><option>Ofício</option><option>Termo</option><option>Laudo</option><option>Nota fiscal</option></select></div>
+ <div class="campo s6"><label for="dres">Resumo</label><input id="dres" maxlength="100" required></div>
+ <label class="op s12"><input type="checkbox" id="assin">Precisa de assinatura. O documento também vai para as Assinaturas de quem recebe.</label>
+</div></fieldset>
+<fieldset><legend>Documentos</legend><div class="grade"><div class="campo s12"><label for="anx">Anexos (PDF ou imagem)</label><input id="anx" type="file" multiple accept=".pdf,image/*"><span class="dica" id="anxd">Anexe o que comprova o pedido.</span></div></div></fieldset>
+<p class="peq fraco" style="margin-top:18px">Ao enviar, o pedido ganha protocolo, é assinado com o seu login e não pode mais ser apagado.</p>
+<div class="acoes" style="justify-content:flex-end;align-items:center;margin-top:22px"><span class="peq fraco" id="msg" role="status"></span><button type="button" class="bt" id="rasc">Salvar rascunho</button><button class="bt pri">Enviar</button></div></form></section>
+<section class="painel" id="fim" hidden><div class="fim"><span data-ic="certo"></span><h2 id="fimt" tabindex="-1"></h2><p class="fraco" id="fimp"></p><div id="fimf" style="width:100%"></div><div class="acoes"><button type="button" class="bt" id="vdoc">Ver documento do pedido</button><a class="bt des" href="t110-caixa.html">Voltar para a caixa</a></div></div></section>
+
+</main><script>
+
+montar("t110-caixa");const {BR,HJ,PESSOAS,VEIC}=FR;solicitante(f);
+para.insertAdjacentHTML("beforeend",PESSOAS.filter(p=>p!=="Marta Alves").map(p=>`<option>${p}</option>`).join(""));rec.insertAdjacentHTML("beforeend",PESSOAS.slice(0,5).map(p=>`<option>${p}</option>`).join(""));
+const vo=VEIC.map(v=>`<option value="${v[0]}">${v[0]}, ${v[1]}</option>`).join("");veic.insertAdjacentHTML("beforeend",vo);veic2.insertAdjacentHTML("beforeend",vo);
+const li=listaItens(its);listasProprias();
+tipo.onchange=()=>{document.querySelectorAll("[data-g]").forEach(g=>g.hidden=g.dataset.g!==tipo.value);anx.required=tipo.value==="d";anxd.textContent=tipo.value==="d"?"Obrigatório: anexe o documento.":"Anexe o que comprova o pedido."};
+const depois=v=>v>=HJ?"":"O prazo não pode ser antes de hoje.";
+const R={...REGRAS_ITENS,ass:v=>v.length>=5?"":"Escreva um assunto com pelo menos 5 letras.",prazo:depois,ate:depois,sate:depois,jus:v=>v.length>=20?"":"Explique em pelo menos 20 letras.",serv:v=>v.length>=5?"":"Descreva o serviço.",desc:v=>v.length>=15?"":"Conte em pelo menos 15 letras.",perg:v=>v.length>=10?"":"Escreva pelo menos 10 letras.",dres:v=>v.length>=5?"":"Escreva um resumo curto."};
+rasc.onclick=()=>msg.textContent="Rascunho salvo. Ele não vai para ninguém até você enviar.";
+const rev=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};f.addEventListener("input",rev);f.addEventListener("change",rev);
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R)){msg.textContent="Corrija o que está em vermelho.";return}
+ const nome=tipo.options[tipo.selectedIndex].text,t=tipo.value,S=[["Quem pede",[["Servidor",`${FR.EU.nome}, matrícula ${FR.EU.mat}`],["Setor",document.getElementById("q-sec").value],["Telefone",document.getElementById("q-tel").value]]],["Pedido",[["Tipo",nome],["Para",para.value],["Assunto",ass.value],["Prioridade",prio.options[prio.selectedIndex].text],["Prazo",prazo.value?BR(prazo.value):"Sem prazo"],["Anexos",nomesArquivos(anx).join(", ")||"Nenhum"]]]];
+ if(t==="c")S.push(["Entrega e orçamento",[["Veículo",veic.value||"Nenhum"],["Dotação",dot.value],["Entregar em",local.value],["Precisa até",BR(ate.value)],["Quem confere",rec.value],["Fonte do preço",fonte.value],["Justificativa",jus.value]]]);
+ if(t==="s")S.push(["Serviço",[["Veículo",veic2.value],["Serviço",serv.value],["Situação",desc.value],["Local",slocal.value],["Precisa até",BR(sate.value)],["Dotação",sdot.value]]]);
+ if(t==="i")S.push(["Pergunta",[["Texto",perg.value]]]);
+ if(t==="d")S.push(["Documento",[["Tipo",dtipo.value],["Resumo",dres.value],["Pede assinatura",assin.checked?"Sim":"Não"]]]);
+ const d={titulo:`${nome} PED-2026-0099`,sub:`Emitido em ${BR(HJ)} 11:05`,secoes:S,assinaturas:[`${FR.EU.nome}, ${FR.EU.cargo}, assinado com a senha do FROTTA em ${BR(HJ)} 11:05, IP 177.20.14.8`]};
+ if(t==="c"){d.cab=["Item","Qtd.","Unitário","Total"];d.linhas=li.linhas().map(([n,q,v])=>[n,String(q),reais(v),reais(q*v)]);d.total=reais(li.total())}
+ pn.hidden=true;fim.hidden=false;fimt.textContent=`${nome} enviado`;fimp.textContent=`Protocolo PED-2026-0099. Para ${para.value}.${assin.checked&&t==="d"?" Foi também para as Assinaturas.":""} Você acompanha o histórico em Enviados.`;
+ fimf.innerHTML=fluxo(t==="c"?[["Enviado",FR.EU.nome],["Análise",para.value],["Cotação","Compras"],["Autorização","Ordenador da despesa"],["Recebimento",rec.value]]:[["Enviado",FR.EU.nome],["Análise",para.value],["Resposta","Concluído ou devolvido"]],1);
+ vdoc.onclick=()=>verDoc("PED-2026-0099.pdf",d);fimt.focus();document.querySelectorAll('#fim [data-ic]').forEach(x=>{if(!x.querySelector('svg'))x.insertAdjacentHTML('afterbegin',ic(x.dataset.ic,'p'))})};
+
+</script></body></html>

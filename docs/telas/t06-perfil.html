@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T06 Meu perfil e segurança · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>#fn .corpo{padding-top:20px}.sit{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.mat td:not(:first-child),.mat th:not(:first-child){text-align:center;width:110px}</style></head><body><main>
+<div class="cab"><div><h1>Meu perfil e segurança</h1><p>Seus dados, sua senha e como você recebe os avisos.</p></div></div>
+<section class="painel"><header><h2>Meus dados</h2></header><div class="corpo grade">
+ <div class="campo s6"><label for="nome">Nome</label><input id="nome" value="Marta Alves" disabled></div>
+ <div class="campo s6"><label for="codac">Código de acesso</label><input id="codac" value="SVE-4821" disabled><span class="dica">É com ele que você entra. Não muda.</span></div>
+ <div class="campo s6"><label for="cpf">CPF</label><input id="cpf" value="***.456.789-**" disabled></div>
+ <div class="campo s6"><label for="perfil">Perfil</label><input id="perfil" value="Gestor geral da frota" disabled></div>
+ <div class="campo s6"><label for="email">E-mail para recuperar a senha</label><input id="email" value="marta.alves@serraverde.ce.gov.br" disabled></div>
+ <p class="s12 fraco peq">Para mudar nome, CPF, perfil ou e-mail, fale com o administrador.</p>
+</div></section>
+<form id="fs" novalidate><section class="painel"><header><h2>Senha</h2><span class="peq fraco" id="oks" role="status"></span></header><div class="corpo grade">
+ <div class="campo s4"><label for="atual">Senha atual</label><input id="atual" type="password" autocomplete="current-password" required></div>
+ <div class="campo s4"><label for="nova">Senha nova</label><input id="nova" type="password" autocomplete="new-password" required><span class="dica">10 caracteres ou mais, com maiúscula, minúscula e número.</span></div>
+ <div class="campo s4"><label for="conf">Repita a senha nova</label><input id="conf" type="password" autocomplete="new-password" required></div>
+ <div class="s12"><button class="bt pri">Trocar senha</button></div>
+</div></section></form>
+<section class="painel"><header><h2>Segundo fator</h2></header><div class="corpo"><div class="sit"><span class="st ok" data-ic="certo">Ligado</span><span>Código por mensagem no celular que termina em 42.</span><button class="bt min" id="troca">Trocar celular</button></div>
+ <p class="fraco peq" style="margin-top:12px">O segundo fator é obrigatório para o seu perfil e não pode ser desligado.</p><p class="peq" id="okc" role="status" style="margin-top:8px"></p></div></section>
+<form id="fn"><section class="painel"><header><h2>Avisos</h2><span class="peq fraco" id="okn" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Avisos por canal"><table class="mat"><thead><tr><th>Aviso</th><th>No sistema</th><th>E-mail</th><th>WhatsApp</th></tr></thead><tbody id="mt"></tbody></table></div>
+ <div class="corpo"><button class="bt pri">Salvar avisos</button></div></section></form>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><form id="fc" novalidate><h2 id="dt">Trocar celular</h2><div class="corpo grade">
+ <div class="campo s12"><label for="cel">Celular novo, com DDD</label><input id="cel" inputmode="tel" required><span class="dica">Enviamos um código para confirmar.</span></div>
+</div><div class="rod"><button type="button" class="bt" id="canc">Cancelar</button><button class="bt pri">Enviar código</button></div></form></dialog>
+<script>
+montar("t06-perfil");
+const N=[["Alertas graves",1,1,1],["Alertas de atenção",1,0,0],["Resumo diário da frota",0,1,0],["Prazos de contrato e documento",1,1,0]];
+mt.innerHTML=N.map((n,i)=>`<tr><td>${n[0]}</td><td><input type="checkbox" checked disabled aria-label="${n[0]}, no sistema (sempre)"></td><td><input type="checkbox" ${n[2]?"checked":""} aria-label="${n[0]}, por e-mail"></td><td><input type="checkbox" ${n[3]?"checked":""} aria-label="${n[0]}, por WhatsApp"></td></tr>`).join("");
+fn.onsubmit=e=>{e.preventDefault();okn.textContent="Avisos salvos."};fn.oninput=()=>okn.textContent="";
+const R={atual:v=>v.length>=6?"":"Digite a senha que você usa hoje.",nova:v=>v.length>=10&&/[a-z]/.test(v)&&/[A-Z]/.test(v)&&/\d/.test(v)?(v===atual.value?"A senha nova precisa ser diferente da atual.":""):"Use 10 caracteres ou mais, com maiúscula, minúscula e número.",conf:v=>v===nova.value?"":"As senhas não são iguais.",cel:v=>v.replace(/\D/g,"").length>=10?"":"Digite o celular com DDD."};
+fs.oninput=e=>{oks.textContent="";if(e.target.closest(".com-erro"))confere(e.target,R);if(e.target===nova&&conf.value)confere(conf,R)};
+fs.onsubmit=e=>{e.preventDefault();if(valida(fs,R)){oks.textContent="Senha trocada.";fs.reset()}};
+troca.onclick=()=>dlg.showModal();canc.onclick=()=>dlg.close();
+fc.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+fc.onsubmit=e=>{e.preventDefault();if(!valida(fc,R))return;okc.textContent="Código enviado para o celular novo. A troca vale depois que você digitar o código no próximo acesso.";fc.reset();dlg.close()};
+</script></body></html>

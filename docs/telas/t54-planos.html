@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T54 Planos preventivos · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+
+<div class="cab"><div><h1>Planos preventivos</h1><p>Revisões por km, por tempo ou por horas. O alerta vem quando falta 10% do intervalo.</p></div><button class="bt des" id="novo" data-ic="mais">Novo plano</button></div>
+<section class="painel"><header><h2>Planos</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Planos preventivos"><table><thead><tr><th>Veículo</th><th>Item</th><th>A cada</th><th>Último</th><th>Falta</th><th>Situação</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dlg" aria-labelledby="dlgt"><form id="dlgf" novalidate><h2 id="dlgt">Novo plano preventivo</h2><div class="corpo grade">
+ <div class="campo s12"><label for="vei">Veículo</label><select id="vei" required><option value="">Escolha</option></select></div>
+ <div class="campo s12"><label for="nome">Item</label><input id="nome" maxlength="50" required placeholder="Ex.: troca de óleo e filtros"></div>
+ <div class="campo s4"><label for="un">Medido em</label><select id="un"><option value="km">km</option><option value="m">meses</option><option value="h">horas</option></select></div>
+ <div class="campo s4"><label for="inter">A cada</label><input id="inter" inputmode="numeric" required></div>
+ <div class="campo s4"><label for="ult">Feito pela última vez em</label><input id="ult" inputmode="numeric" required><span class="dica" id="ud">Leitura do hodômetro.</span></div></div><div class="rod"><button type="button" class="bt" data-fecha="dlg">Cancelar</button><button class="bt pri">Salvar plano</button></div></form></dialog>
+</main><script>
+
+montar("t54-planos");const {E,ST,VEIC}=FR;
+// placa, item, unidade, intervalo, último, atual (km, h) ou meses desde o último
+const PL=[["OSB4C21","Troca de óleo e filtros","km",10000,80000,84910],["PNK2D07","Troca de óleo e filtros","km",15000,200100,212305],["NQV7H18","Revisão geral","km",20000,130000,148077],["HXA9F55","Troca de óleo e filtros","km",10000,88500,98640],["POT3B64","Revisão anual","m",12,0,11.6],["Sem placa","Óleo hidráulico (Patrol 120K)","h",500,5950,6412]];
+const U={km:"km",m:"meses",h:"horas"};
+const falta=p=>p[2]==="m"?p[3]-p[5]:p[3]-(p[5]-p[4]);
+const sit=p=>{const f=falta(p);return f<0?ST("er","x","Atrasada"):f<=p[3]*0.1?ST("av","aviso","Próxima"):ST("ok","certo","Em dia")};
+const pinta=()=>tb.innerHTML=PL.map(p=>`<tr><td>${p[0].startsWith("Sem")?"Patrol Caterpillar 120K":`<span class="placa">${p[0]}</span>`}</td><td>${E(p[1])}</td><td>${p[3].toLocaleString("pt-BR")} ${U[p[2]]}</td><td>${p[2]==="m"?"há "+(p[3]-falta(p)).toFixed(1).replace(".",",")+" meses":p[4].toLocaleString("pt-BR")+" "+U[p[2]]}</td><td>${falta(p)<0?`passou ${(-falta(p)).toLocaleString("pt-BR",{maximumFractionDigits:1})}`:falta(p).toLocaleString("pt-BR",{maximumFractionDigits:1})} ${U[p[2]]}</td><td>${sit(p)}</td></tr>`).join("");pinta();
+vei.insertAdjacentHTML("beforeend",VEIC.map(v=>`<option value="${v[0]}">${v[0]}, ${v[1]}</option>`).join(""));listasProprias();
+novo.onclick=()=>{dlgf.reset();dlg.showModal()};
+un.onchange=()=>{ud.textContent={km:"Leitura do hodômetro.",m:"Há quantos meses foi feito.",h:"Leitura do horímetro."}[un.value]};
+const R={inter:v=>/^\d+$/.test(v)&&+v>0?"":"Informe um número maior que zero.",ult:v=>/^\d+$/.test(v)?"":"Só números."};
+dlgf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlgf.onsubmit=e=>{e.preventDefault();if(!valida(dlgf,R))return;const m=un.value==="m";PL.push([vei.value,nome.value,un.value,+inter.value,m?0:+ult.value,m?+ult.value:+ult.value+0]);pinta();ok.textContent="Plano salvo.";dlg.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

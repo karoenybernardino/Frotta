@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E01 Entrar, equipe FROTTA · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body>
+
+<main class="tela">
+  <div class="marca"><h1 class="so-leitor">Entrar na área da equipe FROTTA</h1>
+    <img class="claro-logo" src="../../marca/logo/frotta-logo.svg" alt="FROTTA"><img class="escuro-logo" src="../../marca/logo/frotta-logo-negativo.svg" alt="FROTTA">
+    <p>Área da equipe: clientes, contratos, módulos e suporte.</p>
+    </div>
+  <form onsubmit="return false">
+    <h2>Entrar</h2>
+    <div class="campo"><label for="cod">Código de acesso</label><input id="cod" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="FRT-2057" maxlength="8"></div>
+    <p class="peq fraco" style="margin:-4px 0 0">O código veio no seu convite. Não é o CPF nem o e-mail.</p>
+    <div class="campo senha"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password"><button type="button" class="redondo" id="ver" aria-label="Mostrar senha"></button></div>
+    <a class="bt des" href="e06-painel.html">Entrar</a>
+    <div class="linha peq"><a href="t03-recuperar-senha.html">Esqueci o código ou a senha</a><span class="fraco">Pede o segundo fator em seguida</span></div>
+    <p class="peq fraco">O acesso e tudo o que for lançado ficam registrados na trilha de auditoria. Cinco tentativas erradas travam o acesso por 15 minutos.</p>
+  </form>
+  <button class="redondo" id="tema" aria-label="Trocar tema"></button>
+</main>
+<script>
+ver.innerHTML=ic("olho");ver.onclick=()=>{const s=senha.type==="password";senha.type=s?"text":"password";ver.setAttribute("aria-label",s?"Ocultar senha":"Mostrar senha")};
+tema_=document.getElementById("tema");tema_.innerHTML=ic("lua");ligarTema();
+
+mascaraCodigo(document.getElementById("cod"));
+</script></body></html>

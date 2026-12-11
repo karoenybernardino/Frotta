@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T15 Destinação de veículo · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script></head><body><main>
+<div class="cab"><div><h1>Destinação de veículo</h1><p>Em qual secretaria o veículo está e para quê (SIM 992). Sem destinação, ele não abastece.</p></div><div class="acoes"><a class="bt" href="t16-baixa.html">Dar baixa</a><a class="bt" href="t17-virada.html">Virada de ano</a></div></div>
+<div class="duas"><section class="painel"><form id="f" novalidate><div class="corpo grade" style="padding-top:20px">
+ <div class="campo s12"><label for="vei">Veículo</label><select id="vei" required><option value="S">SBR1A27, Fiat Strada (sem destinação)</option><option value="O">OSB4C21, Fiat Ducato ambulância</option></select></div>
+ <div class="s12 faixa" id="ja" hidden data-ic="aviso"><div><b>Já tem destinação ativa</b><br><span class="peq">Para mudar de unidade ou finalidade, dê baixa na atual. Só some uma segunda se duas unidades pagam o veículo.</span></div><a class="bt min" id="mud" href="#">Mudar a atual</a></div>
+ <label class="op s12" id="dois" hidden><input type="checkbox" id="rateio">Mais de uma unidade paga este veículo</label>
+ <div class="campo s8"><label for="uo">Órgão e unidade orçamentária</label><select id="uo" required></select></div>
+ <div class="campo s4"><label for="data">Data de inclusão</label><input id="data" type="date" value="2026-12-08" required></div>
+ <div class="campo s8"><label for="fin">Finalidade</label><select id="fin" required></select><span class="dica" id="dfin"></span></div>
+ <div class="campo s4"><label for="km">Hodômetro na inclusão (km)</label><input id="km" inputmode="numeric" maxlength="6" required></div>
+</div><div class="rod"><span class="peq fraco" id="msg" role="status"></span><button class="bt des" id="sal">Salvar destinação</button></div></form></section>
+<section class="painel"><header><h2>Hoje</h2></header><div class="corpo" id="hoje"></div></section></div>
+</main><script>
+montar("t15-destinacao");
+mud.href=url("t16-baixa")+"&motivo=2";
+opcoes(uo,UNIDADES);opcoes(fin,FINALIDADES);
+const V={S:["Cadastrado em 05/12/2026 com 12 km. Nunca teve destinação.",12],O:["Saúde, Hospital Municipal. Transporte de pacientes. Desde 02/01/2026, entrou com 71.204 km. Última leitura: 84.910 km.",84910]};
+const R={km:v=>!/^\d{1,6}$/.test(v)?"Só números, até 999999.":+v<V[vei.value][1]?`Menor que a última leitura (${V[vei.value][1].toLocaleString("pt-BR")} km).`:"",
+ uo:v=>vei.value==="O"&&v==="Saúde, Hospital Municipal"?"O veículo já está nesta unidade.":""};
+function ajusta(){const o=vei.value==="O";hoje.textContent=V[vei.value][0];ja.hidden=dois.hidden=!o;sal.disabled=o&&!rateio.checked;msg.textContent=sal.disabled?"Marque o rateio ou mude a destinação atual.":"";
+ dfin.textContent=fin.value==="8"?"O veículo passa a Ocioso.":fin.value==="9"?"O veículo passa a Sucata.":fin.value?"O veículo fica Em uso.":"A finalidade define a situação do veículo."}
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R);ajusta()};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;msg.textContent="Destinação salva. Vai na remessa de dezembro."};
+ajusta();
+</script></body></html>

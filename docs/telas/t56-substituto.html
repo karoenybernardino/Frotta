@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T56 Veículo substituto · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+
+<div class="cab"><div><h1>Veículo substituto</h1><p>Registro formal de quem cobre um veículo parado na oficina. O substituto não pode estar em outra substituição.</p></div><button class="bt des" id="novo" data-ic="mais">Nova substituição</button></div>
+<section class="painel"><header><h2>Substituições</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Substituições"><table><thead><tr><th>Veículo parado</th><th>Substituto</th><th>Motivo</th><th>Período</th><th>Situação</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dlg" aria-labelledby="dlgt"><form id="dlgf" novalidate><h2 id="dlgt">Nova substituição</h2><div class="corpo grade">
+ <div class="campo s6"><label for="ori">Veículo parado</label><select id="ori" required><option value="">Escolha</option></select></div>
+ <div class="campo s6"><label for="sub">Substituto</label><select id="sub" required><option value="">Escolha</option></select></div>
+ <div class="campo s12"><label for="mot">Motivo (ordem de serviço)</label><input id="mot" maxlength="60" required placeholder="Ex.: OS 0231, troca de embreagem"></div>
+ <div class="campo s6"><label for="ini">Começa</label><input id="ini" type="date" required></div>
+ <div class="campo s6"><label for="fim">Termina (previsão)</label><input id="fim" type="date" required></div></div><div class="rod"><button type="button" class="bt" data-fecha="dlg">Cancelar</button><button class="bt pri">Registrar</button></div></form></dialog>
+</main><script>
+
+montar("t56-substituto");const {E,BR,HJ,ST,VEIC}=FR;
+const S=[["POT3B64","OCL1J09","OS 0231, troca de embreagem","2026-12-03","2026-12-14",""]];
+const pinta=()=>tb.innerHTML=S.map((s,i)=>`<tr><td><span class="placa">${s[0]}</span></td><td><span class="placa">${s[1]}</span></td><td>${E(s[2])}</td><td>${BR(s[3])} a ${BR(s[5]||s[4])}</td><td>${s[5]?ST("ne","certo","Encerrada"):ST("av","aviso","Em andamento")}</td><td>${s[5]?"":`<button class="bt min" data-i="${i}">Encerrar</button>`}</td></tr>`).join("");pinta();
+const op=VEIC.map(v=>`<option value="${v[0]}">${v[0]}, ${v[1]}</option>`).join("");ori.insertAdjacentHTML("beforeend",op);sub.insertAdjacentHTML("beforeend",op);listasProprias();
+novo.onclick=()=>{dlgf.reset();dlg.showModal()};
+const ativa=p=>S.some(s=>!s[5]&&(s[0]===p||s[1]===p));
+const R={sub:v=>v===ori.value?"O substituto precisa ser outro veículo.":S.some(s=>!s[5]&&s[1]===v)?"Este veículo já está substituindo outro.":S.some(s=>!s[5]&&s[0]===v)?"Este veículo está parado na oficina.":"",ori:v=>S.some(s=>!s[5]&&s[0]===v)?"Este veículo já tem um substituto.":"",fim:v=>v>=ini.value?"":"O fim não pode ser antes do começo."};
+dlgf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R);if(e.target.id==="ori"&&sub.value)confere(sub,R);if(e.target.id==="ini"&&fim.value)confere(fim,R)};
+dlgf.onsubmit=e=>{e.preventDefault();if(!valida(dlgf,R))return;S.push([ori.value,sub.value,mot.value,ini.value,fim.value,""]);pinta();ok.textContent="Substituição registrada.";dlg.close()};
+tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;S[+b.dataset.i][5]=HJ;pinta();ok.textContent="Substituição encerrada."};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

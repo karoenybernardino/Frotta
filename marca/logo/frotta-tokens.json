@@ -1,0 +1,26 @@
+{
+  "cores": {
+    "petroleo": "#002941",
+    "petroleo_escuro": "#001B2B",
+    "petroleo_medio": "#0F4C66",
+    "azulClaro": "#C9DCEC",
+    "ambar": "#F2A93B",
+    "ambar_texto": "#9A5B0C",
+    "claro": "#F5F7FA",
+    "branco": "#FFFFFF",
+    "texto_secundario": "#475F6B",
+    "texto_secundario_escuro": "#A9C2CE",
+    "borda": "#D8E0E8",
+    "sucesso": "#1E7A4E",
+    "erro": "#B4322A",
+    "info": "#2B6CB0"
+  },
+  "fontes": {
+    "texto": "Sora",
+    "titulo": "Barlow"
+  },
+  "raio": {
+    "controle": "10px",
+    "cartao": "16px"
+  }
+}

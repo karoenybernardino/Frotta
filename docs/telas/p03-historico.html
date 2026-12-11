@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P03 Histórico de abastecimentos do posto · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Histórico do posto</h1><p>Só os abastecimentos feitos neste posto. A Prefeitura confere a nota fiscal com esta lista.</p></div></div>
+<dl class="nums"><div><dt>Abastecimentos no mês</dt><dd><span class="num" id="qt"></span></dd></div><div><dt>Litros</dt><dd><span class="num" id="lt"></span></dd></div><div><dt>Valor</dt><dd><span class="num" id="vl"></span></dd></div><div><dt>Nota fiscal</dt><dd><span class="num" style="font-size:22px">NF 8841</span></dd></div></dl>
+<section class="painel"><div class="filtros"><div class="campo"><label for="mes">Mês</label><input id="mes" type="month" value="2026-11"></div></div><div class="rolar" tabindex="0" role="region" aria-label="Abastecimentos"><table><thead><tr><th>Dia</th><th>Veículo</th><th>Combustível</th><th class="n">Litros</th><th class="n">Valor</th><th>Requisição</th></tr></thead><tbody id="tb"></tbody></table></div><p class="vazio" id="vz" hidden><b>Nenhum abastecimento neste mês</b></p></section>
+
+</main><script>
+
+portal("Portal do posto · Posto Serra Verde",[["Ler QR","p02-ler-qr"],["Histórico","p03-historico",1]]);const {BR}=FR;
+const D=[["2026-11-03","PNK2D07","Diesel S10",150,988.5,"REQ-2026-0141"],["2026-11-12","NQV7H18","Diesel S10",200,1318,"REQ-2026-0144"],["2026-11-19","HXA9F55","Diesel S10",50,329.5,"REQ-2026-0147"],["2026-11-28","OSB4C21","Diesel S10",62.4,411.22,"REQ-2026-0149"],["2026-12-08","NQV7H18","Diesel S10",200,1318,"REQ-2026-0149"]];
+const fm=v=>v.toLocaleString("pt-BR",{minimumFractionDigits:2});
+function pinta(){const r=D.filter(d=>d[0].startsWith(mes.value));tb.innerHTML=r.map(d=>`<tr><td>${BR(d[0])}</td><td><span class="placa">${d[1]}</span></td><td>${d[2]}</td><td class="n">${fm(d[3])}</td><td class="n">R$ ${fm(d[4])}</td><td>${d[5]}</td></tr>`).join("");vz.hidden=!!r.length;qt.textContent=r.length;lt.textContent=fm(r.reduce((a,d)=>a+d[3],0))+" L";vl.textContent="R$ "+fm(r.reduce((a,d)=>a+d[4],0))}
+pinta();mes.oninput=pinta;
+
+</script></body></html>

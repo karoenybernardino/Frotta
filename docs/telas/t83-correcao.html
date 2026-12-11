@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T83 Correção de dado enviado · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>
+.orig dl{display:grid;gap:12px}.orig dt{font-size:12px;color:var(--text-muted);display:flex;gap:6px;align-items:center}.orig dd{margin:2px 0 0;font-weight:500}
+.orig dd.muda{color:var(--accent-text)}
+.travado input{background:var(--surface-2)!important;color:var(--text-muted)}
+</style></head><body><main>
+<div class="cab"><div><h1>Correção de dado já enviado</h1><p>A correção cria um registro novo, ligado ao original. O original nunca é apagado nem alterado.</p></div><a class="bt" href="t82-arquivos.html" data-ic="esq">Arquivos gerados</a></div>
+<div class="duas"><section class="painel"><form id="f" novalidate><div class="corpo grade" style="padding-top:20px">
+ <div class="campo s12"><label for="orig">Lançamento enviado</label><select id="orig"><option value="0">994, OSB4C21, 12/10/2026, remessa de outubro</option><option value="1">994, SAM8E33, 05/10/2026, remessa de outubro</option></select></div>
+ <div class="campo s4"><label for="data">Data do abastecimento</label><input id="data" type="date" required></div>
+ <div class="campo s4"><label for="km">Hodômetro (km)</label><input id="km" inputmode="numeric" maxlength="6" required></div>
+ <div class="campo s4"><label for="lit">Litros</label><input id="lit" inputmode="decimal" required></div>
+ <div class="campo s4"><label for="pr">Preço por litro (R$)</label><input id="pr" inputmode="decimal" required></div>
+ <div class="s4 campo"><span class="peq" style="font-weight:600">Valor total</span><b class="num" id="tot" style="font-size:24px;line-height:42px"></b></div>
+ <div class="campo s4"><label for="cpf">CPF do servidor</label><input id="cpf" inputmode="numeric" required></div>
+ <div class="campo s12 travado"><label for="forn" class="rotulo" style="display:flex;gap:6px;align-items:center">Fornecedor <span aria-hidden="true" id="cad"></span><span class="so-leitor">(só muda por requerimento ao TCE)</span></label><input id="forn" readonly><span class="dica">Fornecedor só muda por requerimento ao TCE.</span></div>
+ <div class="campo s12"><label for="just">Por que está corrigindo</label><textarea id="just" rows="3" required></textarea><span class="dica">Fica na trilha de auditoria, com seu nome e a data. Mínimo de 20 letras.</span></div>
+</div><div class="rod"><span class="peq fraco" id="msg" role="status"></span><a class="bt" href="t82-arquivos.html">Cancelar</a><button class="bt des">Criar registro de correção</button></div></form>
+<div class="fim" id="fim" hidden><span data-ic="certo"></span><h2 id="fimt" tabindex="-1">Correção registrada</h2><p class="fraco" id="fimp"></p><a class="bt" href="t82-arquivos.html">Voltar aos arquivos</a></div></section>
+<section class="painel orig"><header><h2>Original enviado</h2></header><div class="corpo"><dl id="od"></dl><p class="faixa" style="margin-top:16px" data-ic="aviso"><span class="peq">Depois de enviado, o TCE só aceita mudar campo com cadeado por requerimento. Como a correção entra na remessa está em aberto com o TCE.</span></p></div></section></div>
+</main><script>
+montar("t80-fechamento");
+cad.innerHTML=ic("cadeado","pq");
+const O=[{data:"2026-10-12",km:"83470",lit:"57,800",pr:"6,59",cpf:"123.456.789-09",forn:"Posto Serra Norte Ltda, CNPJ 11.222.333/0001-44",ult:83000,v:"OSB4C21"},
+ {data:"2026-10-05",km:"21480",lit:"9,600",pr:"6,61",cpf:"987.654.321-00",forn:"Posto Cinco Irmãos, CNPJ 55.666.777/0001-88",ult:21000,v:"SAM8E33"}];
+const n=v=>Number(v.replace(/\./g,"").replace(",",".")),br2=(x,c)=>x.toLocaleString("pt-BR",{minimumFractionDigits:c,maximumFractionDigits:c});
+const C=[["data","Data",o=>o.data.split("-").reverse().join("/")],["km","Hodômetro",o=>br2(+o.km,0)+" km"],["lit","Litros",o=>o.lit],["pr","Preço por litro",o=>"R$ "+o.pr],["cpf","CPF do servidor",o=>o.cpf]];
+let o=O[0];
+function carrega(){o=O[orig.value];["data","km","lit","pr","cpf","forn"].forEach(i=>document.getElementById(i).value=o[i]);just.value="";
+ f.querySelectorAll(".com-erro").forEach(c=>c.classList.remove("com-erro"));f.querySelectorAll(".erro").forEach(e=>e.textContent="");msg.textContent="";mostra()}
+const total=()=>n(lit.value)>0&&n(pr.value)>0?n(lit.value)*n(pr.value):0;
+function mostra(){tot.textContent="R$ "+br2(total(),2);
+ const dif=C.filter(([i])=>document.getElementById(i).value!==o[i]);
+ od.innerHTML=C.map(([i,t,fm])=>`<div><dt>${t}</dt><dd class="${dif.some(d=>d[0]===i)?"muda":""}">${fm(o)}${dif.some(d=>d[0]===i)?` <span class="peq">(vai mudar)</span>`:""}</dd></div>`).join("")+`<div><dt>Fornecedor</dt><dd>${o.forn}</dd></div><div><dt>Valor total</dt><dd>R$ ${br2(n(o.lit)*n(o.pr),2)}</dd></div>`;return dif}
+const R={km:v=>!/^\d{1,6}$/.test(v)?"Só números, até 999999.":+v<=o.ult?`Precisa ser maior que o abastecimento anterior (${br2(o.ult,0)} km).`:"",
+ lit:v=>n(v)>0?"":"Informe os litros.",pr:v=>n(v)>0?"":"Informe o preço.",cpf:v=>v.replace(/\D/g,"").length===11?"":"O CPF tem 11 números.",
+ just:v=>v.length<20?"Explique em pelo menos 20 letras.":""};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R);mostra()};
+orig.onchange=carrega;
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R)){msg.textContent="Corrija o que está em vermelho.";return}
+ const d=mostra();if(!d.length){msg.textContent="Nada mudou em relação ao original.";return}
+ f.hidden=true;fim.hidden=false;fimp.textContent=`Novo registro ligado ao original. Mudou: ${d.map(x=>x[1].toLowerCase()).join(", ")}. O original continua guardado.`;fimt.focus()};
+carrega();
+</script></body></html>

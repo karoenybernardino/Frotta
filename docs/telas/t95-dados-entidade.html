@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T95 Dados da entidade · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Dados da entidade</h1><p>Quem é a entidade e quem responde pelo envio ao SIM. Cada Prefeitura, Câmara ou consórcio é um cadastro separado.</p></div></div>
+<form id="f" novalidate><section class="painel"><header><h2>Entidade</h2></header><div class="corpo grade">
+ <div class="campo s4"><label for="tipo">Tipo</label><select id="tipo"><option>Prefeitura</option><option>Câmara Municipal</option><option>Consórcio</option></select></div>
+ <div class="campo s8"><label for="nome">Nome</label><input id="nome" maxlength="80" required value="Prefeitura Municipal de Serra Verde"></div>
+ <div class="campo s4"><label for="cnpj">CNPJ</label><input id="cnpj" inputmode="numeric" required value="07.123.456/0001-00"></div>
+ <div class="campo s4"><label for="cod">Código da entidade no SIM</label><input id="cod" inputmode="numeric" required value="2043"><span class="dica">Quatro números, como no SIMWEB.</span></div>
+ <div class="campo s4"><label for="mun">Município</label><input id="mun" required value="Serra Verde" maxlength="60"></div>
+</div></section>
+<section class="painel"><header><h2>Responsável pelo envio</h2></header><div class="corpo grade">
+ <p class="s12 fraco peq">Quem assina a remessa. Prefeitura: o Prefeito. Câmara: o Presidente.</p>
+ <div class="campo s6"><label for="resp">Nome</label><input id="resp" required maxlength="60" value="Helena Barros Cavalcante"></div>
+ <div class="campo s6"><label for="cargo">Cargo</label><input id="cargo" required maxlength="40" value="Prefeita"></div>
+ <div class="campo s4"><label for="cpf">CPF</label><input id="cpf" inputmode="numeric" required value="123.456.789-09"></div>
+ <div class="campo s4"><label for="email">E-mail</label><input id="email" type="email" required value="gabinete@serraverde.ce.gov.br"></div>
+ <div class="campo s4"><label for="tel">Telefone</label><input id="tel" inputmode="tel" required value="(88) 3500-1200"></div>
+ <div class="campo s6"><label for="port">Portaria de designação</label><input id="port" required maxlength="20" value="045/2026"></div>
+ <div class="campo s6"><label for="dport">Data da portaria</label><input id="dport" type="date" required value="2026-01-05"></div>
+</div></section>
+<section class="painel"><header><h2>Papel timbrado e brasão</h2></header><div class="corpo grade">
+ <p class="s12 fraco peq">Os documentos, PDFs e impressões saem com este cabeçalho e rodapé. Se a entidade já tem um timbrado pronto, envie as imagens dele.</p>
+ <div class="campo s6"><label for="tmod">Modelo</label><select id="tmod"><option value="centro">Brasão em cima, centralizado</option><option value="esq">Brasão à esquerda</option><option value="imagem">Nosso timbrado pronto (imagem)</option></select></div>
+ <div class="campo s6"><label for="tbr">Brasão (PNG, SVG ou JPG)</label><input id="tbr" type="file" accept="image/png,image/svg+xml,image/jpeg"></div>
+ <div class="campo s6" data-img hidden><label for="timg">Imagem do cabeçalho</label><input id="timg" type="file" accept="image/png,image/jpeg"></div>
+ <div class="campo s6" data-img hidden><label for="timgr">Imagem do rodapé (opcional)</label><input id="timgr" type="file" accept="image/png,image/jpeg"></div>
+ <div class="campo s12"><label for="tsec">Secretaria ou setor (segunda linha)</label><input id="tsec" maxlength="100" required></div>
+ <div class="campo s12"><label for="trod">Rodapé: endereço e contatos</label><textarea id="trod" rows="2" maxlength="240" required></textarea></div>
+ <div class="campo s12"><label for="tmodelo">Um documento que vocês já usam (opcional)</label><input id="tmodelo" type="file" accept=".pdf,.doc,.docx,image/*"><span class="dica">Um ofício ou requisição de hoje, para ajustar o modelo igual ao de vocês.</span></div>
+ <div class="s12"><div class="sub-t" style="margin-bottom:8px">Como vai ficar</div><div class="folha" id="prev"></div></div>
+</div></section>
+<div class="acoes" style="justify-content:flex-end;align-items:center"><span class="peq fraco" id="ok" role="status"></span><button class="bt pri">Salvar dados</button></div></form>
+</main><script>
+montar("t94-administracao");
+const n=v=>v.replace(/\D/g,"");
+const R={cnpj:v=>n(v).length===14?"":"O CNPJ tem 14 números.",cod:v=>/^\d{4}$/.test(v)?"":"Use quatro números.",cpf:v=>n(v).length===11?"":"O CPF tem 11 números.",email:v=>/^\S+@\S+\.\S+$/.test(v)?"":"Digite um e-mail válido, como nome@orgao.ce.gov.br.",tel:v=>n(v).length>=10?"":"Digite o telefone com DDD.",dport:v=>v<=new Date().toISOString().slice(0,10)?"":"A portaria não pode ser de data futura."};
+const T=FR.timbre();tmod.value=T.mod;tsec.value=T.sec;trod.value=T.rodape;nome.value=T.nome;cnpj.value=T.cnpj;mun.value=T.mun;listasProprias();
+const atual=()=>({...T,mod:tmod.value,sec:tsec.value,rodape:trod.value,nome:nome.value,cnpj:cnpj.value,mun:mun.value});
+const previa=()=>{document.querySelectorAll("[data-img]").forEach(x=>x.hidden=tmod.value!=="imagem");const t=atual();prev.innerHTML=FR.cabecalho(t)+'<p class="m">Texto do documento.</p><p class="local">'+FR.local(t)+"</p>"+FR.rodape(t)};previa();
+// shortcut: imagem guardada no navegador só para o quadro; no sistema vai para o armazenamento de arquivos
+for(const [el,k] of [[tbr,"brasao"],[timg,"img"],[timgr,"imgr"]])el.onchange=()=>{const a=el.files[0];if(!a)return;if(a.size>1048576){ok.textContent="Imagem grande demais. Use até 1 MB.";el.value="";return}const l=new FileReader();l.onload=()=>{T[k]=l.result;previa()};l.readAsDataURL(a)};
+f.addEventListener("input",previa);f.addEventListener("change",previa);
+f.oninput=e=>{ok.textContent="";if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;if(tmod.value==="imagem"&&!T.img){ok.textContent="Envie a imagem do cabeçalho.";return}try{localStorage.setItem("frottaTimbre",JSON.stringify(atual()))}catch{ok.textContent="Imagens grandes demais para este quadro.";return}ok.textContent="Dados salvos. A mudança fica na trilha de auditoria."};
+</script></body></html>

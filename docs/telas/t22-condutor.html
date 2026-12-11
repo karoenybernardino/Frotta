@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T22 Cadastro do condutor · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+
+<div class="cab"><div><h1 id="titulo">Novo condutor</h1><p>Dados do servidor e da CNH. Sem CNH válida, o condutor é salvo mas fica bloqueado na escala.</p></div><a class="bt" href="t20-condutores.html">Cancelar</a></div>
+<section class="painel" id="pn"><form class="corpo" style="padding-top:20px" id="f" novalidate>
+<fieldset><legend>Pessoa</legend><div class="grade">
+ <div class="campo s6"><label for="nome">Nome completo</label><input id="nome" maxlength="60" required></div>
+ <div class="campo s3"><label for="mat">Matrícula</label><input id="mat" inputmode="numeric" maxlength="10" required></div>
+ <div class="campo s3"><label for="vin">Vínculo</label><select id="vin"><option>Efetivo</option><option>Comissionado</option><option>Terceirizado</option></select></div>
+ <div class="campo s4"><label for="cpf">CPF</label><input id="cpf" inputmode="numeric" required></div>
+ <div class="campo s4"><label for="rg">RG</label><input id="rg" maxlength="15" required></div>
+ <div class="campo s4"><label for="sec">Secretaria</label><select id="sec" required><option value="">Escolha</option></select></div>
+</div></fieldset>
+<fieldset><legend>CNH</legend><div class="grade">
+ <div class="campo s4"><label for="cnh">Número da CNH</label><input id="cnh" inputmode="numeric" required><span class="dica">11 números.</span></div>
+ <div class="campo s2"><label for="cat">Categoria</label><select id="cat" required><option value="">Escolha</option><option>A</option><option>B</option><option>AB</option><option>C</option><option>D</option><option>E</option></select></div>
+ <div class="campo s3"><label for="pri">Primeira habilitação</label><input id="pri" type="date" required></div>
+ <div class="campo s3"><label for="val">Validade</label><input id="val" type="date" required></div>
+ <div class="s12"><div class="solta"><span class="mini" data-ic="sobe"></span><div style="flex:1;min-width:140px"><b>Anexe a CNH</b><br><span class="peq fraco">Foto ou PDF, até 5 MB</span></div><button type="button" class="bt min" id="anx">Escolher arquivo</button></div><p class="peq fraco" id="anxm" role="status" style="margin-top:6px"></p></div>
+ <div class="faixa s12" data-ic="aviso" id="venc" hidden><div><b>CNH vencida</b><br><span class="peq">O condutor será salvo, mas não poderá ser escalado até a CNH nova.</span></div></div>
+</div></fieldset>
+<fieldset><legend>Cursos</legend><div class="grade">
+ <label class="op s4"><input type="checkbox" value="escolar">Transporte escolar</label><label class="op s4"><input type="checkbox" value="ambulancia">Emergência (ambulância)</label><label class="op s4"><input type="checkbox" value="coletivo">Transporte coletivo</label>
+ <p class="fraco peq s12">O termo de responsabilidade é assinado no app, no primeiro acesso do condutor.</p>
+</div></fieldset>
+<div class="acoes" style="justify-content:flex-end;align-items:center;margin-top:22px"><span class="peq fraco" id="msg" role="status"></span><button class="bt pri" id="sv">Salvar condutor</button></div>
+</form></section>
+<section class="painel" id="fim" hidden><div class="fim"><span data-ic="certo"></span><h2 id="fimt" tabindex="-1"></h2><p class="fraco">Ele já aparece na lista de condutores.</p><a class="bt des" href="t20-condutores.html">Voltar para a lista</a></div></section>
+
+</main><script>
+
+montar("t20-condutores");const {dif,HJ,COND}=FR;
+sec.insertAdjacentHTML("beforeend",[...new Set(COND.map(c=>c[3]))].map(s=>`<option>${s}</option>`).join(""));listasProprias();
+const qs=new URLSearchParams(location.search),ed=qs.has("editar"),c=COND.find(x=>x[0]===qs.get("c"));
+if(ed&&c){titulo.textContent="Editar condutor";sv.textContent="Salvar mudanças";nome.value=c[1];mat.value=c[2];vin.value=c[4];cpf.value=c[8];rg.value="2003"+c[2];sec.value=c[3];cnh.value=c[9];cat.value=c[5];pri.value="2004-03-15";val.value=c[6];f.querySelectorAll("[type=checkbox]").forEach(k=>k.checked=c[7].includes(k.value))}
+const n=v=>v.replace(/\D/g,"");
+const R={mat:v=>/^\d{3,10}$/.test(v)?"":"A matrícula tem só números.",cpf:v=>n(v).length===11?"":"O CPF tem 11 números.",cnh:v=>n(v).length===11?"":"A CNH tem 11 números.",pri:v=>v<=HJ?"":"A primeira habilitação não pode ser futura.",val:v=>v>pri.value?"":"A validade precisa ser depois da primeira habilitação."};
+const aviso=()=>venc.hidden=!(val.value&&dif(val.value)<0);
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R);if(e.target===pri&&val.value)confere(val,R);aviso()};aviso();
+anx.onclick=()=>anxm.textContent="Arquivo escolhido: cnh.pdf (simulado).";
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R)){msg.textContent="Corrija o que está em vermelho.";return}pn.hidden=true;fim.hidden=false;fimt.textContent=ed?"Mudanças salvas":nome.value+" cadastrado";fimt.focus();document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))})};
+
+</script></body></html>

@@ -1,0 +1,20 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+!.env.example
+test-results/
+playwright-report/
+graphify-out/cache/
+amostra/
+.claude/settings.local.json
+# ferramentas de terceiros da máquina, não do projeto
+.claude/skills/
+.claude/agents/
+# cópia do que já está em marca/
+frotta-logo.zip
+.vercel
+.DS_Store

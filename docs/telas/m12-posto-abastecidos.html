@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M12 Posto: abastecidos · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="abas" role="group" aria-label="Período" id="abas"></div>
+<div class="cart" id="soma"></div>
+<ul class="lista" id="ls"></ul>
+</main><script>
+app("Abastecidos","posto-lista");let per="d";
+function pinta(){const l=postoLe().filter(a=>per==="d"?a[0]==="2026-12-11":a[0].startsWith("2026-12"));
+ abas.innerHTML=[["d","Hoje"],["m","Dezembro"]].map(([k,n])=>`<button class="aba" data-k="${k}" aria-pressed="${per===k}">${n}</button>`).join("");
+ const lit=l.reduce((s,a)=>s+a[5],0);soma.innerHTML=`<div class="par"><span>${l.length} abastecimento${l.length===1?"":"s"}</span><b>${lit.toLocaleString("pt-BR")} L</b></div>${postoPapel()==="gerente"?`<div class="par"><span>Valor</span><b>${reais(l.reduce((s,a)=>s+a[5]*a[6],0))}</b></div>`:""}`;
+ ls.innerHTML=l.map(a=>`<li class="cart"><div class="par"><span class="placa">${a[3]}</span><b>${String(a[5]).replace(".",",")} L</b></div><div class="par peq fraco"><span>${FR.BR(a[0])} às ${a[1]}, ${a[4]}</span><span>${FR.E(a[8])}</span></div><button class="bt min" data-c="${a[2]}">Comprovante ${a[2]}</button></li>`).join("")||`<li class="cart">Nenhum abastecimento no período.</li>`}
+pinta();abas.onclick=e=>{const b=e.target.closest("[data-k]");if(b){per=b.dataset.k;pinta()}};ls.onclick=e=>{const b=e.target.closest("[data-c]");if(b)postoComprovante(postoLe().find(a=>a[2]===b.dataset.c))};
+</script></body></html>

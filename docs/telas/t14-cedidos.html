@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T14 Cedidos por terceiros · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script></head><body><main>
+<div class="cab"><div><h1>Cedidos por terceiros</h1><p>Termos de cessão de outro ente ou de particular (SIM 991). Cessão dentro do município não entra aqui.</p></div><button class="bt des" id="novo" data-ic="mais">Novo termo</button></div>
+<div class="faixa er" data-ic="aviso"><div><b>O termo do JKL3B22 venceu em 30/11</b><br><span class="peq">Renove o termo ou devolva o veículo e dê baixa pelo fim da cessão.</span></div><a class="bt min" id="bx" href="#">Dar baixa</a></div>
+<section class="painel"><header><h2>Termos</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Termos"><table><thead><tr><th>Placa</th><th>Termo</th><th>Quem cedeu</th><th>Responsável</th><th>Vigência</th><th>Situação</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate><h2 id="dt">Novo termo de cessão</h2><div class="corpo grade">
+ <div class="campo s12"><label for="vei">Veículo cedido sem termo</label><select id="vei" required><option value="">Escolha</option><option>HUV7E41</option></select><span class="dica">Antes, cadastre o veículo com vínculo Cedido.</span></div>
+ <div class="campo s6"><label for="num">Número do termo</label><input id="num" maxlength="15" required></div>
+ <div class="campo s6"><label for="data">Data do termo</label><input id="data" type="date" required></div>
+ <div class="campo s6"><label for="quem">Quem cedeu</label><input id="quem" required></div>
+ <div class="campo s6"><label for="mun">Município cedente</label><input id="mun"><span class="dica">Só se for município do Ceará.</span></div>
+ <div class="campo s6"><label for="ini">Início da vigência</label><input id="ini" type="date" required></div>
+ <div class="campo s6"><label for="ate">Fim previsto</label><input id="ate" type="date" required><span class="dica">Depois de enviado, só muda por requerimento ao TCE.</span></div>
+ <div class="campo s4"><label for="cpf">CPF do responsável</label><input id="cpf" inputmode="numeric" required></div>
+ <div class="campo s8"><label for="resp">Nome do responsável</label><input id="resp" required></div>
+ <div class="campo s12"><label for="obj">Objeto da cessão</label><textarea id="obj" rows="3" maxlength="255" required></textarea></div>
+</div><div class="rod"><button type="button" class="bt" id="canc">Cancelar</button><button class="bt pri">Salvar termo</button></div></form></dialog>
+<script>
+montar("t14-cedidos");
+bx.href=url("t16-baixa")+"&motivo=4";
+const st=(c,i,t)=>`<span class="st ${c}">${ic(i,"p")}${t}</span>`;
+const linha=(p,t,q,r,v,s)=>`<tr><td><span class="placa">${p}</span></td><td>${t}</td><td>${q}</td><td>${r}</td><td>${v}</td><td>${s}</td></tr>`;
+tb.innerHTML=linha("JKL3B22","009/2024","Associação Rural Boa Esperança","Carlos Mendes","01/12/2024 a 30/11/2026",st("er","x","Vencido"))+linha("RIE5A80","014/2025","Consórcio de Saúde do Vale","Ana Ribeiro","27/12/2025 a 26/12/2026",st("av","aviso","Vence em 18 dias"))+linha("SPR9C14","002/2026","Consórcio de Saúde do Vale","Ana Ribeiro","01/07/2026 a 30/06/2027",st("ok","certo","Vigente"));
+const R={cpf:v=>v.replace(/\D/g,"").length===11?"":"O CPF tem 11 números.",ate:v=>v>ini.value?"":"O fim precisa ser depois do início."};
+const br=d=>d.split("-").reverse().join("/");
+novo.onclick=()=>dlg.showModal();canc.onclick=()=>dlg.close();
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;
+ tb.insertAdjacentHTML("beforeend",linha("HUV7E41","","","",`${br(ini.value)} a ${br(ate.value)}`,st("ok","certo","Vigente")));
+ const d=tb.lastElementChild.children;d[1].textContent=num.value;d[2].textContent=quem.value;d[3].textContent=resp.value;
+ ok.textContent="Termo salvo.";vei.querySelector("option:last-child").remove();novo.disabled=true;f.reset();dlg.close()};
+</script></body></html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T53 Cotações de serviços · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>.menor{background:var(--sucesso-fundo)}.cmp td:first-child,.cmp th:first-child{font-weight:600}.sel-row{background:var(--surface-2)}.ofs{display:grid;gap:10px}.ofs .op{align-items:flex-start}</style></head><body><main>
+<div class="cab"><div><h1>Cotações de serviços</h1><p>O responsável abre a cotação a partir de uma solicitação. O pedido vai às oficinas credenciadas, cada uma responde pelo portal e o sistema compara lado a lado.</p></div><button class="bt des" id="nova" data-ic="mais">Nova cotação</button></div>
+<dl class="nums"><div><dt>Em andamento</dt><dd><span class="num" id="n1"></span></dd></div><div><dt>Prontas para decidir</dt><dd><span class="num" id="n2"></span></dd></div><div><dt>Aguardando oficinas</dt><dd><span class="num" id="n3"></span></dd></div><div><dt>Decididas no mês</dt><dd><span class="num" id="n4"></span></dd></div></dl>
+<section class="painel"><header><h2>Cotações</h2><span class="peq fraco" id="ok" role="status"></span></header>
+<div class="filtros"><div class="abas" role="group" aria-label="Situação" id="abas"></div></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Cotações"><table><thead><tr><th>Cotação</th><th>Veículo e serviço</th><th>Orçamentos</th><th>Responder até</th><th>Situação</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="lt"></tbody></table></div></section>
+<section class="painel" id="cp"><header><h2 id="ct">Comparativo</h2><span class="peq fraco" id="cs"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Orçamentos"><table class="cmp"><thead id="th"></thead><tbody id="tb"></tbody></table></div></section>
+<section class="painel"><header><h2 id="dct">Documentos do processo</h2><span class="peq fraco">Tudo fica guardado e não pode ser apagado</span></header><div class="rolar" tabindex="0" role="region" aria-label="Documentos da cotação"><table><thead><tr><th>Documento</th><th>Quem enviou</th><th>Quando</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="docs"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Escolher oficina</h2><div class="corpo grade"><p class="s12" id="dm"></p><div class="campo s12"><label for="mot">Motivo da escolha</label><textarea id="mot" rows="3" maxlength="300"></textarea><span class="dica" id="md"></span></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Registrar escolha</button></div></form></dialog><dialog id="dn" aria-labelledby="dnt"><form id="dnf" novalidate><h2 id="dnt">Nova cotação</h2><div class="corpo grade"><div class="campo s12"><label for="sol">Solicitação de manutenção</label><select id="sol" required><option value="">Escolha</option><option value="0">MAN-2026-0090, KMR9G33: revisão dos freios</option><option value="1">MAN-2026-0091, PNK2D07: troca de óleo e filtros</option></select></div>
+<div class="s12"><div class="sub-t" id="lab-of" style="font:600 14px/20px Sora,sans-serif;margin-bottom:8px">Oficinas credenciadas (uma ou mais)</div><div class="ofs" role="group" aria-labelledby="lab-of" id="ofs"></div><p class="peq" style="color:var(--erro)" id="e-ofs" role="alert"></p></div>
+<div class="campo s6"><label for="prz">Responder até</label><input id="prz" type="date" required></div>
+<p class="s12 fraco peq">O pedido vai para o portal de cada oficina. Elas veem só este pedido.</p></div><div class="rod"><button type="button" class="bt" data-fecha="dn">Cancelar</button><button class="bt pri">Enviar às oficinas</button></div></form></dialog>
+</main><script>
+
+montar("t53-cotacao");const {E,BR,HJ,ST,dif}=FR;
+const fm=v=>"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2});
+const OF=["Auto Center Irmãos Silva","Mecânica Serra Verde","Oficina do Zé Ltda","Retífica Cearense","Pneus & Cia"];
+// código, solicitação, placa, serviço, prazo, oficinas [nome, orçamento|null], decidida (nome|"")
+const C=[
+ {id:"COT-2026-0014",man:"MAN-2026-0087",pl:"POT3B64",sv:"Troca de embreagem e revisão de freios",pz:"2026-12-09",of:[["Auto Center Irmãos Silva",[1280,640,3,"90 dias"]],["Mecânica Serra Verde",[1150,700,5,"60 dias"]],["Oficina do Zé Ltda",[1390,520,2,"90 dias"]]],dec:""},
+ {id:"COT-2026-0015",man:"MAN-2026-0088",pl:"OCL1J09",sv:"Alinhamento e balanceamento",pz:"2026-12-11",of:[["Auto Center Irmãos Silva",[110,90,1,"30 dias"]],["Mecânica Serra Verde",[95,100,1,"30 dias"]],["Pneus & Cia",null]],dec:""},
+ {id:"COT-2026-0016",man:"MAN-2026-0089",pl:"NQV7H18",sv:"Quatro pneus 275/80 R22.5",pz:"2026-12-12",of:[["Pneus & Cia",null],["Mecânica Serra Verde",null],["Oficina do Zé Ltda",[5200,160,4,"12 meses"]],["Retífica Cearense",null]],dec:""},
+ {id:"COT-2026-0012",man:"MAN-2026-0080",pl:"HXA9F55",sv:"Troca de correia dentada",pz:"2026-12-01",of:[["Auto Center Irmãos Silva",[260,150,2,"90 dias"]],["Mecânica Serra Verde",[240,170,2,"60 dias"]],["Oficina do Zé Ltda",[280,130,1,"90 dias"]]],dec:"Mecânica Serra Verde"}];
+const rec=c=>c.of.filter(o=>o[1]).length,tot=o=>o[1][0]+o[1][1];
+const st=c=>c.dec?"d":rec(c)===c.of.length?"p":(dif(c.pz)<0?"v":"a");
+const SIT={d:()=>ST("ok","certo","Decidida"),p:()=>ST("av","aviso","Pronta para decidir"),a:()=>ST("ne","aviso","Aguardando oficinas"),v:()=>ST("er","aviso","Prazo venceu")};
+let aba="",sel=0,at=0;
+function lista(){const r=C.map((c,i)=>[c,i]).filter(([c])=>!aba||(aba==="a"?st(c)!=="d":st(c)==="d"));
+ lt.innerHTML=r.map(([c,i])=>`<tr${i===sel?' class="sel-row"':""}><td><b>${c.id}</b><br><span class="fraco peq">${c.man}</span></td><td><span class="placa">${c.pl}</span> ${E(c.sv)}</td><td>${rec(c)} de ${c.of.length}</td><td>${BR(c.pz)}</td><td>${SIT[st(c)]()}</td><td><button class="bt min" data-c="${i}" aria-label="Comparar ${c.id}">Comparar</button></td></tr>`).join("");
+ abas.innerHTML=[["","Todas"],["a","Em andamento"],["d","Decididas"]].map(([k,n])=>`<button class="aba" data-k="${k}" aria-pressed="${aba===k}">${n}</button>`).join("");
+ n1.textContent=C.filter(c=>st(c)!=="d").length;n2.textContent=C.filter(c=>st(c)==="p").length;n3.textContent=C.filter(c=>st(c)==="a"||st(c)==="v").length;n4.textContent=C.filter(c=>st(c)==="d").length}
+function comp(){const c=C[sel],ok_=c.of.filter(o=>o[1]),menor=ok_.length?Math.min(...ok_.map(o=>tot(o))):0;
+ ct.textContent=`Comparativo, ${c.id}`;cs.textContent=`${c.pl}, ${c.sv}`;
+ th.innerHTML="<tr><th>Item</th>"+c.of.map(o=>`<th>${E(o[0])}${o[1]&&tot(o)===menor?`<br>${ST("ok","certo","Menor preço")}`:""}${c.dec===o[0]?`<br>${ST("ne","certo","Escolhida")}`:""}</th>`).join("")+"</tr>";
+ const lin=(n,f)=>`<tr><td>${n}</td>${c.of.map(o=>`<td${o[1]&&tot(o)===menor?' class="menor"':""}>${o[1]?f(o):'<span class="fraco">Aguardando resposta</span>'}</td>`).join("")}</tr>`;
+ tb.innerHTML=lin("Peças",o=>fm(o[1][0]))+lin("Mão de obra",o=>fm(o[1][1]))+lin("Total",o=>`<b>${fm(tot(o))}</b>`)+lin("Prazo",o=>o[1][2]+" dias")+lin("Garantia",o=>o[1][3])+lin("Orçamento",o=>`<button class="bt min" data-pdf="${c.of.indexOf(o)}" aria-label="Ver PDF de ${E(o[0])}">Ver PDF</button>`)+
+  `<tr><td></td>${c.of.map((o,i)=>`<td>${o[1]&&!c.dec?`<button class="bt min" data-o="${i}">Escolher</button>`:""}</td>`).join("")}</tr>`}
+const slug=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/-$/,"");
+function pdfDe(c,o){const [pec,mo,pz,gar]=o[1];verDoc(`orcamento-${slug(o[0])}.pdf`,{empresa:[o[0],o[0]==="Auto Center Irmãos Silva"?"23.456.789/0001-01":"informado no cadastro"],titulo:`Orçamento de ${o[0]}`,sub:`Para ${c.man}, ${c.pl}. Recebido pelo portal.`,cab:["Descrição","Valor"],linhas:[["Peças: "+c.sv,fm(pec)],["Mão de obra",fm(mo)]],total:fm(pec+mo),texto:`Prazo de ${pz} dia(s). Garantia de ${gar}. Proposta válida por 15 dias.`,assinaturas:[`Representante de ${o[0]}, enviado pelo login da empresa`]})}
+function mapa(c){const rs=c.of.filter(o=>o[1]);verDoc(`mapa-comparativo-${c.id}.pdf`,{titulo:`Mapa comparativo ${c.id}`,sub:`${c.man}, ${c.pl}, ${c.sv}`,cab:["Empresa","Peças","Mão de obra","Total","Prazo","Garantia"],linhas:c.of.map(o=>o[1]?[o[0],fm(o[1][0]),fm(o[1][1]),fm(tot(o)),o[1][2]+" dias",o[1][3]]:[o[0],"Sem resposta","","","",""]),texto:c.dec?`Escolhida: ${c.dec}. ${c.mot?"Motivo: "+c.mot:"Menor preço entre os recebidos."}`:`Sem decisão. ${rs.length} de ${c.of.length} responderam.`,assinaturas:c.dec?["Marta Alves, Chefe de transporte, assinado com a senha do FROTTA"]:undefined})}
+let DOCS=[];
+function documentos(){const c=C[sel];dct.textContent=`Documentos do processo ${c.id}`;
+ DOCS=[[`pedido-${c.man}.pdf`,"Prefeitura","Abertura da cotação",()=>verDoc(`pedido-${c.man}.pdf`,{titulo:`Pedido de orçamento ${c.man}`,sub:`Cotação ${c.id}. Responder até ${BR(c.pz)}`,secoes:[["Serviço",[["Veículo",c.pl],["Serviço",c.sv],["Enviado a",c.of.map(o=>o[0]).join(", ")]]]],assinaturas:["Marta Alves, assinado com a senha do FROTTA"]})],
+  ...c.of.filter(o=>o[1]).map(o=>[`orcamento-${slug(o[0])}.pdf`,o[0],"Resposta pelo portal",()=>pdfDe(c,o)]),
+  [`mapa-comparativo-${c.id}.pdf`,"Sistema",c.dec?"Com a decisão":"Prévia, sem decisão",()=>mapa(c)]];
+ docs.innerHTML=DOCS.map((d,i)=>`<tr><td>${ic("doc","p")} ${E(d[0])}</td><td>${E(d[1])}</td><td>${d[2]}</td><td><button class="bt min" data-d="${i}" aria-label="Abrir ${E(d[0])}">Abrir</button></td></tr>`).join("")}
+docs.onclick=e=>{const b=e.target.closest("[data-d]");if(b)DOCS[+b.dataset.d][3]()};
+function tudo(){lista();comp();documentos()}tudo();
+abas.onclick=e=>{const b=e.target.closest("[data-k]");if(b){aba=b.dataset.k;lista()}};
+lt.onclick=e=>{const b=e.target.closest("[data-c]");if(b){sel=+b.dataset.c;tudo();cp.scrollIntoView({block:"nearest"})}};
+tb.onclick=e=>{const v=e.target.closest("[data-pdf]");if(v){pdfDe(C[sel],C[sel].of[+v.dataset.pdf]);return}const b=e.target.closest("[data-o]");if(!b)return;const c=C[sel];at=+b.dataset.o;const o=c.of[at],m=Math.min(...c.of.filter(x=>x[1]).map(tot)),few=rec(c)<c.of.length,nm=tot(o[1]?o:[0,[0,0]])!==m;
+ dm.textContent=`${o[0]}, ${fm(tot(o))}.`;
+ const need=nm||few;mot.required=need;md.textContent=few?`Falta resposta de ${c.of.length-rec(c)}. Explique por que decidir agora.`:nm?`Não é o mais barato (a diferença é de ${fm(tot(o)-m)}). Explique em pelo menos 15 letras.`:"É o menor preço. O motivo é opcional.";dlf.reset();dl.showModal()};
+const R={mot:v=>v.length>=15?"":"Escreva pelo menos 15 letras.",prz:v=>v<=HJ?"O prazo precisa ser depois de hoje.":"",sol:v=>""};dlf.oninput=dnf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;const c=C[sel];c.dec=c.of[at][0];c.mot=mot.value;tudo();ok.textContent=`${c.id}: escolhida ${c.dec}. A ordem de serviço pode ser aberta.`;dl.close()};
+ofs.innerHTML=OF.map(o=>`<label class="op"><input type="checkbox" name="of" value="${E(o)}">${E(o)}</label>`).join("");
+nova.onclick=()=>{dnf.reset();document.getElementById("e-ofs").textContent="";listasProprias();dn.showModal()};
+dnf.onsubmit=e=>{e.preventDefault();let b=valida(dnf,R);const ch=[...dnf.querySelectorAll("[name=of]:checked")].map(x=>x.value);if(!ch.length){document.getElementById("e-ofs").textContent="Escolha pelo menos uma oficina.";b=false}else document.getElementById("e-ofs").textContent="";if(!b)return;
+ const S=[["MAN-2026-0090","KMR9G33","Revisão dos freios"],["MAN-2026-0091","PNK2D07","Troca de óleo e filtros"]][+sol.value];C.unshift({id:"COT-2026-0017",man:S[0],pl:S[1],sv:S[2],pz:prz.value,of:ch.map(n=>[n,null]),dec:""});sel=0;aba="";tudo();ok.textContent=`Cotação COT-2026-0017 enviada a ${ch.length} oficinas pelo portal. Os orçamentos aparecem aqui quando elas responderem.`;dn.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

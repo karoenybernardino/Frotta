@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M06 Abastecer · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>main>section{display:grid;gap:12px}.cart{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:16px;display:grid;gap:8px}.cart b{font-weight:600}.lista{list-style:none;padding:0;display:grid;gap:10px}</style></head><body><main>
+
+<section><div class="cart" style="justify-items:center;text-align:center"><span class="peq fraco">Mostre ao posto</span><div id="qr"></div><b>REQ-2026-0152</b><span class="fraco peq">Até 60 L de Diesel S10. Vale para um abastecimento só.</span></div>
+<ul class="lista" id="pv"></ul>
+<form id="f" novalidate class="grande"><div class="campo"><label for="lit">Litros</label><input id="lit" inputmode="decimal" required></div><div class="campo"><label for="val">Valor total (R$)</label><input id="val" inputmode="decimal" required></div><div class="campo"><label for="hod">Hodômetro (km)</label><input id="hod" inputmode="numeric" required></div><p class="peq" style="color:var(--erro)" id="e-prv" role="alert"></p><button class="bt pri">Enviar abastecimento</button></form>
+<div class="cart" id="fim" hidden><span class="st ok" data-ic="certo">Abastecimento enviado</span><span id="fd"></span><a class="bt des" href="m02-hoje.html">Voltar para Hoje</a></div></section>
+</main><script>
+
+app("Abastecer","abastecer");
+document.getElementById("qr").innerHTML=FR.qr("REQ-2026-0152",25,5);
+const P3=[["Foto da bomba","bomba"],["Foto do painel","chave"],["Local (GPS, só agora)","mapa"]];const F=[false,false,false];
+function pinta(){pv.innerHTML=P3.map((p,i)=>`<li class="cart" style="grid-template-columns:1fr auto;align-items:center"><span>${p[0]}</span>${F[i]?'<span class="st ok" data-ic="certo">Feita</span>':`<button type="button" class="bt min" data-i="${i}">Fazer</button>`}</li>`).join("");document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))})}
+pinta();pv.onclick=e=>{const b=e.target.closest("[data-i]");if(b){F[+b.dataset.i]=true;pinta();document.getElementById("e-prv").textContent=""}};
+const N=v=>+String(v).replace(",",".");
+const R={lit:v=>!/^\d+([.,]\d{1,2})?$/.test(v)||N(v)<=0?"Informe os litros, como 58,4.":N(v)>60?"A requisição autoriza só 60 L.":"",val:v=>/^\d+([.,]\d{1,2})?$/.test(v)&&N(v)>0?"":"Use o formato 385,00.",hod:v=>!/^\d{1,7}$/.test(v)?"Só números.":+v<84920?"O hodômetro não pode ser menor que o da saída.":""};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();let ok=valida(f,R);if(!F.every(Boolean)){document.getElementById("e-prv").textContent="Faça as três provas antes de enviar.";ok=false}if(!ok)return;f.hidden=true;pv.hidden=true;fim.hidden=false;fd.textContent=`${lit.value} L enviados com as três provas. Aparece em "Envios" até o sinal chegar.`;document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))})};
+
+</script></body></html>

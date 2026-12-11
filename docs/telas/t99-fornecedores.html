@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T99 Fornecedores e contratos · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Fornecedores e contratos</h1><p>Postos, oficinas e locadoras, com a vigência e o preço contratado. O preço contratado é o que o sistema usa para alertar abastecimento caro.</p></div><button class="bt des" id="novo" data-ic="mais">Novo fornecedor</button></div>
+<div class="faixa av" data-ic="aviso" id="fx" hidden><div><b id="fxt"></b><br><span class="peq" id="fxd"></span></div></div>
+<section class="painel"><header><h2>Contratos</h2><span class="peq fraco" id="ok" role="status"></span></header>
+<div class="filtros"><div class="abas" role="group" aria-label="Tipo" id="abas"></div></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Fornecedores e contratos"><table><thead><tr><th>Fornecedor</th><th>Contrato</th><th>Vigência</th><th>Preço contratado</th><th class="n">Gasto em 2026</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dlg" aria-labelledby="dlgt"><form id="dlgf" novalidate><h2 id="dlgt">Novo fornecedor</h2><div class="corpo grade">
+ <div class="campo s4"><label for="tipo">Tipo</label><select id="tipo"><option>Posto</option><option>Oficina</option><option>Locadora</option></select></div>
+ <div class="campo s8"><label for="nome">Nome</label><input id="nome" maxlength="60" required></div>
+ <div class="campo s6"><label for="cnpj">CNPJ</label><input id="cnpj" inputmode="numeric" required></div>
+ <div class="campo s6"><label for="num">Número do contrato</label><input id="num" maxlength="15" required></div>
+ <div class="campo s6"><label for="ini">Vigência começa</label><input id="ini" type="date" required></div>
+ <div class="campo s6"><label for="fim">Vigência termina</label><input id="fim" type="date" required></div>
+ <div class="campo s12"><label for="preco">Preço contratado</label><input id="preco" maxlength="40" required placeholder="Ex.: Diesel S10, R$ 6,12 por litro"></div>
+ <div class="campo s6"><label for="resp">Contato na empresa</label><input id="resp" maxlength="50" required></div>
+ <div class="campo s6"><label for="tel">Telefone</label><input id="tel" inputmode="tel" maxlength="15" required placeholder="(88) 99999-0000"></div>
+ <div class="campo s12"><label for="mail">E-mail (para o portal)</label><input id="mail" type="email" maxlength="60" required></div>
+ <div class="campo s12"><label for="obs">Observações</label><textarea id="obs" rows="2" maxlength="200"></textarea></div></div><div class="rod"><button type="button" class="bt" data-fecha="dlg">Cancelar</button><button class="bt pri">Salvar fornecedor</button></div></form></dialog><dialog id="dad" aria-labelledby="dadt"><form id="dadf" novalidate><h2 id="dadt">Registrar aditivo</h2><div class="corpo grade"><p class="s12" id="adm"></p><div class="campo s6"><label for="adn">Número do aditivo</label><input id="adn" maxlength="15" required placeholder="01/2026"></div><div class="campo s6"><label for="adf">Nova data de término</label><input id="adf" type="date" required></div><div class="campo s12"><label for="adj">Justificativa</label><textarea id="adj" rows="3" maxlength="300" required></textarea><span class="dica">A Lei 14.133 limita a prorrogação. Registre o motivo.</span></div></div><div class="rod"><button type="button" class="bt" data-fecha="dad">Cancelar</button><button class="bt pri">Registrar aditivo</button></div></form></dialog>
+<dialog id="dpt" aria-labelledby="dptt"><form id="dptf" novalidate><h2 id="dptt">Acesso ao portal</h2><div class="corpo grade"><p class="s12" id="ptm"></p><div class="campo s6"><label for="ptn">Pessoa responsável</label><input id="ptn" maxlength="60" required></div><div class="campo s6"><label for="pte">E-mail para o convite</label><input id="pte" type="email" required></div><p class="s12 peq fraco">A empresa recebe um link, cria a própria senha e vê só os pedidos enviados a ela. Cada acesso fica na trilha de auditoria.</p></div><div class="rod"><button type="button" class="bt" data-fecha="dpt">Cancelar</button><button class="bt pri">Enviar convite</button></div></form></dialog>
+</main><script>
+
+montar("t94-administracao");const {E,BR,HJ,dif}=FR;
+const F=[["Posto Serra Verde Ltda","Posto","014/2026","2026-03-01","2027-02-28","Diesel S10, R$ 6,12 por litro","R$ 412.300,00","12.345.678/0001-90","Antônio Lima","(88) 3555-0101","contato@postoserraverde.com.br",""],["Auto Center Irmãos Silva","Oficina","009/2026","2026-02-01","2026-12-31","Hora de serviço, R$ 95,00","R$ 188.450,00","23.456.789/0001-01","Júlio Silva","(88) 3555-0202","orcamentos@irmaossilva.com.br",""],["Transnorte Locações Ltda","Locadora","021/2026","2026-01-15","2027-01-14","R$ 9.800,00 por mês","R$ 107.800,00","34.567.890/0001-12","Marcela Dias","(88) 99912-0303","comercial@transnorte.com.br",""],["Serra Rent Ltda","Locadora","007/2026","2026-01-02","2026-11-30","R$ 2.450,00 por mês","R$ 26.950,00","45.678.901/0001-23","Rafael Moura","(88) 99912-0404","financeiro@serrarent.com.br",""]];
+let ed=-1,aba="",adx=0;
+const sit=f=>{const d=dif(f[4]);return d<0?`<span class="st er">${ic("x","p")}Vencido há ${-d} dias</span>`:d<=60?`<span class="st av">${ic("aviso","p")}Vence em ${d} dias</span>`:`<span class="st ok">${ic("certo","p")}Vigente</span>`};
+function pinta(){const r=F.map((f,i)=>[f,i]).filter(([f])=>!aba||f[1]===aba);
+ tb.innerHTML=r.map(([f,i])=>`<tr><td>${E(f[0])}<br><span class="fraco peq">${f[1]}, ${E(f[8])}</span></td><td>${E(f[2])}</td><td>${BR(f[3])} a ${BR(f[4])}<br>${sit(f)}</td><td>${E(f[5])}</td><td class="n">${f[6]}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="bt min" data-e="${i}" aria-label="Editar ${E(f[0])}">Editar</button>${f[1]==="Locadora"?"":`<button class="bt min" data-p="${i}" aria-label="Acesso ao portal de ${E(f[0])}">Portal</button>`}${dif(f[4])<=60?`<button class="bt min" data-a="${i}" aria-label="Aditivo de ${E(f[0])}">Aditivo</button>`:""}</div></td></tr>`).join("");
+ const v=F.filter(f=>dif(f[4])<0).length,p=F.filter(f=>dif(f[4])>=0&&dif(f[4])<=60).length;fx.hidden=!(v||p);
+ fx.className="faixa "+(v?"er":"av");fxt.textContent=[v&&`${v} contrato vencido`,p&&`${p} vencem em até 60 dias`].filter(Boolean).join(" e ");fxd.textContent="Abastecimento e serviço em contrato vencido precisam de aditivo antes do pagamento (Lei 14.133).";
+ abas.innerHTML=["","Posto","Oficina","Locadora"].map(k=>`<button class="aba" data-k="${k}" aria-pressed="${aba===k}">${k?k+"s":"Todos"}</button>`).join("")}
+pinta();abas.onclick=e=>{const b=e.target.closest("[data-k]");if(b){aba=b.dataset.k;pinta()}};
+const CAMPOS=["tipo","nome","num","ini","fim","preco","cnpj","resp","tel","mail","obs"],IDX=[1,0,2,3,4,5,7,8,9,10,11];
+function abre(i){ed=i;dlgt.textContent=i<0?"Novo fornecedor":"Editar fornecedor";dlgf.reset();if(i>=0)CAMPOS.forEach((c,k)=>document.getElementById(c).value=F[i][IDX[k]]);listasProprias();dlg.showModal()}
+novo.onclick=()=>abre(-1);
+tb.onclick=e=>{const b=e.target.closest("[data-e]"),a=e.target.closest("[data-a]");if(b)abre(+b.dataset.e);if(a){adx=+a.dataset.a;adm.textContent=`${F[adx][0]}, contrato ${F[adx][2]}. Termina em ${BR(F[adx][4])}.`;dadf.reset();dad.showModal()}};
+const R={cnpj:v=>v.replace(/\D/g,"").length===14?"":"O CNPJ tem 14 números.",fim:v=>v>=ini.value?"":"A vigência termina antes de começar.",tel:v=>v.replace(/\D/g,"").length>=10?"":"Informe o telefone com DDD.",mail:v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?"":"Use um e-mail como nome@empresa.com.br",adf:v=>v>F[adx][4]?"":"A nova data precisa ser depois da atual.",adn:v=>/^\d{1,3}\/\d{4}$/.test(v)?"":"Use o formato 01/2026.",adj:v=>v.length>=15?"":"Escreva pelo menos 15 letras."};
+dlgf.oninput=dadf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R);if(e.target.id==="ini"&&fim.value)confere(fim,R)};
+dlgf.onsubmit=e=>{e.preventDefault();if(!valida(dlgf,R))return;const v=CAMPOS.map(c=>document.getElementById(c).value);
+ if(ed<0)F.push([v[1],v[0],v[2],v[3],v[4],v[5],"R$ 0,00",v[6],v[7],v[8],v[9],v[10]]);else{const g=F[ed];CAMPOS.forEach((c,k)=>g[IDX[k]]=v[k])}
+ pinta();ok.textContent=ed<0?"Fornecedor salvo.":"Fornecedor atualizado. A mudança fica na trilha de auditoria, com o valor antigo.";dlg.close()};
+dadf.onsubmit=e=>{e.preventDefault();if(!valida(dadf,R))return;F[adx][4]=adf.value;pinta();ok.textContent=`Aditivo ${adn.value} registrado. Nova vigência até ${BR(adf.value)}.`;dad.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+tb.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const f=F[+b.dataset.p];dptf.reset();ptm.textContent=`${f[0]}, ${f[1].toLowerCase()}, contrato ${f[2]}.`;ptn.value=f[8];pte.value=f[10];dpt.showModal()});
+dptf.onsubmit=e=>{e.preventDefault();if(!valida(dptf,{pte:v=>/^\S+@\S+\.\S+$/.test(v)?"":"Confira o e-mail."}))return;ok.textContent=`Convite do portal enviado para ${pte.value}.`;dpt.close()};
+dpt.querySelector("[data-fecha]").onclick=()=>dpt.close();
+</script></body></html>

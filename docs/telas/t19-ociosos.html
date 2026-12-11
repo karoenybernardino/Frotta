@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T19 Veículos ociosos e antieconômicos · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Ociosos e antieconômicos</h1><p>Veículos parados há mais de 30 dias ou com custo por km acima do limite. O gestor decide o destino.</p></div></div>
+<section class="painel"><header><h2>Candidatos</h2><span class="peq fraco" id="ok" role="status"></span></header>
+<div class="filtros"><div class="abas" role="group" aria-label="Motivo" id="abas"></div></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Candidatos"><table><thead><tr><th>Veículo</th><th>Secretaria</th><th class="n">Dias parado</th><th class="n">Km no mês</th><th class="n">Custo por km</th><th>Situação</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Decidir destino</h2><div class="corpo grade"><p class="s12" id="dm"></p><div class="campo s12"><label for="dest">Destino</label><select id="dest" required><option value="">Escolha</option><option>Remanejar para outra secretaria</option><option>Devolver ao locador</option><option>Mandar para leilão</option><option>Manter como reserva</option></select></div><div class="campo s12"><label for="jus">Justificativa</label><textarea id="jus" rows="3" maxlength="300" required></textarea></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Registrar decisão</button></div></form></dialog>
+</main><script>
+
+montar("t19-ociosos");const {E,ST}=FR;
+const D=[["NQV7H18","VW ônibus escolar","Educação",0,0,0,"p"],["Sem placa","Patrol Caterpillar 120K","Obras",42,0,0,"o"],["KMR9G33","Fiat Strada","Agricultura",38,120,9.8,"o"],["RIE5A80","Chevrolet Onix","Educação",8,310,7.9,"a"],["LZP4F72","Caminhão Ford Cargo","Obras",51,0,0,"o"]].filter(d=>d[6]!=="p");
+const NM={o:"Ocioso",a:"Antieconômico"};let aba="",at=0;
+function pinta(){const r=D.map((d,i)=>[d,i]).filter(([d])=>!aba||d[6]===aba);tb.innerHTML=r.map(([d,i])=>`<tr><td>${d[0].startsWith("Sem")?"":`<span class="placa">${d[0]}</span> `}${E(d[1])}</td><td>${d[2]}</td><td class="n">${d[3]}</td><td class="n">${d[4]}</td><td class="n">${d[5]?"R$ "+String(d[5]).replace(".",","):"—"}</td><td>${d[7]?ST("ok","certo",E(d[7])):d[6]==="o"?ST("av","aviso","Ocioso"):ST("er","x","Antieconômico")}</td><td>${d[7]?"":`<button class="bt min" data-i="${i}">Decidir</button>`}</td></tr>`).join("");
+ abas.innerHTML=[["","Todos"],["o","Ociosos"],["a","Antieconômicos"]].map(([k,n])=>`<button class="aba" data-k="${k}" aria-pressed="${aba===k}">${n}</button>`).join("")}
+pinta();abas.onclick=e=>{const b=e.target.closest("[data-k]");if(b){aba=b.dataset.k;pinta()}};
+tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;at=+b.dataset.i;dm.textContent=`${D[at][1]}, ${D[at][2]}.`;dlf.reset();listasProprias();dl.showModal()};
+const R={jus:v=>v.length>=15?"":"Escreva pelo menos 15 letras."};dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;D[at][7]=dest.value;pinta();ok.textContent="Decisão registrada na trilha de auditoria.";dl.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

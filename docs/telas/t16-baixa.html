@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T16 Baixa de veículo · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>
+.veic{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+</style></head><body><main>
+<div class="cab"><div><h1>Baixa na destinação</h1><p>Encerra a destinação atual (SIM 993). Só o gestor geral faz a baixa.</p></div><a class="bt" href="t11-ficha-veiculo.html">Cancelar</a></div>
+<section class="painel" style="max-width:860px"><form id="f" novalidate><div class="corpo grade" style="padding-top:20px">
+ <div class="s12 veic"><span class="placa g">OSB4C21</span><div><b>Fiat Ducato ambulância</b><br><span class="fraco peq">Próprio. Saúde, Hospital Municipal, desde 02/01/2026 (71.204 km). Última leitura: 84.910 km.</span></div></div>
+ <div class="campo s12"><label for="mot">Motivo</label><select id="mot" required><option value="">Escolha</option><option value="2">Mudança de unidade</option><option value="3">Mudança de finalidade</option><option value="5">Alienação (leilão, venda, doação)</option><option value="6">Cessão a terceiros</option><option value="1" disabled>Fim da locação (só veículo locado)</option><option value="4" disabled>Fim da cessão (só veículo cedido)</option></select><span class="dica" id="dmot"></span></div>
+ <div class="campo s6"><label for="data">Data da baixa</label><input id="data" type="date" value="2026-12-08" required></div>
+ <div class="campo s6"><label for="km">Hodômetro na baixa (km)</label><input id="km" inputmode="numeric" maxlength="6" required></div>
+ <h2 class="s12" data-nova>Nova destinação</h2>
+ <div class="campo s6" data-nova><label for="uo">Órgão e unidade orçamentária</label><select id="uo" required></select></div>
+ <div class="campo s6" data-nova><label for="fin">Finalidade</label><select id="fin" required></select></div>
+</div><div class="rod"><span class="peq fraco">A baixa não é apagada depois: um erro se corrige com novo registro.</span><button class="bt des">Conferir baixa</button></div></form>
+<div class="fim" id="fim" hidden><span data-ic="certo"></span><h2 id="fimt" tabindex="-1">Baixa registrada</h2><p class="fraco">Vai na remessa de dezembro.</p><a class="bt" href="t11-ficha-veiculo.html">Voltar à ficha</a></div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dt" style="max-width:480px"><h2 id="dt">Confirmar a baixa?</h2><div class="corpo"><p id="res"></p></div><div class="rod"><button class="bt" id="canc">Revisar</button><button class="bt pri" id="sim">Dar baixa</button></div></dialog>
+<script>
+montar("t15-destinacao");
+opcoes(uo,UNIDADES);opcoes(fin,FINALIDADES);
+const R={data:v=>v<"2026-01-02"?"Antes da inclusão na unidade (02/01/2026).":"",km:v=>!/^\d{1,6}$/.test(v)?"Só números, até 999999.":+v<84910?"Menor que a última leitura (84.910 km).":"",
+ uo:v=>mot.value==="2"&&v==="Saúde, Hospital Municipal"?"Escolha uma unidade diferente da atual.":"",fin:v=>mot.value==="3"&&v==="2"?"Escolha uma finalidade diferente da atual.":""};
+const D={2:"Faz a nova destinação aqui mesmo.",3:"Faz a nova destinação aqui mesmo.",5:"O veículo passa a Alienado.",6:"O veículo passa a Cedido para terceiros."};
+const nova=()=>mot.value==="2"||mot.value==="3";
+function ajusta(){document.querySelectorAll("[data-nova]").forEach(e=>e.hidden=!nova());dmot.textContent=D[mot.value]||""}
+const q=new URLSearchParams(location.search).get("motivo");
+if(D[q])mot.value=q;
+f.oninput=e=>{ajusta();if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;
+ res.textContent=`OSB4C21 sai de Saúde, Hospital Municipal, em ${data.value.split("-").reverse().join("/")} com ${(+km.value).toLocaleString("pt-BR")} km. `+(nova()?`Entra em ${uo.value}, para ${fin.selectedOptions[0].text.toLowerCase()}.`:D[mot.value]);dlg.showModal()};
+canc.onclick=()=>dlg.close();
+sim.onclick=()=>{dlg.close();f.hidden=true;fim.hidden=false;fimt.focus()};
+ajusta();
+</script></body></html>

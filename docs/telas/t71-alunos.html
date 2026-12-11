@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T71 Alunos por rota · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Alunos por rota</h1><p>Só o dado necessário: nome, série e parada. Sem CPF, endereço completo ou dado de saúde (LGPD).</p></div><button class="bt des" id="novo" data-ic="mais">Incluir aluno</button></div>
+<section class="painel"><header><h2 id="tt"></h2><span class="peq fraco" id="ok" role="status"></span></header>
+<div class="filtros"><div class="campo" style="min-width:280px"><label for="rota" class="so-leitor">Rota</label><select id="rota"></select></div><span class="peq fraco" id="lot"></span></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Alunos"><table><thead><tr><th>Aluno</th><th>Série</th><th>Parada</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Incluir aluno</h2><div class="corpo grade"><div class="campo s12"><label for="nome">Nome do aluno</label><input id="nome" maxlength="60" required></div><div class="campo s6"><label for="ser">Série</label><select id="ser"><option>Infantil</option><option>1º ano</option><option>2º ano</option><option>3º ano</option><option>4º ano</option><option>5º ano</option></select></div><div class="campo s6"><label for="par">Parada</label><select id="par" required><option value="">Escolha</option></select></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Incluir</button></div></form></dialog>
+</main><script>
+
+montar("t71-alunos");const {E}=FR;
+const D={"Sítio Boa Vista":{lug:44,par:["Posto de saúde","Escola rural","Ponte velha"],al:[["Ana Clara Souza","2º ano","Ponte velha"],["Davi Lima","4º ano","Posto de saúde"]]},"Riacho Fundo":{lug:44,par:["Igreja","Mercadinho"],al:[["Bia Nunes","1º ano","Igreja"]]}};
+rota.innerHTML=Object.keys(D).map(k=>`<option>${k}</option>`).join("");listasProprias();
+const pinta=()=>{const d=D[rota.value];tt.textContent=rota.value;lot.textContent=`${d.al.length} de ${d.lug} lugares`;tb.innerHTML=d.al.map((a,i)=>`<tr><td>${E(a[0])}</td><td>${a[1]}</td><td>${a[2]}</td><td><button class="bt min" data-i="${i}" aria-label="Retirar ${E(a[0])}">Retirar</button></td></tr>`).join("")};
+pinta();rota.onchange=pinta;tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;D[rota.value].al.splice(+b.dataset.i,1);pinta();ok.textContent="Aluno retirado da rota."};
+novo.onclick=()=>{dlf.reset();par.innerHTML='<option value="">Escolha</option>'+D[rota.value].par.map(p=>`<option>${p}</option>`).join("");listasProprias();dl.showModal()};
+const R={nome:v=>v.trim().split(/\s+/).length>=2?"":"Escreva nome e sobrenome.",par:v=>D[rota.value].al.length>=D[rota.value].lug?"O ônibus está lotado.":""};dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;D[rota.value].al.push([nome.value,ser.value,par.value]);pinta();ok.textContent="Aluno incluído.";dl.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

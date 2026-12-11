@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T70 Rotas escolares · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Rotas escolares</h1><p>Paradas, turno, escola e km de cada rota. O ônibus precisa ter lugares para os alunos da rota.</p></div><button class="bt des" id="novo" data-ic="mais">Nova rota</button></div>
+<section class="painel"><header><h2>Rotas</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Rotas"><table><thead><tr><th>Rota</th><th>Escola</th><th>Turno</th><th>Veículo</th><th class="n">Km</th><th class="n">Paradas</th><th class="n">Alunos</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Nova rota</h2><div class="corpo grade"><div class="campo s6"><label for="nome">Nome da rota</label><input id="nome" maxlength="40" required></div><div class="campo s6"><label for="esc">Escola</label><select id="esc" required><option value="">Escolha</option><option>E.M. Francisco Alves</option><option>E.M. Maria da Penha</option><option>Creche Pequeno Passo</option></select></div><div class="campo s4"><label for="tur">Turno</label><select id="tur"><option>Manhã</option><option>Tarde</option></select></div><div class="campo s4"><label for="vei">Veículo</label><select id="vei" required><option value="">Escolha</option></select></div><div class="campo s4"><label for="km">Km por dia</label><input id="km" inputmode="numeric" required></div><div class="campo s12"><label for="par">Paradas (uma por linha)</label><textarea id="par" rows="3" required></textarea></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Criar rota</button></div></form></dialog>
+</main><script>
+
+montar("t70-rotas");const {E,VEIC}=FR;
+const RT=[["Sítio Boa Vista","E.M. Francisco Alves","Manhã","NQV7H18",46,9,38],["Riacho Fundo","E.M. Francisco Alves","Tarde","NQV7H18",38,7,31],["Distrito Santa Luzia","E.M. Maria da Penha","Manhã","HXA9F55",52,11,24]];
+const pinta=()=>tb.innerHTML=RT.map(r=>`<tr><td><b>${E(r[0])}</b></td><td>${r[1]}</td><td>${r[2]}</td><td><span class="placa">${r[3]}</span></td><td class="n">${r[4]}</td><td class="n">${r[5]}</td><td class="n">${r[6]}</td></tr>`).join("");pinta();
+vei.insertAdjacentHTML("beforeend",VEIC.filter(v=>v[3]>=9).map(v=>`<option value="${v[0]}">${v[0]}, ${v[1]}</option>`).join(""));novo.onclick=()=>{dlf.reset();listasProprias();dl.showModal()};
+const R={nome:v=>v.length>=3?"":"Dê um nome à rota.",km:v=>/^\d{1,3}$/.test(v)&&+v>0?"":"Informe os km, só números.",par:v=>v.trim().split("\n").filter(Boolean).length>=2?"":"Informe pelo menos duas paradas, uma por linha."};dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;RT.push([nome.value,esc.value,tur.value,vei.value,+km.value,par.value.trim().split("\n").filter(Boolean).length,0]);pinta();ok.textContent="Rota criada. Falta ligar os alunos.";dl.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

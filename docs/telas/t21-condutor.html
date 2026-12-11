@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T21 Ficha do condutor · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>.volta{display:inline-flex;align-items:center;gap:6px;color:var(--text-muted);text-decoration:none;margin-bottom:10px}.volta:hover{color:var(--text)}.dados{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px;padding:20px}.dados dt{font-size:12px;color:var(--text-muted)}.dados dd{margin:2px 0 0;font-weight:500;overflow-wrap:anywhere}@media(max-width:700px){.dados{grid-template-columns:1fr 1fr}}@media(max-width:480px){.dados{grid-template-columns:1fr}}</style></head><body><main>
+
+<div class="cab"><div><a class="volta peq" href="t20-condutores.html" data-ic="esq">Condutores</a><h1 id="nome"></h1><p id="sub"></p></div><div class="acoes"><a class="bt" id="ed" href="#">Editar</a></div></div>
+<div class="faixa er" data-ic="aviso" id="fx" hidden><div><b id="fxt"></b><br><span class="peq" id="fxd"></span></div></div>
+<dl class="nums" id="nums"></dl>
+<section class="painel"><header><h2>Dados pessoais</h2><button class="bt min" id="mostra" aria-pressed="false" data-ic="olho">Mostrar CPF e CNH</button></header><dl class="dados" id="dados"></dl><p class="peq fraco" id="aviso" style="padding:0 20px 16px">CPF e CNH ficam escondidos. Ao mostrar, o sistema registra quem consultou.</p></section>
+<div class="duas"><section class="painel"><header><h2>Cursos</h2></header><div class="corpo" id="cursos"></div></section>
+<section class="painel"><header><h2>Termo de responsabilidade</h2></header><div class="corpo" id="termo"></div></section></div>
+<section class="painel"><header><h2>Multas, sinistros e ocorrências</h2></header><div class="rolar" tabindex="0" role="region" aria-label="Histórico"><table><thead><tr><th>Data</th><th>Tipo</th><th>Veículo</th><th>Situação</th></tr></thead><tbody id="hist"></tbody></table></div></section>
+
+</main><script>
+
+montar("t20-condutores");const {E,BR,dif,ST,COND}=FR;
+const c=COND.find(x=>x[0]===new URLSearchParams(location.search).get("c"))||COND[0];
+nome.textContent=c[1];sub.textContent=`Matrícula ${c[2]}. ${c[3]}, ${c[4].toLowerCase()}.`;ed.href=url("t22-condutor")+"&editar=1&c="+c[0];
+const d=dif(c[6]);
+if(d<=90){fx.hidden=false;fx.className="faixa "+(d<0?"er":"av");fxt.textContent=d<0?"CNH vencida: não pode ser escalado":`CNH vence em ${d} dias`;fxd.textContent=d<0?"A escala bloqueia este condutor até a CNH nova ser anexada.":"Peça a renovação antes do vencimento. Depois de vencer, a escala bloqueia o condutor."}
+nums.innerHTML=[["CNH","Categoria "+c[5],"validade "+BR(c[6])],["Vínculo",c[4],""],["Cursos",c[7].length+" de 3","escolar, ambulância, coletivo"],["Escala",d<0?"Bloqueado":"Liberado",""]].map(x=>`<div><dt>${x[0]}</dt><dd><span class="num">${x[1]}</span><span class="fraco peq">${x[2]}</span></dd></div>`).join("");
+const mascara=()=>`***.${c[8].slice(3,6)}.${c[8].slice(6,9)}-**`;
+let ver=false;const dd=()=>dados.innerHTML=[["Nome",E(c[1])],["Matrícula",c[2]],["Secretaria",c[3]],["CPF",ver?c[8].replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,"$1.$2.$3-$4"):mascara()],["CNH",ver?c[9]:"*******"+c[9].slice(7)],["Primeira habilitação","15/03/2004"]].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("");dd();
+mostra.onclick=()=>{ver=!ver;mostra.setAttribute("aria-pressed",ver);mostra.lastChild.textContent=ver?"Esconder CPF e CNH":"Mostrar CPF e CNH";aviso.textContent=ver?"Consulta registrada na trilha de auditoria (Marta Alves, 09/12/2026).":"CPF e CNH ficam escondidos. Ao mostrar, o sistema registra quem consultou.";dd()};
+const CS=[["escolar","Transporte escolar"],["ambulancia","Transporte de emergência (ambulância)"],["coletivo","Transporte coletivo de passageiros"]];
+cursos.innerHTML=CS.map(([k,n])=>`<p style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)"><span>${n}</span>${c[7].includes(k)?ST("ok","certo","Feito"):ST("ne","x","Sem o curso")}</p>`).join("")+`<p class="fraco peq" style="margin-top:10px">Condutor sem o curso não é escalado em veículo que o exige.</p>`;
+const ass=c[0]!=="7";termo.innerHTML=ass?`<p>${ST("ok","certo","Assinado no app")} em 12/02/2026.</p><p class="fraco peq" style="margin-top:8px">Vale até a CNH vencer.</p>`:`<p>${ST("av","aviso","Falta assinar")}</p><button class="bt min" id="ped" style="margin-top:12px">Pedir assinatura</button><p class="peq fraco" id="pedm" role="status" style="margin-top:8px"></p>`;
+if(!ass)ped.onclick=()=>{pedm.textContent="Pedido enviado para a lista de assinaturas dele."};
+const H={"1":[["2026-10-02","Multa","PNK2D07","Em recurso"]],"2":[],"3":[["2026-06-11","Ocorrência","NQV7H18","Pneu furado, sem dano"]],"4":[["2026-09-19","Multa","PNK2D07","Paga"],["2026-03-02","Sinistro","PNK2D07","Seguro acionado"]],"5":[],"6":[],"7":[["2026-11-02","Multa","POT3B64","Condutor indicado"]],"8":[]}[c[0]]||[];
+hist.innerHTML=H.length?H.map(h=>`<tr><td>${BR(h[0])}</td><td>${h[1]}</td><td><span class="placa">${h[2]}</span></td><td>${h[3]}</td></tr>`).join(""):`<tr><td colspan="4" class="fraco">Nada registrado.</td></tr>`;
+document.querySelectorAll("[data-ic]").forEach(e=>{if(!e.querySelector("svg"))e.insertAdjacentHTML("afterbegin",ic(e.dataset.ic,"p"))});
+
+</script></body></html>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T102 Exportar tudo · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Exportar tudo</h1><p>Leva todos os dados da entidade com você. Sai em CSV, JSON e PDF, com um termo de entrega.</p></div></div>
+<section class="painel" id="pn"><form class="corpo" style="padding-top:20px" id="f" novalidate><fieldset><legend>O que levar</legend><div class="grade">
+<label class="op s4"><input type="checkbox" name="f" value="CSV" checked>CSV (tabelas)</label><label class="op s4"><input type="checkbox" name="f" value="JSON" checked>JSON (dados completos)</label><label class="op s4"><input type="checkbox" name="f" value="PDF">PDF (termo e resumo)</label>
+<div class="campo s6"><label for="resp">Quem recebe</label><input id="resp" maxlength="60" required></div><div class="campo s6"><label for="cargo">Cargo</label><input id="cargo" maxlength="40" required></div>
+<label class="op s12"><input type="checkbox" id="ciente">Estou ciente de que o arquivo tem dados pessoais e deve ser guardado com segurança.</label><p class="peq" style="color:var(--erro)" id="e-ciente" role="alert"></p>
+</div></fieldset><div class="acoes" style="justify-content:flex-end;align-items:center;margin-top:22px"><span class="peq fraco" id="msg" role="status"></span><button class="bt pri">Gerar exportação</button></div></form></section>
+<section class="painel" id="fimp" hidden><div class="fim"><span data-ic="certo"></span><h2 id="fimt" tabindex="-1"></h2><p class="fraco" id="fimd"></p><a class="bt des" href="t94-administracao.html">Voltar à administração</a></div></section>
+
+</main><script>
+
+montar("t94-administracao");
+const R={resp:v=>v.trim().split(/\s+/).length>=2?"":"Escreva nome e sobrenome.",cargo:v=>v.length>=3?"":"Informe o cargo."};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R);if(e.target.id==="ciente")e2.textContent=""};const e2=document.getElementById("e-ciente");
+f.onsubmit=e=>{e.preventDefault();const fm=[...f.querySelectorAll("[name=f]:checked")].map(x=>x.value);let ok=valida(f,R);if(!fm.length){msg.textContent="Escolha pelo menos um formato.";ok=false}if(!ciente.checked){e2.textContent="Marque a ciência para continuar.";ok=false}if(!ok)return;pn.hidden=true;fimp.hidden=false;fimt.textContent="Exportação pronta";fimd.textContent=`${fm.join(", ")}. Termo de entrega para ${resp.value}, ${cargo.value}. O arquivo expira em 7 dias.`;fimt.focus();document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))})};
+
+</script></body></html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T10 Veículos · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>
+.filtros{display:flex;gap:12px;align-items:center;padding:14px 16px 14px 20px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.filtros .busca{border:1px solid var(--border-forte);border-radius:10px;max-width:300px}
+.pe{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--border);gap:12px;flex-wrap:wrap}
+@media(max-width:560px){.filtros .busca{margin-left:0!important;max-width:none}}
+.vazio{padding:48px 20px;text-align:center;display:grid;gap:8px;justify-items:center}
+</style></head><body><main>
+<div class="cab"><div><h1>Veículos</h1><p>Próprios, locados e cedidos. Máquinas sem RENAVAM aparecem aqui, mas não vão ao SIM.</p></div>
+<div class="acoes"><button class="bt" data-ic="sobe">Importar planilha</button><a class="bt pri" href="t12-veiculo.html" data-ic="mais">Novo veículo</a></div></div>
+<section class="painel">
+ <div class="filtros"><div class="abas" role="group" aria-label="Situação" id="abas"></div><div class="busca" style="margin-left:auto"><span data-ic="lupa" style="display:flex"></span><input id="q" aria-label="Filtrar a lista" placeholder="Placa ou modelo"></div><button class="ctx" data-ic="filtro">Secretaria, vínculo, combustível</button></div>
+ <div class="rolar"><table><thead><tr><th>Placa</th><th>Veículo</th><th>Secretaria e finalidade</th><th>Vínculo</th><th class="n">Medidor</th><th>Situação</th><th>Dados do SIM</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <div class="vazio" id="vz" hidden><h2>Nenhum veículo com esse filtro</h2><p class="fraco">Confira a placa ou volte a ver todos.</p><button class="bt" id="lp">Limpar filtros</button></div>
+ <div class="pe peq fraco"><span id="ct"></span><div class="acoes"><button class="bt min" disabled>Anterior</button><button class="bt min">Próxima</button></div></div>
+</section></main>
+<script>
+const V=[["OSB4C21","Fiat Ducato ambulância","Saúde","Transporte de pacientes","Próprio","84.910 km","uso","erro"],["PNK2D07","Mercedes-Benz Atego 1719","Obras","Coleta de resíduos","Próprio","212.305 km","uso","ok"],["NQV7H18","VW 15.190 ônibus escolar","Educação","Transporte escolar","Locado","148.077 km","uso","ok"],["HXA9F55","Mitsubishi L200 Triton","Agricultura","Transporte de servidores","Próprio","98.640 km","uso","aviso"],["RIE5A80","Chevrolet Onix","Assistência Social","Transporte de servidores","Cedido","41.222 km","uso","ok"],["POT3B64","Renault Kwid","Administração","Transporte de servidores","Próprio","36.918 km","oficina","ok"],["OCL1J09","Fiat Uno Mille","Garagem central","Garagem (ocioso)","Próprio","187.450 km","ocioso","ok"],["SAM8E33","Honda Bros 160","Guarda Municipal","Guarda municipal","Próprio","22.071 km","uso","ok"],["","Patrol Caterpillar 120K","Obras","Trabalho pesado","Próprio","6.412 h","uso","fora"],["NUM6G72","Ford Cargo 1317","Pátio","Sucata","Próprio","301.884 km","sucata","ok"]];
+const S={uso:["ok","certo","Em uso"],oficina:["av","chave","Em manutenção"],ocioso:["ne","relogio","Ocioso"],sucata:["ne","x","Sucata"]};
+const D={ok:["ok","certo","Completos"],erro:["er","x","1 erro em novembro"],aviso:["av","aviso","Hodômetro repetido"],fora:["ne","cadeado","Não vai ao SIM"]};
+const st=([c,i,t])=>`<span class="st ${c}">${ic(i,"p")}${t}</span>`;
+const A=[["todos","Todos"],["uso","Em uso"],["oficina","Manutenção"],["ocioso","Ociosos"],["sucata","Sucata"]];let f="todos";
+// só este tem quadro de ficha
+const FICHA="OSB4C21";
+tb.onclick=e=>{if(e.target.closest("tr.clic")&&!e.target.closest("a"))location.href=url("t11-ficha-veiculo")};
+montar("t10-veiculos");
+abas.innerHTML=A.map(([k,t])=>`<button class="aba" data-k="${k}">${t}</button>`).join("");
+function pinta(){const t=q.value.toLowerCase();const l=V.filter(v=>(f==="todos"||v[6]===f)&&(v[0]+v[1]).toLowerCase().includes(t));
+ tb.innerHTML=l.map(v=>`<tr${v[0]===FICHA?' class="clic"':""}><td>${v[0]===FICHA?`<a class="placa" href="${url("t11-ficha-veiculo")}">${v[0]}</a>`:v[0]?`<span class="placa">${v[0]}</span>`:'<span class="fraco">Sem placa</span>'}</td><td>${v[1]}</td><td>${v[2]}<br><span class="fraco peq">${v[3]}</span></td><td>${v[4]}</td><td class="n">${v[5]}</td><td>${st(S[v[6]])}</td><td>${st(D[v[7]])}</td></tr>`).join("");
+ vz.hidden=!!l.length;ct.textContent=f==="todos"&&!t?"Mostrando 10 de 64 veículos":`${l.length} nesta página`;document.querySelectorAll(".aba").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===f))}
+abas.onclick=e=>{if(e.target.dataset.k){f=e.target.dataset.k;pinta()}};q.oninput=pinta;lp.onclick=()=>{f="todos";q.value="";pinta()};pinta();
+</script></body></html>

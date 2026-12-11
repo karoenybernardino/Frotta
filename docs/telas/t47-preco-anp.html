@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T47 Preço pago × ANP · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Preço pago × ANP</h1><p>Preço por litro pago em cada posto, semana a semana, ao lado da média de referência da ANP para o município.</p></div></div>
+<section class="painel"><header><h2 id="tt"></h2><span class="peq fraco">Diferença acima de 5% vira alerta</span></header>
+<div class="filtros"><div class="abas" role="group" aria-label="Combustível" id="abas"></div></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Preços"><table><thead><tr><th>Semana</th><th>Posto</th><th class="n">Preço pago</th><th class="n">ANP</th><th class="n">Diferença</th><th>Situação</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+
+</main><script>
+
+montar("t47-preco-anp");const {ST}=FR;
+const D={Diesel:[["23 a 29/11","Posto Serra Verde",6.59,6.41],["16 a 22/11","Posto Serra Verde",6.62,6.45],["09 a 15/11","Posto Serra Verde",6.71,6.40],["02 a 08/11","Posto Serra Verde",6.97,6.38],["26/10 a 01/11","Posto Serra Verde",6.58,6.36]],Gasolina:[["23 a 29/11","Posto Serra Verde",6.12,6.08],["16 a 22/11","Posto Serra Verde",6.15,6.10],["09 a 15/11","Posto Serra Verde",6.14,6.09],["02 a 08/11","Posto Serra Verde",6.11,6.07]]};
+let aba="Diesel";const f=v=>String(v.toFixed(2)).replace(".",",");
+function pinta(){tt.textContent=aba+", Serra Verde";tb.innerHTML=D[aba].map(r=>{const d=(r[2]/r[3]-1)*100;return `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">R$ ${f(r[2])}</td><td class="n">R$ ${f(r[3])}</td><td class="n">${d>0?"+":""}${f(d)}%</td><td>${d>5?ST("er","x","Acima de 5%"):d>3?ST("av","aviso","Perto do limite"):ST("ok","certo","Normal")}</td></tr>`}).join("");
+ abas.innerHTML=Object.keys(D).map(k=>`<button class="aba" data-k="${k}" aria-pressed="${aba===k}">${k}</button>`).join("")}
+pinta();abas.onclick=e=>{const b=e.target.closest("[data-k]");if(b){aba=b.dataset.k;pinta()}};
+
+</script></body></html>

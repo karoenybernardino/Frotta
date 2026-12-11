@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T23 Score de motoristas · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Score de motoristas</h1><p>Nota de 0 a 100 feita só com dados do sistema. Os critérios são os mesmos para todos e o motorista também vê a própria nota.</p></div></div>
+<div class="duas"><section class="painel"><header><h2>Motoristas</h2><span class="peq fraco">Últimos 90 dias</span></header><div class="rolar" tabindex="0" role="region" aria-label="Score"><table><thead><tr><th>Motorista</th><th>Secretaria</th><th class="n">Score</th><th>Nível</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section class="painel"><header><h2>Como a nota é feita</h2></header><div class="corpo"><ul id="cri" style="list-style:none;padding:0;display:grid;gap:10px"></ul><p class="peq fraco" style="margin-top:12px">Começa em 100. Cada ocorrência tira pontos conforme o peso.</p></div></section></div>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Detalhe do score</h2><div class="corpo grade"><div class="s12" id="det"></div></div><div class="rod"><button class="bt pri">Fechar</button></div></form></dialog>
+</main><script>
+
+montar("t23-score");const {E,ST}=FR;
+const C=[["Multas por condutor",25,"mult"],["Ocorrências no mapa diário",20,"oco"],["Checklist feito",20,"chk"],["Atrasos na devolução",15,"atr"],["Consumo fora da média",20,"con"]];
+const M=[["Carlos Mota","Obras",{mult:0,oco:1,chk:3,atr:0,con:2}],["José Ribeiro","Saúde",{mult:2,oco:2,chk:0,atr:1,con:1}],["Antônia Sousa","Educação",{mult:0,oco:0,chk:0,atr:0,con:0}],["Pedro Alves","Educação",{mult:1,oco:0,chk:8,atr:3,con:4}],["Marcos Pinheiro","Saúde",{mult:3,oco:3,chk:5,atr:2,con:3}]];
+const PES={mult:10,oco:4,chk:2,atr:3,con:3};
+const sc=m=>Math.max(0,100-Object.keys(PES).reduce((a,k)=>a+Math.min(C.find(c=>c[2]===k)[1],m[2][k]*PES[k]),0));
+const nv=s=>s>=85?ST("ok","certo","Ótimo"):s>=65?ST("av","aviso","Atenção"):ST("er","x","Precisa melhorar");
+tb.innerHTML=M.sort((a,b)=>sc(b)-sc(a)).map((m,i)=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td class="n"><b>${sc(m)}</b></td><td>${nv(sc(m))}</td><td><button class="bt min" data-i="${i}">Ver detalhe</button></td></tr>`).join("");
+cri.innerHTML=C.map(c=>`<li><b>${c[0]}</b><br><span class="fraco peq">Até ${c[1]} pontos a menos. ${PES[c[2]]} por ocorrência.</span></li>`).join("");
+tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;const m=M[+b.dataset.i];dlt.textContent=`${m[0]}: ${sc(m)} pontos`;det.innerHTML=C.map(c=>`<p style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding:8px 0"><span>${c[0]}</span><span>${m[2][c[2]]} ocorrência${m[2][c[2]]===1?"":"s"}, -${Math.min(c[1],m[2][c[2]]*PES[c[2]])}</span></p>`).join("");dl.showModal()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

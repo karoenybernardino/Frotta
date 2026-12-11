@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M13 Posto: notas fiscais · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<section><form id="f" novalidate class="grande cart"><b>Enviar nota fiscal</b><div class="campo"><label for="per">Período da nota</label><select id="per"><option value="1">1ª quinzena de dezembro</option><option value="0">Novembro inteiro</option></select></div><div class="cart"><div class="par"><span>Confirmado no período</span><b id="soma"></b></div></div><div class="campo"><label for="num">Número da nota</label><input id="num" inputmode="numeric" maxlength="9" required></div><div class="campo"><label for="val">Valor da nota (R$)</label><input id="val" inputmode="decimal" required></div><div class="campo"><label for="just">Motivo da diferença</label><input id="just" maxlength="160"></div><div class="campo"><label for="pdf">Nota em PDF</label><input id="pdf" type="file" accept="application/pdf" required></div><button class="bt des">Enviar para o fiscal</button></form><p class="peq" id="ok" role="status"></p></section>
+<h2>Notas enviadas</h2><ul class="lista" id="ls"></ul>
+</main><script>
+if(postoPapel()!=="gerente")location.replace(url("m11-posto-ler"));
+app("Notas fiscais","posto-notas");
+const total=()=>per.value==="1"?postoLe().filter(a=>a[0]>="2026-12-01"&&a[0]<="2026-12-15").reduce((s,a)=>s+a[5]*a[6],0):1318+329.5+411.22+988.5;
+const N=[["8841","Novembro",3047.22,["ok","certo","Conferida pelo fiscal"],""],["8790","Outubro",5120.4,["er","x","Devolvida"],"Faltou o abastecimento REQ-2026-0102. Envie a nota corrigida."]];
+const pinta=()=>{soma.textContent=reais(total());ls.innerHTML=N.map(n=>`<li class="cart"><div class="par"><b>NF ${n[0]}</b><b>${reais(n[2])}</b></div><div class="par peq"><span>${n[1]}</span>${FR.ST(...n[3])}</div>${n[4]?`<span class="peq">${FR.E(n[4])}</span>`:""}</li>`).join("")};
+listasProprias();pinta();per.onchange=pinta;
+const R={num:v=>/^\d+$/.test(v)?N.some(n=>n[0]===v)?"Essa nota já foi enviada.":"":"Só números.",val:v=>paraNumero(v)>0?"":"Use o formato 1.234,56."};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();just.required=paraNumero(val.value)>0&&Math.abs(paraNumero(val.value)-total())>0.009;if(!valida(f,R))return;
+ N.unshift([num.value,per.options[per.selectedIndex].text,paraNumero(val.value),["av","relogio","Aguardando o fiscal"],just.value?"Diferença informada: "+just.value:""]);ok.textContent=`Nota ${num.value} enviada.`;f.reset();listasProprias();pinta()};
+</script></body></html>

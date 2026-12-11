@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T50 Ordens de serviço · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>
+</style></head><body><main>
+<div class="cab"><div><h1>Ordens de serviço</h1><p>Manutenções com nota de empenho. Vão ao SIM no mês da ordem (tabela 995).</p></div><a class="bt des" href="t51-ordem.html" data-ic="mais">Nova ordem</a></div>
+<section class="painel">
+ <div class="filtros"><div class="abas" role="group" aria-label="Conferência" id="abas"></div><div class="busca"><span data-ic="lupa" style="display:flex"></span><input id="q" aria-label="Filtrar a lista" placeholder="Placa, número ou oficina"></div></div>
+ <div class="rolar" tabindex="0" role="region" aria-label="Ordens"><table><thead><tr><th>Ordem</th><th>Data</th><th>Placa</th><th>Serviço</th><th>Oficina</th><th class="n">Valor (R$)</th><th>Empenho</th><th>Conferência</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <p class="vazio fraco" id="vz" hidden>Nenhuma ordem com esse filtro.</p>
+ <p class="pe peq fraco" id="ct" role="status"></p>
+</section></main>
+<script>
+montar("t50-ordens");
+const V=[["0231","04/11/2026","NQV7H18","Revisão de freios","Oficina Dois Amigos","2.310,00","11090012 de 09/11","OS antes do empenho"],["0229","03/11/2026","PNK2D07","Troca de embreagem","Diesel Center","4.890,00","10280031 de 28/10"],["0227","02/11/2026","POT3B64","Ar-condicionado","Clima Serra","760,00","10300008 de 30/10","Descrição acima de 255 letras"],["0218","21/10/2026","OSB4C21","Troca de óleo e filtros","Oficina Dois Amigos","682,00","10230044 de 20/10"],["0164","07/08/2026","OSB4C21","Freios dianteiros","Oficina Dois Amigos","1.940,00","08110019 de 05/08"]];
+const A=[["","Todas"],["er","Com erro"],["ok","Sem erro"]];let f="";
+abas.innerHTML=A.map(([k,t])=>`<button class="aba" data-k="${k}">${t}</button>`).join("");
+function pinta(){const t=q.value.toLowerCase(),l=V.filter(v=>(!f||f===(v[7]?"er":"ok"))&&(v[0]+v[2]+v[4]).toLowerCase().includes(t));
+ tb.innerHTML=l.map(v=>`<tr><td><a href="${url("t51-ordem")}&os=${v[0]}">OS ${v[0]}</a></td><td>${v[1]}</td><td><span class="placa">${v[2]}</span></td><td>${v[3]}</td><td>${v[4]}</td><td class="n">${v[5]}</td><td>${v[6]}</td><td>${v[7]?`<span class="st er">${ic("x","p")}${v[7]}</span>`:`<span class="st ok">${gota}Conferida</span>`}</td></tr>`).join("");
+ vz.hidden=!!l.length;ct.textContent=`Mostrando ${l.length} de 46 ordens do ano`;abas.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===f))}
+abas.onclick=e=>{const b=e.target.closest("button");if(b){f=b.dataset.k;pinta()}};q.oninput=pinta;pinta();
+</script></body></html>

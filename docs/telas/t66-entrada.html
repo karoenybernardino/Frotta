@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T66 Entrada por compra · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+
+<div class="cab"><div><h1>Entrada por compra</h1><p>Combustível que chegou ao tanque da Prefeitura. A nota fiscal e o empenho ficam ligados à entrada.</p></div><a class="bt" href="t65-tanques.html">Cancelar</a></div>
+<section class="painel" id="pn"><form class="corpo" style="padding-top:20px" id="f" novalidate><fieldset><legend>A compra</legend><div class="grade">
+ <div class="campo s6"><label for="tq">Tanque</label><select id="tq" required><option value="">Escolha</option></select><span class="dica" id="td"></span></div>
+ <div class="campo s6"><label for="data">Data da entrega</label><input id="data" type="date" required></div>
+ <div class="campo s4"><label for="lit">Litros</label><input id="lit" inputmode="numeric" required></div>
+ <div class="campo s4"><label for="pu">Preço por litro (R$)</label><input id="pu" inputmode="decimal" required></div>
+ <div class="campo s4"><label for="tot">Total</label><input id="tot" disabled></div>
+ <div class="campo s4"><label for="nf">Nota fiscal</label><input id="nf" maxlength="15" required></div>
+ <div class="campo s4"><label for="emp">Empenho</label><input id="emp" maxlength="15" required placeholder="2026NE00412"></div>
+ <div class="campo s4"><label for="forn">Fornecedor</label><select id="forn" required><option value="">Escolha</option><option>Distribuidora Cearense Ltda</option></select></div>
+</div></fieldset>
+<div class="acoes" style="justify-content:flex-end;align-items:center;margin-top:22px"><span class="peq fraco" id="msg" role="status"></span><button class="bt pri">Registrar entrada</button></div></form></section>
+<section class="painel" id="fim" hidden><div class="fim"><span data-ic="certo"></span><h2 id="fimt" tabindex="-1"></h2><p class="fraco" id="fimp"></p><a class="bt des" href="t65-tanques.html">Ver tanques</a></div></section>
+
+</main><script>
+
+montar("t65-tanques");const {HJ,TANQ}=FR;
+tq.insertAdjacentHTML("beforeend",TANQ.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join(""));listasProprias();
+const T=()=>TANQ[+tq.value],livre=()=>T()[1]-T()[2];
+const num=v=>+String(v).replace(/\./g,"").replace(",",".");
+const calc=()=>{const l=num(lit.value),p=num(pu.value);tot.value=l>0&&p>0?"R$ "+(l*p).toLocaleString("pt-BR",{minimumFractionDigits:2}):"";td.textContent=tq.value?`Saldo ${T()[2].toLocaleString("pt-BR")} L. Cabem mais ${livre().toLocaleString("pt-BR")} L.`:""};
+const R={data:v=>v>HJ?"A data não pode ser futura.":"",lit:v=>!/^\d+$/.test(v)||+v<1?"Informe os litros, só números.":tq.value&&+v>livre()?`Só cabem mais ${livre().toLocaleString("pt-BR")} L neste tanque.`:"",pu:v=>/^\d+(,\d{1,3})?$/.test(v)&&num(v)>0?"":"Use o formato 6,12.",emp:v=>/^\d{4}NE\d{5}$/.test(v)?"":"Use o formato 2026NE00412."};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R);if(e.target.id==="tq"&&lit.value)confere(lit,R);calc()};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R)){msg.textContent="Corrija o que está em vermelho.";return}pn.hidden=true;fim.hidden=false;fimt.textContent="Entrada registrada";fimp.textContent=`${T()[0]}: novo saldo de ${(T()[2]+ +lit.value).toLocaleString("pt-BR")} L. Nota ${nf.value}, empenho ${emp.value}.`;fimt.focus();document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))})};
+
+</script></body></html>

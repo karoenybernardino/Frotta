@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T68 Ajuste de estoque · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+
+<div class="cab"><div><h1>Ajuste de estoque</h1><p>Corrige o saldo quando a medição real do tanque não bate com o sistema. Só o gestor geral faz, sempre com justificativa.</p></div><a class="bt" href="t65-tanques.html">Cancelar</a></div>
+<section class="painel" id="pn"><form class="corpo" style="padding-top:20px" id="f" novalidate><fieldset><legend>A medição</legend><div class="grade">
+ <div class="campo s6"><label for="tq">Tanque</label><select id="tq" required><option value="">Escolha</option></select></div>
+ <div class="campo s6"><label for="sis">Saldo no sistema (L)</label><input id="sis" disabled></div>
+ <div class="campo s6"><label for="med">Medição real (L)</label><input id="med" inputmode="numeric" required></div>
+ <div class="campo s6"><label for="dif">Diferença (L)</label><input id="dif" disabled></div>
+ <div class="faixa s12" data-ic="aviso" id="fx" hidden><div><b>Diferença acima de 2%</b><br><span class="peq">O ajuste é feito, mas o controle interno é avisado.</span></div></div>
+ <div class="campo s12"><label for="jus">Justificativa</label><textarea id="jus" rows="3" maxlength="300" required></textarea><span class="dica">Conte o motivo: evaporação, erro de leitura, perda. Mínimo de 20 letras.</span></div>
+ <div class="s12"><div class="solta"><span class="mini" data-ic="sobe"></span><div style="flex:1;min-width:140px"><b>Anexe a foto da régua ou o laudo</b><br><span class="peq fraco">Opcional.</span></div><button type="button" class="bt min" id="anx">Escolher arquivo</button></div></div>
+</div></fieldset>
+<div class="acoes" style="justify-content:flex-end;align-items:center;margin-top:22px"><span class="peq fraco" id="msg" role="status"></span><button class="bt pri">Ajustar saldo</button></div></form></section>
+<section class="painel" id="fim" hidden><div class="fim"><span data-ic="certo"></span><h2 id="fimt" tabindex="-1"></h2><p class="fraco" id="fimp"></p><a class="bt des" href="t65-tanques.html">Ver tanques</a></div></section>
+
+</main><script>
+
+montar("t65-tanques");const {TANQ}=FR;
+tq.insertAdjacentHTML("beforeend",TANQ.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join(""));listasProprias();
+const calc=()=>{if(!tq.value){sis.value=dif.value="";fx.hidden=true;return}const s=TANQ[+tq.value][2];sis.value=s.toLocaleString("pt-BR");if(/^\d+$/.test(med.value)){const d=+med.value-s;dif.value=(d>0?"+":"")+d.toLocaleString("pt-BR");fx.hidden=Math.abs(d)/s<=0.02}else{dif.value="";fx.hidden=true}};
+const R={med:v=>!/^\d+$/.test(v)?"Só números.":tq.value&&+v>TANQ[+tq.value][1]?`A capacidade do tanque é ${TANQ[+tq.value][1].toLocaleString("pt-BR")} L.`:"",jus:v=>v.length>=20?"":"Explique em pelo menos 20 letras."};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R);if(e.target.id==="tq"&&med.value)confere(med,R);calc()};anx.onclick=()=>anx.textContent="regua.jpg (simulado)";
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R)){msg.textContent="Corrija o que está em vermelho.";return}pn.hidden=true;fim.hidden=false;fimt.textContent="Saldo ajustado";fimp.textContent=`${TANQ[+tq.value][0]}: de ${sis.value} L para ${(+med.value).toLocaleString("pt-BR")} L.${fx.hidden?"":" O controle interno recebeu um alerta."} A mudança ficou na trilha de auditoria.`;fimt.focus();document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))})};
+
+</script></body></html>

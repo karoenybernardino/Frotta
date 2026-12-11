@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T93 Pedido de acesso à informação · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Pedidos de acesso à informação</h1><p>Lei 12.527/2011: responda em até 20 dias, com mais 10 se justificar. Os dados saem sem CPF, CNH e outros dados pessoais.</p></div><button class="bt des" id="novo" data-ic="mais">Registrar pedido</button></div>
+<section class="painel"><header><h2>Pedidos</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Pedidos"><table><thead><tr><th>Pedido</th><th>Assunto</th><th>Recebido</th><th>Prazo</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Registrar pedido</h2><div class="corpo grade"><div class="campo s8"><label for="nome">Nome de quem pede</label><input id="nome" maxlength="80" required></div>
+<div class="campo s4"><label for="canal">Por onde chegou</label><select id="canal"><option>e-SIC</option><option>Ouvidoria</option><option>Presencial</option><option>E-mail</option></select></div>
+<div class="campo s8"><label for="contato">E-mail ou endereço para a resposta</label><input id="contato" maxlength="120" required></div>
+<div class="campo s4"><label for="prot">Protocolo de origem</label><input id="prot" maxlength="30" required></div>
+<div class="campo s12"><label for="ass">Assunto</label><input id="ass" maxlength="80" required></div>
+<div class="campo s12"><label for="des">O que o cidadão pede</label><textarea id="des" rows="3" maxlength="600" required></textarea><span class="dica">A lei não permite exigir o motivo do pedido.</span></div>
+<div class="campo s4"><label for="rec">Recebido em</label><input id="rec" type="date" required></div>
+<div class="campo s4"><label for="sec">Secretaria</label><select id="sec"><option>Todas</option><option>Educação</option><option>Saúde</option><option>Obras</option></select></div>
+<div class="campo s4"><label for="resp">Quem vai responder</label><select id="resp" required><option value="">Escolha</option></select></div>
+<div class="campo s12"><label for="anx">Pedido original (opcional)</label><input id="anx" type="file" accept=".pdf,image/*"></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Registrar</button></div></form></dialog><dialog id="dx" aria-labelledby="dxt"><form id="dxf" novalidate><h2 id="dxt">Responder pedido</h2><div class="corpo grade"><p class="s12" id="xm"></p>
+<div class="campo s8"><label for="dec">Decisão</label><select id="dec"><option>Atendido</option><option>Atendido em parte</option><option>Negado</option></select></div>
+<div class="campo s4"><label for="fm">Formato dos dados</label><select id="fm"><option>CSV</option><option>Excel</option><option>PDF</option></select></div>
+<div class="campo s12"><label for="texto">Resposta ao cidadão</label><textarea id="texto" rows="4" maxlength="1000" required></textarea></div>
+<div class="campo s12" id="gbase" hidden><label for="base">Fundamento legal do que foi negado</label><input id="base" maxlength="200"><span class="dica">O cidadão tem 10 dias para recorrer. A resposta informa isso.</span></div>
+<div class="campo s12"><label for="axr">Outros anexos (opcional)</label><input id="axr" type="file" multiple></div>
+<p class="s12 fraco peq">CPF, CNH, endereço e telefone ficam de fora dos dados.</p></div><div class="rod"><button type="button" class="bt" data-fecha="dx">Cancelar</button><button class="bt pri">Enviar resposta</button></div></form></dialog><dialog id="dp" aria-labelledby="dpt"><form id="dpf" novalidate><h2 id="dpt">Prorrogar o prazo</h2><div class="corpo grade"><p class="s12" id="pm"></p><div class="campo s12"><label for="pj">Justificativa</label><textarea id="pj" rows="3" maxlength="300" required></textarea><span class="dica">Mais 10 dias, uma vez só. O cidadão é avisado.</span></div></div><div class="rod"><button type="button" class="bt" data-fecha="dp">Cancelar</button><button class="bt pri">Prorrogar 10 dias</button></div></form></dialog>
+</main><script>
+montar("t93-lai");const {E,BR,HJ,ST,dif,PESSOAS}=FR;
+const N=(id,ass,rec,quem,canal,des,r)=>({id,ass,rec,quem,canal,des,r:r||"",mais:0,hist:[[BR(rec),`Pedido recebido por ${canal}.`]]});
+const L=[N("LAI-2026-014","Gastos com combustível em 2026","2026-11-26","João Batista","e-SIC","Total gasto com combustível por secretaria em 2026."),N("LAI-2026-013","Lista de veículos da Saúde","2026-11-10","Associação de Moradores","Ouvidoria","Relação dos veículos da Saúde, com ano e situação."),N("LAI-2026-012","Contrato do posto de combustível","2026-10-20","Rádio Serra FM","E-mail","Cópia do contrato 014/2026 e aditivos.","Atendido")];let at=0;
+const falta=l=>20+l.mais+dif(l.rec);
+const pz=l=>{if(l.r)return ST("ok","certo","Respondido")+`<br><span class="fraco peq">${l.r}</span>`;const f=falta(l);return (f<0?ST("er","x",`Venceu há ${-f} dias`):f<=5?ST("er","aviso",`Faltam ${f} dias`):ST("ne","aviso",`Faltam ${f} dias`))+(l.mais?'<br><span class="fraco peq">Prorrogado</span>':"")};
+const pinta=()=>tb.innerHTML=L.map((l,i)=>`<tr><td><b>${l.id}</b></td><td>${E(l.ass)}<br><span class="fraco peq">${E(l.quem)}, ${l.canal}</span></td><td>${BR(l.rec)}</td><td>${pz(l)}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="bt min" data-v="${i}" aria-label="Documento ${l.id}">Documento</button>${l.r?"":`<button class="bt min" data-i="${i}">Responder</button>${l.mais?"":`<button class="bt min" data-p="${i}">Prorrogar</button>`}`}</div></td></tr>`).join("");pinta();
+resp.insertAdjacentHTML("beforeend",PESSOAS.map(p=>`<option>${p}</option>`).join(""));
+const negado=()=>{gbase.hidden=dec.value==="Atendido";base.required=!gbase.hidden};dec.onchange=negado;
+novo.onclick=()=>{dlf.reset();listasProprias();dl.showModal()};
+tb.onclick=e=>{const v=e.target.closest("[data-v]"),b=e.target.closest("[data-i]"),p=e.target.closest("[data-p]");
+ if(v){const l=L[+v.dataset.v];verDoc(l.id+".pdf",{titulo:`Pedido de acesso à informação ${l.id}`,sub:l.r?l.r:`Em aberto, faltam ${falta(l)} dias`,secoes:[["Pedido",[["Quem pede",l.quem],["Canal",l.canal],["Assunto",l.ass],["Texto",l.des]]]],hist:l.hist})}
+ if(b){at=+b.dataset.i;xm.textContent=`${L[at].id}: ${L[at].ass}.`;dxf.reset();negado();listasProprias();dx.showModal()}
+ if(p){at=+p.dataset.p;pm.textContent=`${L[at].id}: faltam ${falta(L[at])} dias.`;dpf.reset();dp.showModal()}};
+const dez=v=>v.length>=15?"":"Escreva pelo menos 15 letras.";
+const R={ass:v=>v.length>=8?"":"Escreva um assunto com pelo menos 8 letras.",rec:v=>v>HJ?"A data não pode ser futura.":"",des:dez,texto:dez,pj:dez};
+const rev=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};for(const x of [dlf,dxf,dpf])x.oninput=x.onchange=rev;
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;const l=N("LAI-2026-015",ass.value,rec.value,nome.value,canal.value,des.value);l.hist.push([BR(HJ),`Protocolo de origem ${prot.value}. Responder: ${resp.value}. Contato: ${contato.value}. Anexo: ${nomesArquivos(anx).join(", ")||"nenhum"}.`]);L.unshift(l);pinta();ok.textContent="Pedido registrado. O prazo de 20 dias já está contando.";dl.close()};
+dxf.onsubmit=e=>{e.preventDefault();if(!valida(dxf,R))return;const l=L[at];l.r=dec.value;l.hist.push([BR(HJ),`${dec.value} por ${FR.EU.nome}: ${texto.value}${base.required?" Fundamento: "+base.value+". Cabe recurso em 10 dias.":""} Dados em ${fm.value}.`]);pinta();ok.textContent=`Resposta enviada, dados em ${fm.value}, sem dados pessoais.`;dx.close()};
+dpf.onsubmit=e=>{e.preventDefault();if(!valida(dpf,R))return;L[at].mais=10;L[at].hist.push([BR(HJ),`Prazo prorrogado em 10 dias: ${pj.value}`]);pinta();ok.textContent="Prazo prorrogado. O cidadão foi avisado.";dp.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 116" role="img" aria-label="Brasão fictício de Serra Verde">
+<path d="M22 18V6h10v6h8V4h8v8h4V4h8v8h8V6h10v12z" fill="#C9A227"/>
+<path d="M10 22h80v46c0 22-18 36-40 44C28 104 10 90 10 68z" fill="#1F5FA8" stroke="#C9A227" stroke-width="4"/>
+<circle cx="50" cy="44" r="11" fill="#F2C94C"/>
+<path d="M12 74 34 50l16 18 12-12 26 22c-6 14-20 24-38 31-19-7-33-18-38-35z" fill="#2E7D46"/>
+<path d="M16 84c12 6 22-4 34 0s22 6 34 0" fill="none" stroke="#fff" stroke-width="3"/>
+<rect x="8" y="94" width="84" height="16" rx="3" fill="#fff" stroke="#C9A227" stroke-width="2"/>
+<text x="50" y="105.5" text-anchor="middle" font-family="Georgia,serif" font-size="9.5" font-weight="700" fill="#1F3A5F">SERRA VERDE</text>
+</svg>

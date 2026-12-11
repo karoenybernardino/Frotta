@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T32 Autorização especial · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+
+<div class="cab"><div><h1>Autorização especial</h1><p>Viagens fora do município, fora do expediente ou em fim de semana. Só o gestor ou o responsável autoriza, e nunca o próprio pedido.</p></div></div>
+<section class="painel"><header><h2>Pedidos</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Autorizações"><table><thead><tr><th>Pedido</th><th>Motivo</th><th>Quando e onde</th><th>Pedido por</th><th>Situação</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Decidir autorização</h2><div class="corpo grade"><p class="s12" id="dm"></p>
+ <div class="campo s12"><label for="dec">Decisão</label><select id="dec" required><option value="">Escolha</option><option>Autorizar</option><option>Negar</option></select></div>
+ <div class="campo s12"><label for="jus">Justificativa</label><textarea id="jus" rows="3" maxlength="300" required></textarea><span class="dica">Fica na trilha de auditoria.</span></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Registrar decisão</button></div></form></dialog>
+</main><script>
+
+montar("t31-fila");const {E,BR,ST}=FR;
+const A=[["SOL-0412","Fora do município e fim de semana","2026-12-12 06:00, Sobral","Raimundo Lopes","aguarda"],["SOL-0408","Fora do expediente","2026-12-09 22:00, Hospital Municipal","Paulo Nunes","aguarda"],["SOL-0403","Fim de semana","2026-12-13 08:00, Evento da Prefeitura","Marta Alves (você)","aguarda"]];
+const sit=s=>({aguarda:ST("av","aviso","Aguardando"),ok:ST("ok","certo","Autorizada"),no:ST("er","x","Negada")}[s]);
+const pinta=()=>tb.innerHTML=A.map((a,i)=>`<tr><td><b>${a[0]}</b></td><td>${a[1]}</td><td>${BR(a[2].slice(0,10))} ${E(a[2].slice(10))}</td><td>${a[3]}</td><td>${sit(a[4])}${a[5]?`<br><span class="fraco peq">${E(a[5])}</span>`:""}</td><td>${a[4]!=="aguarda"?"":a[3].includes("você")?`<span class="peq fraco">Você pediu: outra pessoa decide.</span>`:`<button class="bt min" data-i="${i}">Decidir</button>`}</td></tr>`).join("");pinta();
+let at=0;tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;at=+b.dataset.i;dm.textContent=`${A[at][0]}: ${A[at][1].toLowerCase()}. ${A[at][2]}.`;dlf.reset();listasProprias();dl.showModal()};
+const R={jus:v=>v.length>=15?"":"Escreva pelo menos 15 letras."};dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;A[at][4]=dec.value==="Autorizar"?"ok":"no";A[at][5]=jus.value;pinta();ok.textContent="Decisão registrada.";dl.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

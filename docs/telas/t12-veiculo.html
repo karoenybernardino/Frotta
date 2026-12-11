@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T12 Novo veículo · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>
+fieldset{border:0;padding:20px;min-width:0}legend{font:600 18px/26px Barlow,sans-serif;float:left;width:100%;margin-bottom:14px}legend~*{clear:both}
+.rotulo{display:flex;gap:6px;align-items:center}
+.aviso{display:flex;gap:10px;padding:12px 14px;border-radius:10px;background:var(--aviso-fundo);margin-top:18px}.aviso svg{color:var(--accent-text)}
+
+</style></head><body><main>
+<div class="cab"><div><h1 id="titulo">Novo veículo</h1><p>Copie os dados exatamente como estão no CRLV. É o que vai para o SIM.</p></div><a class="bt" href="t10-veiculos.html">Cancelar</a></div>
+<div class="assist"><nav aria-label="Passos"><ol class="passos" id="passos"></ol></nav>
+<section class="painel"><form id="f" novalidate>
+
+<fieldset><legend>Dados do CRLV</legend><div class="grade">
+ <label class="op s12"><input type="checkbox" id="maq">É máquina sem RENAVAM (trator, patrol, retroescavadeira). Não vai ao SIM.</label>
+ <div class="campo s4"><label for="ren">RENAVAM</label><input id="ren" inputmode="numeric" maxlength="11" required><span class="dica">11 números.</span></div>
+ <div class="campo s4"><label for="placa" class="rotulo" data-trava>Placa</label><input id="placa" maxlength="7" autocapitalize="characters" placeholder="ABC1D23" required></div>
+ <div class="campo s4"><label for="chassi">Chassi</label><input id="chassi" maxlength="17" autocapitalize="characters" required><span class="dica">17 letras e números.</span></div>
+ <div class="campo s4"><label for="marca">Marca</label><input id="marca" maxlength="20" required></div>
+ <div class="campo s4"><label for="modelo">Modelo e versão</label><input id="modelo" maxlength="30" required></div>
+ <div class="campo s4"><label for="cor" class="rotulo" data-trava>Cor</label><input id="cor" maxlength="15" required></div>
+ <div class="campo s3"><label for="fab">Ano de fabricação</label><input id="fab" inputmode="numeric" maxlength="4" required></div>
+ <div class="campo s3"><label for="mod">Ano do modelo</label><input id="mod" inputmode="numeric" maxlength="4" required></div>
+ <div class="campo s3"><label for="comb">Combustível</label><select id="comb" required><option value="">Escolha</option><option>Gasolina</option><option>Etanol</option><option>Diesel</option><option>Flex</option><option>Gasolina e GNV</option><option>Etanol e GNV</option><option>Elétrico</option><option>Híbrido</option></select></div>
+ <div class="campo s3"><label for="tipo">Tipo de veículo</label><select id="tipo" required><option value="">Escolha</option><option>Automóvel</option><option>Caminhonete</option><option>Utilitário</option><option>Moto</option><option>Quadriciclo</option><option>Caminhão</option><option>Trator</option><option>Reboque</option><option>Ônibus ou micro-ônibus</option><option>Outros</option></select></div>
+</div></fieldset>
+
+<fieldset><legend>Proprietário e emplacamento</legend><p class="fraco peq" style="margin-bottom:14px">O proprietário que está no CRLV. Em veículo locado, não é a locadora.</p><div class="grade">
+ <div class="campo s3"><label for="tdoc" class="rotulo" data-trava>Documento</label><select id="tdoc"><option>CNPJ</option><option>CPF</option></select></div>
+ <div class="campo s4"><label for="doc" class="rotulo" data-trava>Número</label><input id="doc" inputmode="numeric" required></div>
+ <div class="campo s5"><label for="dono" class="rotulo" data-trava>Nome do proprietário</label><input id="dono" maxlength="60" required></div>
+ <div class="campo s8"><label for="cid" class="rotulo" data-trava>Cidade de emplacamento</label><input id="cid" maxlength="20" required></div>
+ <div class="campo s4"><label for="uf" class="rotulo" data-trava>UF</label><input id="uf" maxlength="2" value="CE" required></div>
+</div></fieldset>
+
+<fieldset><legend>Vínculo</legend><div class="grade">
+ <div class="campo s6"><label for="vinc">De quem é o veículo</label><select id="vinc"><option value="P">Próprio</option><option value="L">Locado</option><option value="C">Cedido por terceiros</option></select><span class="dica" id="dvinc"></span></div>
+ <label class="op s12"><input type="checkbox" id="ades">Adesivado com brasão, nome do órgão e telefone da ouvidoria</label>
+</div></fieldset>
+
+<fieldset><legend>Patrimônio</legend><p class="fraco" id="semPat" hidden>Só vale para veículo próprio. Pode seguir.</p><div class="grade" id="pat">
+ <div class="campo s4"><label for="tombo">Número de tombo</label><input id="tombo" maxlength="20" required><span class="dica">Igual ao cadastro de bens.</span></div>
+ <div class="campo s4"><label for="forma">Forma de aquisição</label><select id="forma"><option>Compra</option><option>Doação</option><option>Outra</option></select></div>
+ <div class="campo s4"><label for="daq">Data de aquisição</label><input id="daq" type="date"></div>
+ <div class="campo s6"><label for="nf">Nota fiscal</label><input id="nf"></div>
+ <div class="campo s6"><label for="vaq">Valor de aquisição (R$)</label><input id="vaq" inputmode="decimal"></div>
+</div></fieldset>
+
+<fieldset><legend>Medidor e tanque</legend><div class="grade">
+ <div class="campo s4"><label for="med">Como o uso é medido</label><select id="med"><option value="km">Hodômetro (km)</option><option value="h">Horímetro (horas)</option><option value="2">Os dois</option></select></div>
+ <div class="campo s4" id="ckm"><label for="km">Hodômetro hoje (km)</label><input id="km" inputmode="numeric" maxlength="6" required><span class="dica">O que o painel mostra. Até 999999.</span></div>
+ <div class="campo s4" id="chr"><label for="hrs">Horímetro hoje (h)</label><input id="hrs" inputmode="numeric" maxlength="6" required></div>
+ <div class="campo s4"><label for="tq">Capacidade do tanque (L)</label><input id="tq" inputmode="numeric" maxlength="4" required><span class="dica">Trava o abastecimento acima disso.</span></div>
+</div></fieldset>
+
+<fieldset><legend>Fotos e CRLV</legend>
+ <div class="solta" id="sol"><span class="mini" data-ic="sobe"></span><div style="flex:1;min-width:180px"><b id="solt">Arraste o CRLV e as fotos para cá</b><br><span class="peq fraco">JPG, PNG ou PDF, até 10 MB cada</span></div><button type="button" class="bt min">Escolher arquivos</button></div>
+ <div class="arq"><span class="mini" data-ic="doc"></span><div><b>crlv.pdf</b> <span class="fraco peq">420 KB</span><br><span class="st ok peq" data-ic="certo">Enviado</span></div><div class="acoes"><button type="button" class="bt min">Trocar</button><button type="button" class="bt min">Remover</button></div></div>
+</fieldset>
+
+<div class="aviso" id="req" style="margin:0 20px 20px" hidden data-ic="cadeado"><div><b>Isso exige requerimento ao TCE</b><br><span class="peq" id="reqt"></span></div></div>
+<div class="rod"><span class="peq fraco" id="msg" aria-live="polite"></span><button type="button" class="bt" id="volta">Voltar</button><button class="bt des" id="segue">Continuar</button></div>
+</form>
+<div class="fim" id="fim" hidden><span data-ic="certo"></span><h2 id="fimt" tabindex="-1">Veículo salvo</h2><p class="fraco" id="fimp"></p><div class="acoes"><a class="bt" href="t11-ficha-veiculo.html">Ver ficha</a><a class="bt des" id="dest" href="t15-destinacao.html">Destinar veículo</a></div></div>
+</section></div>
+</main><script>
+montar("t10-veiculos");
+const editando=new URLSearchParams(location.search).has("editar");
+const campos=[...f.querySelectorAll("fieldset")],N=["CRLV","Proprietário","Vínculo","Patrimônio","Medidor","Fotos"];
+let atual=0;
+document.querySelectorAll("[data-trava]").forEach(l=>l.insertAdjacentHTML("beforeend",`<span aria-hidden="true">${ic("cadeado","pq")}</span><span class="so-leitor">(só muda por requerimento ao TCE)</span>`));
+passos.innerHTML=N.map((n,i)=>`<li><button type="button"><i aria-hidden="true">${i+1}</i><span>${n}</span></button></li>`).join("");
+
+// regras de formato; a regra de verdade vai morar em src/lib/sim
+const R={
+ ren:v=>!/^\d{11}$/.test(v)?"O RENAVAM tem 11 números.":!editando&&v==="01234567890"?"Este RENAVAM já é do OSB4C21. Um veículo só é cadastrado uma vez: faça uma nova destinação na ficha dele.":"",
+ placa:v=>/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(v.toUpperCase())?"":"Use ABC1234 ou ABC1D23, sem traço.",
+ chassi:v=>/^[A-HJ-NPR-Z0-9]{17}$/i.test(v)?"":"São 17 letras e números, sem I, O ou Q.",
+ fab:v=>/^(19|20)\d\d$/.test(v)?"":"Informe o ano com 4 números.",
+ mod:v=>v===fab.value||+v===+fab.value+1?"":"O ano do modelo é o de fabricação ou o seguinte.",
+ doc:v=>v.replace(/\D/g,"").length===(tdoc.value==="CPF"?11:14)?"":`O ${tdoc.value} tem ${tdoc.value==="CPF"?11:14} números.`,
+ km:v=>/^\d{1,6}$/.test(v)?"":"Só números, até 999999.",
+ hrs:v=>/^\d{1,6}$/.test(v)?"":"Só números, sem vírgula.",
+ tq:v=>+v>0?"":"Informe os litros.",
+};
+function ajusta(){
+ ren.disabled=placa.disabled=maq.checked;
+ pat.hidden=vinc.value!=="P";semPat.hidden=!pat.hidden;
+ dvinc.textContent={P:"Vai pedir tombo e aquisição.",L:"Depois de salvar, registre o contrato em Locados.",C:"Só quando o dono é de fora do município. Registre o termo em Cedidos."}[vinc.value];
+ ckm.hidden=med.value==="h";chr.hidden=med.value==="km";
+ const mudou=editando?[...document.querySelectorAll("[data-trava]")].filter(l=>{const i=document.getElementById(l.htmlFor);return i.value!==i.dataset.antes}).map(l=>l.firstChild.textContent):[];
+ req.hidden=!mudou.length;reqt.textContent=`Você mudou: ${mudou.join(", ")}. O sistema salva, mas a mudança só vale no SIM depois do requerimento.`}
+function vai(n,foco){atual=n;campos.forEach((c,i)=>c.hidden=i!==n);
+ [...passos.querySelectorAll("button")].forEach((b,i)=>{if(i===n)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
+ volta.disabled=!n;segue.textContent=n===N.length-1?(editando?"Salvar mudanças":"Salvar veículo"):"Continuar";msg.textContent=`Passo ${n+1} de ${N.length}`;
+ ajusta();if(foco)campos[n].querySelector("input:not(:disabled),select,button").focus()}
+// avançar só com os passos anteriores certos; voltar é livre
+function irPara(n){for(let p=atual;p<n;p++){vai(p);const ruins=[...campos[p].querySelectorAll("input,select")].filter(i=>!confere(i,R));if(ruins.length){msg.textContent="Corrija o que está em vermelho para continuar.";ruins[0].focus();return false}}vai(n,true);return true}
+[...passos.querySelectorAll("button")].forEach((b,i)=>b.onclick=()=>irPara(i));
+volta.onclick=()=>vai(atual-1,true);
+f.onsubmit=e=>{e.preventDefault();if(atual<N.length-1){irPara(atual+1);return}
+ for(let p=0;p<N.length;p++){vai(p);if(![...campos[p].querySelectorAll("input,select")].map(i=>confere(i,R)).every(Boolean)){msg.textContent="Corrija o que está em vermelho para salvar.";return}}
+ f.hidden=true;fim.hidden=false;fimp.textContent=maq.checked?"Máquina sem RENAVAM: fica no sistema e não vai ao SIM. Falta destinar.":"Falta a destinação para ele entrar no SIM e poder abastecer.";fimt.focus()};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R);ajusta()};
+maq.onchange=()=>{if(maq.checked){med.value="h"}[ren,placa].forEach(i=>confere(i,R));ajusta()};
+sol.addEventListener("dragover",e=>{e.preventDefault();sol.classList.add("sobre");solt.textContent="Solte para enviar"});
+["dragleave","drop"].forEach(t=>sol.addEventListener(t,e=>{e.preventDefault();sol.classList.remove("sobre");solt.textContent="Arraste o CRLV e as fotos para cá"}));
+if(editando){
+ titulo.textContent="Editar OSB4C21";document.title="T12 Editar veículo · FROTTA";
+ Object.entries({ren:"01234567890",placa:"OSB4C21",chassi:"93W245H34M2184562",marca:"Fiat",modelo:"Ducato ambulância",cor:"Branca",fab:"2021",mod:"2021",comb:"Diesel",tipo:"Utilitário",doc:"12.345.678/0001-95",dono:"Município de Serra Verde",cid:"Serra Verde",tombo:"004812",daq:"2021-06-14",nf:"000.231.884",vaq:"228.900,00",km:"84910",tq:"90"}).forEach(([i,v])=>document.getElementById(i).value=v);
+ ades.checked=true}
+document.querySelectorAll("[data-trava]").forEach(l=>{const i=document.getElementById(l.htmlFor);i.dataset.antes=i.value});
+vai(0);
+</script></body></html>

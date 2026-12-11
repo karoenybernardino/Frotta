@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T94 Administração · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>
+.adm{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;list-style:none;padding:0}
+.adm a{display:flex;gap:16px;align-items:flex-start;height:100%;padding:20px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);text-decoration:none}
+.adm a:hover{border-color:var(--border-forte)}
+.adm .mini{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--surface-2);color:var(--accent-text)}
+.adm b{display:block;font-size:15px;line-height:22px;margin-bottom:4px}.adm span.fraco{font-size:13px;line-height:20px}
+</style></head><body><main>
+<div class="cab"><div><h1>Administração</h1><p>Configurações da entidade. Só o administrador vê esta tela.</p></div></div>
+<ul class="adm">
+<li><a href="t95-dados-entidade.html"><span class="mini" data-ic="sim"></span><div><b>Dados da entidade</b><span class="fraco">Nome, CNPJ, código no SIM e responsáveis.</span></div></a></li>
+<li><a href="t96-orgaos.html"><span class="mini" data-ic="frota"></span><div><b>Órgãos e unidades</b><span class="fraco">Secretarias, setores e garagens.</span></div></a></li>
+<li><a href="t97-usuarios.html"><span class="mini" data-ic="condutor"></span><div><b>Usuários e perfis</b><span class="fraco">Quem acessa e o que cada perfil pode fazer.</span></div></a></li>
+<li><a href="t98-regras.html"><span class="mini" data-ic="aviso"></span><div><b>Regras e alertas</b><span class="fraco">Limites, prazos e avisos do sistema.</span></div></a></li>
+<li><a href="t100-auditoria.html"><span class="mini" data-ic="olho"></span><div><b>Trilha de auditoria</b><span class="fraco">Quem lançou ou mudou cada dado, e quando.</span></div></a></li>
+<li><a href="t101-lgpd.html"><span class="mini" data-ic="cadeado"></span><div><b>LGPD</b><span class="fraco">Quem consultou dados pessoais e pedidos dos titulares.</span></div></a></li><li><a href="t102-exportar.html"><span class="mini" data-ic="desce"></span><div><b>Exportar tudo</b><span class="fraco">Leve todos os dados em CSV, JSON e PDF, com termo de entrega.</span></div></a></li><li><a href="t103-api.html"><span class="mini" data-ic="chave"></span><div><b>Chaves de API</b><span class="fraco">Acesso de leitura para outros sistemas.</span></div></a></li>
+<li><a href="t84-layout-sim.html"><span class="mini" data-ic="doc"></span><div><b>Layout do SIM</b><span class="fraco">Versão do manual do TCE em uso e atualização.</span></div></a></li>
+</ul>
+</main><script>montar("t94-administracao")</script></body></html>

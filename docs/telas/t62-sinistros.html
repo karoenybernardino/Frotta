@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T62 Sinistros · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Sinistros</h1><p>Boletim de ocorrência, fotos, três orçamentos e seguro. O reparo só começa com os três orçamentos.</p></div><button class="bt des" id="novo" data-ic="mais">Registrar sinistro</button></div>
+<section class="painel"><header><h2>Sinistros</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Sinistros"><table><thead><tr><th>Código</th><th>Veículo</th><th>Data</th><th>BO</th><th>Orçamentos</th><th>Seguro</th><th>Situação</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Registrar sinistro</h2><div class="corpo grade"><div class="campo s6"><label for="vei">Veículo</label><select id="vei" required><option value="">Escolha</option></select></div><div class="campo s6"><label for="dia">Data</label><input id="dia" type="date" required></div><div class="campo s6"><label for="bo">Boletim de ocorrência</label><input id="bo" maxlength="20" required></div><div class="campo s6"><label for="seg">Seguradora acionada</label><select id="seg"><option>Sim</option><option>Não</option></select></div><div class="campo s12"><label for="des">O que aconteceu</label><textarea id="des" rows="3" maxlength="400" required></textarea></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Registrar</button></div></form></dialog>
+</main><script>
+
+montar("t62-sinistros");const {E,BR,HJ,ST,VEIC}=FR;
+const S=[["SIN-2026-004","PNK2D07","2026-11-17","BO 2026/118833",3,"Sim"],["SIN-2026-003","OSB4C21","2026-09-02","BO 2026/090417",3,"Não"],["SIN-2026-005","RIE5A80","2026-12-04","BO 2026/121090",1,"Sim"]];
+const sit=s=>s[4]<3?ST("av","aviso","Aguardando orçamentos"):ST("ok","certo","Pronto para reparo");
+const pinta=()=>tb.innerHTML=S.map(s=>`<tr><td><b>${s[0]}</b></td><td><span class="placa">${s[1]}</span></td><td>${BR(s[2])}</td><td>${s[3]}</td><td>${s[4]} de 3</td><td>${s[5]}</td><td>${sit(s)}</td></tr>`).join("");pinta();
+vei.insertAdjacentHTML("beforeend",VEIC.map(v=>`<option value="${v[0]}">${v[0]}, ${v[1]}</option>`).join(""));novo.onclick=()=>{dlf.reset();listasProprias();dl.showModal()};
+const R={dia:v=>v>HJ?"A data não pode ser futura.":"",bo:v=>v.length>=5?"":"Informe o número do boletim.",des:v=>v.length>=20?"":"Conte o que houve em pelo menos 20 letras."};dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;S.unshift(["SIN-2026-006",vei.value,dia.value,bo.value,0,seg.value]);pinta();ok.textContent="Sinistro registrado. Peça os três orçamentos.";dl.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

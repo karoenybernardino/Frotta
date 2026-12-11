@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T08 Painel do prefeito · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>.sec{display:grid;gap:14px;padding:6px 22px 22px}.sec div{display:grid;grid-template-columns:1fr auto;gap:6px}.sec i{grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--serie2) var(--w),var(--surface-2) var(--w))}.faixa-pt{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:14px}.faixa-pt .st{margin-left:10px}.fila{list-style:none;padding:0}.fila li{padding:12px 22px;border-top:1px solid var(--border);display:grid;gap:2px}</style></head><body><main>
+
+<div class="cab"><div><h1>Frota de Serra Verde em novembro</h1><p>Valores de todas as secretarias. Os números são só para consulta.</p></div><span class="peq fraco">Atualizado em 09/12/2026</span></div>
+<dl class="nums"><div><dt>Custo da frota</dt><dd><span class="num">R$ 301.870</span><span class="fraco peq">2,4% menos que outubro</span></dd></div><div><dt>Veículos em uso</dt><dd><span class="num">52 de 64</span></dd></div><div><dt>Ociosos</dt><dd><span class="num">4</span><span class="fraco peq">sem uso há 30 dias</span></dd></div><div><dt>Alertas graves</dt><dd><span class="num">2</span></dd></div></dl>
+<section class="painel" id="sim"></section>
+
+<div class="duas"><section class="painel"><header><h2>Custo por secretaria</h2><span class="fraco peq">Novembro</span></header><div class="sec" id="sec"></div></section>
+<section class="painel"><header><h2>Alertas graves</h2></header><ul class="fila" id="fila"></ul></section></div>
+<section class="painel" aria-labelledby="pt-t"><div class="corpo faixa-pt"><div><h2 id="pt-t">Portal da Transparência <span id="pt-st"></span></h2><p class="fraco peq" id="pt-tx"></p></div><div class="linha-bt"><button class="bt min" id="pt-bt">Desligar</button><a class="bt min" id="pt-ver">Ver o portal</a><button class="bt min" id="pt-doc">Histórico</button></div><p role="status" class="so-leitor" id="pt-ok"></p></div></section>
+<dialog id="pt-d" aria-labelledby="pt-dt"><form id="pt-f" novalidate><h2 id="pt-dt">Portal da Transparência</h2><div class="corpo"><p id="pt-dp" style="margin-bottom:14px"></p><div class="campo"><label for="pt-mot">Motivo</label><input id="pt-mot" maxlength="120" required></div></div><div class="rod"><button type="button" class="bt" id="pt-nao">Cancelar</button><button class="bt pri" id="pt-sim">Confirmar</button></div></form></dialog>
+
+</main><script>
+
+portal("Painel do prefeito",[["Painel","t08-prefeito",1],["Ociosos","t19-ociosos"]]);const {ST}=FR;
+sim.innerHTML=`<header><h2>Envio ao SIM</h2>${ST("av","aviso","Faltam 21 dias")}</header><div class="corpo"><p>Novembro: 5 das 7 tabelas prontas, 6 correções pendentes. O prazo é 30 de dezembro.</p><p class="fraco peq" style="margin-top:6px">O fechamento é feito pelo gestor geral da frota.</p></div>`;
+const S=[["Educação",118400],["Saúde",94200],["Obras",63100],["Agricultura",26170]],mx=118400;
+sec.innerHTML=S.map(s=>`<div><span>${s[0]}</span><b class="num">R$ ${s[1].toLocaleString("pt-BR")}</b><i style="--w:${s[1]/mx*100}%"></i></div>`).join("");
+fila.innerHTML=[["POT3B64","Licenciamento vence em 3 dias","Educação"],["OSB4C21","Consumo passou de 100% da cota","Saúde"]].map(a=>`<li><b>${a[0]}</b><span>${a[1]}</span><span class="fraco peq">${a[2]}</span></li>`).join("");
+
+const pinta=()=>{const p=portalLe();
+ document.getElementById("pt-st").innerHTML=p.on?ST("ok","certo","Ligado"):ST("av","aviso","Desligado");
+ document.getElementById("pt-tx").textContent=p.hist[0][1].split(". Motivo")[0]+", em "+p.hist[0][0].split(" ")[0]+".";
+ document.getElementById("pt-bt").textContent=p.on?"Desligar":"Ligar"};
+const el=(i)=>document.getElementById(i);
+el("pt-ver").href=url("w01-frota");
+el("pt-bt").onclick=()=>{const on=portalLe().on;el("pt-f").reset();el("pt-mot").closest(".campo").classList.remove("com-erro");el("pt-dt").textContent=on?"Desligar o portal":"Ligar o portal";el("pt-sim").textContent=el("pt-dt").textContent;el("pt-dp").textContent=on?"A página pública sai do ar agora. Nada é apagado; ao ligar de novo, tudo volta.":"Veículos, gastos e contratos da frota ficam abertos a qualquer pessoa, sem dados pessoais.";el("pt-d").showModal()};
+el("pt-nao").onclick=()=>el("pt-d").close();
+el("pt-f").onsubmit=e=>{e.preventDefault();if(!valida(el("pt-f"),{}))return;const p=portalLe();p.on=!p.on;
+ const q=FR.BR(FR.HJ)+" "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+ p.hist.unshift([q,`${p.on?"Ligado":"Desligado"} por José Ribeiro, Prefeito. Motivo: ${el("pt-mot").value.trim()}.`]);
+ localStorage.setItem("frottaPortal",JSON.stringify(p));el("pt-d").close();pinta();el("pt-ok").textContent=p.on?"Portal ligado.":"Portal desligado."};
+el("pt-doc").onclick=()=>{const p=portalLe();verDoc("decisao-portal-transparencia.pdf",{titulo:"Portal da Transparência da frota",sub:p.on?"Situação atual: ligado":"Situação atual: desligado",hist:p.hist,assinaturas:["José Ribeiro, Prefeito. Assinado com a senha do sistema."]})};
+pinta();
+</script></body></html>

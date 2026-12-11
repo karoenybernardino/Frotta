@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M14 Posto: conta · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cart"><b id="nm"></b><span class="peq fraco" id="cd"></span><a class="bt min" href="t03-recuperar-senha.html">Trocar senha</a></div>
+<section id="so-g"><div class="cart"><b>Contrato 014/2026</b><dl class="dd"><dt>Diesel S10</dt><dd>R$ 6,59 por litro</dd><dt>Gasolina comum</dt><dd>R$ 6,19 por litro</dd><dt>Vence em</dt><dd>31/12/2026</dd></dl><div class="par"><span>Saldo do contrato</span><b>R$ 402.000,00</b></div></div>
+<h2>Frentistas</h2><ul class="lista" id="ls"></ul>
+<form id="f" novalidate class="grande cart"><div class="campo"><label for="fn">Nome do novo frentista</label><input id="fn" maxlength="60" required></div><div class="campo"><label for="fm">E-mail dele ou dela</label><input id="fm" type="email" required></div><button class="bt">Cadastrar frentista</button></form><p class="peq" id="ok" role="status"></p></section>
+<div class="cart"><b>Ajuda</b><span>Prefeitura de Serra Verde, setor de transportes: (88) 3500-1200</span></div>
+<a class="bt" href="m01-entrar.html">Sair</a>
+</main><script>
+const g=postoPapel()==="gerente";app(g?"Meu posto":"Minha conta","posto-conta");
+const eu=postoQuem();nm.textContent=eu[0]+(g?", gerente":", frentista");cd.textContent="Código de acesso "+eu[1];document.getElementById("so-g").hidden=!g;
+const F=[["Lia Costa","SVE-9027",true],["Davi Nunes","SVE-9031",true]];
+const pinta=()=>ls.innerHTML=F.map((x,i)=>`<li class="cart"><div class="par"><b>${FR.E(x[0])}</b>${x[2]?FR.ST("ok","certo","Ativo"):FR.ST("er","x","Bloqueado")}</div><div class="par"><span class="peq fraco">Código ${x[1]}</span><button class="bt min" data-i="${i}" aria-label="${x[2]?"Bloquear":"Desbloquear"} ${FR.E(x[0])}">${x[2]?"Bloquear":"Desbloquear"}</button></div></li>`).join("");
+pinta();ls.onclick=e=>{const b=e.target.closest("[data-i]");if(b){const x=F[+b.dataset.i];x[2]=!x[2];pinta();ok.textContent=`${x[0]} ${x[2]?"desbloqueado":"bloqueado"}. Registrado.`}};
+const R={fm:v=>/^\S+@\S+\.\S+$/.test(v)?"":"Confira o e-mail."};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;const c=novoCodigo("SVE",F.map(x=>x[1]));F.push([fn.value,c,true]);pinta();ok.textContent=`Convite enviado. Código de acesso: ${c}.`;f.reset()};
+</script></body></html>

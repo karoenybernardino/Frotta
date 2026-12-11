@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E10 Comunicados · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script><script src="equipe.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Comunicados</h1><p>Avisos para os clientes: manutenção programada, novidade do sistema, mudança do SIM. Chegam na Caixa de entrada de quem recebe.</p></div><button class="bt des" id="novo">Novo comunicado</button></div>
+<section class="painel"><header><h2>Enviados</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Comunicados"><table><thead><tr><th>Data</th><th>Título</th><th>Tipo</th><th>Para</th><th>Lido por</th><th><span class="so-leitor">Ações</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dc" aria-labelledby="dct"><form id="dcf" novalidate><h2 id="dct">Novo comunicado</h2><div class="corpo grade"><div class="campo s12"><label for="tit">Título</label><input id="tit" maxlength="120"  required></div><div class="campo s6"><label for="tp">Tipo</label><select id="tp"><option>Manutenção programada</option><option>Novidade do sistema</option><option>Prazo ou leiaute do SIM</option><option>Cobrança</option><option>Outro</option></select></div><div class="campo s6"><label for="para">Para quem</label><select id="para"><option>Todos os clientes ativos</option><option>Prefeitura de Serra Verde</option><option>Câmara de Serra Verde</option><option>Prefeitura de Lagoa Nova</option></select></div><div class="campo s12"><label for="msg">Mensagem</label><textarea id="msg" rows="5" maxlength="1500" required></textarea></div></div><div class="rod"><button type="button" class="bt" data-fecha="dc">Cancelar</button><button class="bt pri">Enviar</button></div></form></dialog>
+</main><script>
+navEquipe("e10-comunicados");const {E}=FR;
+const L=[["08/12/2026","Manutenção no domingo, das 6h às 8h","Manutenção programada","Todos os clientes ativos","5 de 6","O sistema fica fora do ar no domingo, 13/12, das 6h às 8h."],["20/11/2026","Prazo do SIM de novembro: 30/12","Prazo ou leiaute do SIM","Todos os clientes ativos","6 de 6","Feche o mês até 30/12."]];
+const pinta=()=>tb.innerHTML=L.map((l,i)=>`<tr><td>${l[0]}</td><td><b>${E(l[1])}</b></td><td>${l[2]}</td><td>${l[3]}</td><td>${l[4]}</td><td><button class="bt min" data-v="${i}" aria-label="Ver ${E(l[1])}">Ver</button></td></tr>`).join("");
+pinta();novo.onclick=()=>{dcf.reset();listasProprias();dc.showModal()};
+tb.onclick=e=>{const v=e.target.closest("[data-v]");if(!v)return;const l=L[+v.dataset.v];verDoc("comunicado.pdf",{empresa:["FROTTA","informado no contrato"],titulo:l[1],sub:`${l[2]}. Para: ${l[3]}. ${l[0]}.`,texto:l[5]})};
+const R={msg:v=>v.length>=20?"":"Escreva pelo menos 20 letras."};
+document.querySelectorAll("dialog form").forEach(x=>x.addEventListener("input",e=>{if(e.target.closest(".com-erro"))confere(e.target,R)}));
+dcf.onsubmit=e=>{e.preventDefault();if(!valida(dcf,R))return;L.unshift(["11/12/2026",tit.value,tp.value,para.value,"0",msg.value]);pinta();ok.textContent=`Comunicado enviado para: ${para.value}.`;dc.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

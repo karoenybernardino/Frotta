@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T82 Arquivos gerados · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>
+.mes>header{border-bottom:1px solid var(--border)}.mes .id{display:grid;gap:2px}
+.mes td{height:44px}
+</style></head><body><main>
+<div class="cab"><div><h1>Arquivos gerados</h1><p>O FROTTA entrega os arquivos da frota. A contabilidade junta à remessa do mês e envia pelo SIMWEB.</p></div><div class="acoes"><a class="bt" href="t83-correcao.html">Corrigir dado já enviado</a><a class="bt" href="t80-fechamento.html" data-ic="esq">Fechamento do mês</a></div></div>
+<p class="peq fraco" id="ok" role="status"></p>
+<div id="meses" style="display:grid;gap:24px"></div>
+</main>
+<dialog id="dlg" aria-labelledby="dt" style="max-width:520px"><form id="f" novalidate><h2 id="dt">Registrar a entrega</h2><div class="corpo grade">
+ <p class="s12 fraco" id="dm"></p>
+ <div class="campo s12"><label for="quem">Quem recebeu na contabilidade</label><input id="quem" required></div>
+ <div class="campo s12"><label for="data">Data da entrega</label><input id="data" type="date" required></div>
+</div><div class="rod"><button type="button" class="bt" id="canc">Cancelar</button><button class="bt pri">Registrar</button></div></form></dialog>
+<script>
+montar("t80-fechamento");
+const HOJE="2026-12-09",br=d=>d.split("-").reverse().join("/");
+const ARQ=[["VM","989","Veículos municipais"],["VL","990","Veículos locados"],["VC","991","Cedidos por terceiros"],["DV","992","Destinação"],["BV","993","Baixa na destinação"],["CV","994","Abastecimento"],["CM","995","Manutenção"]];
+const M=[{m:"Outubro de 2026",a:"202610",ger:"2026-11-28",hora:"14:32",quem:"Marta Alves",ent:null,n:[1,0,0,2,0,741,41]},
+ {m:"Setembro de 2026",a:"202609",ger:"2026-10-28",hora:"10:05",quem:"Marta Alves",ent:["2026-10-29","Paulo Nunes"],n:[0,1,0,0,1,728,37]},
+ {m:"Agosto de 2026",a:"202608",ger:"2026-09-27",hora:"16:40",quem:"Marta Alves",ent:["2026-09-28","Paulo Nunes"],n:[3,0,1,3,0,715,44]}];
+const arquivos=r=>`<div class="rolar" tabindex="0" role="region" aria-label="Arquivos de ${r.m}"><table><thead><tr><th>Arquivo</th><th>Tabela</th><th class="n">Registros</th><th>Validação</th></tr></thead><tbody>${ARQ.map((x,i)=>r.n[i]?`<tr><td><b>${x[0]}${r.a}.VCL</b></td><td>${x[1]} ${x[2]}</td><td class="n">${r.n[i].toLocaleString("pt-BR")}</td><td><span class="st ok">${ic("certo","p")}Sem erro</span></td></tr>`:`<tr><td class="fraco">${x[0]}${r.a}.VCL</td><td class="fraco">${x[1]} ${x[2]}</td><td class="n fraco">0</td><td class="fraco">Nada no mês: o arquivo não foi gerado</td></tr>`).join("")}</tbody></table></div>`;
+function pinta(){meses.innerHTML=M.map((r,i)=>`<section class="painel mes"><header><div class="id"><h2>${r.m}</h2><span class="fraco peq">Gerado em ${br(r.ger)} às ${r.hora} por ${r.quem}</span></div><div class="acoes">${r.ent?`<span class="st ok">${ic("certo","p")}Entregue em ${br(r.ent[0])} a ${r.ent[1]}</span>`:`<span class="st av">${ic("aviso","p")}Falta registrar a entrega</span><button class="bt min" data-reg="${i}">Registrar entrega</button>`}<button class="bt min" data-bx="frota-sim-${r.a}.zip" data-ic="desce">Baixar .zip</button><button class="bt min" data-bx="conferencia-${r.a}.pdf" data-ic="doc">Relatório de conferência</button></div></header>${arquivos(r)}</section>`).join("");
+ meses.querySelectorAll("[data-ic]").forEach(e=>e.insertAdjacentHTML("afterbegin",ic(e.dataset.ic,"p")))}
+let atual=0;
+meses.onclick=e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.bx){ok.textContent=`Baixando ${b.dataset.bx} (simulado neste quadro).`}
+ if(b.dataset.reg){atual=+b.dataset.reg;dm.textContent=`Remessa de ${M[atual].m}, gerada em ${br(M[atual].ger)}.`;data.min=M[atual].ger;data.max=HOJE;dlg.showModal()}};
+const R={data:v=>v<M[atual].ger?"A entrega não pode ser antes de gerar os arquivos.":v>HOJE?"A data não pode ser no futuro.":""};
+canc.onclick=()=>dlg.close();f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;M[atual].ent=[data.value,quem.value];ok.textContent=`Entrega de ${M[atual].m} registrada.`;f.reset();dlg.close();pinta()};
+pinta();
+</script></body></html>

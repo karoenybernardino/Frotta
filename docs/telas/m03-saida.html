@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M03 Iniciar saída · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>main>section{display:grid;gap:12px}.cart{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:16px;display:grid;gap:8px}.cart b{font-weight:600}.lista{list-style:none;padding:0;display:grid;gap:10px}</style></head><body><main>
+
+<section><form id="f" novalidate class="grande"><div class="campo"><label for="hod">Hodômetro (km)</label><input id="hod" inputmode="numeric" required><span class="dica">Último registro: 84.910 km.</span></div>
+<div class="foto" id="fh" style="aspect-ratio:16/9;border-radius:12px;background:var(--surface-2);border:1px dashed var(--border-forte);display:grid;place-items:center;text-align:center;padding:8px"><span class="fraco peq">Foto do painel</span></div><button type="button" class="bt" id="bf" data-ic="chave">Tirar foto do painel</button><p class="peq" style="color:var(--erro)" id="e-foto" role="alert"></p>
+<fieldset class="grande"><legend>Vistoria</legend><label class="op"><input type="checkbox" name="c">Pneus e luzes em ordem</label><label class="op"><input type="checkbox" name="c">Óleo e água conferidos</label><label class="op"><input type="checkbox" name="c">Sem avarias novas</label><label class="op"><input type="checkbox" name="c">Documentos no veículo</label></fieldset><p class="peq" style="color:var(--erro)" id="e-chk" role="alert"></p>
+<button class="bt pri">Iniciar saída</button></form></section>
+</main><script>
+
+app("Iniciar saída","hoje","m02-hoje");let foto=false;
+bf.onclick=()=>{foto=true;fh.innerHTML='<b>Foto do painel tirada</b><span class="peq fraco">09/12/2026 08:02</span>';e1.textContent=""};const e1=document.getElementById("e-foto"),e2=document.getElementById("e-chk");
+const R={hod:v=>!/^\d{1,7}$/.test(v)?"Só números.":+v<84910?"O hodômetro não pode ser menor que o último registro (84.910).":""};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R);e2.textContent=""};
+f.onsubmit=e=>{e.preventDefault();let ok=valida(f,R);if(!foto){e1.textContent="Tire a foto do painel.";ok=false}if(f.querySelectorAll("[name=c]:checked").length<4){e2.textContent="Marque os quatro itens da vistoria.";ok=false}if(ok)location.href=url("m04-viagem")};
+document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))});
+</script></body></html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T120 Baixa do patrimônio e leilão · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Baixa do patrimônio e leilão</h1><p>Do laudo ao leilão, com os anexos de cada etapa. Cada etapa só abre depois da anterior.</p></div></div>
+<section class="painel"><header><h2>Processos</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Processos"><table><thead><tr><th>Veículo</th><th>Laudo</th><th>Avaliação</th><th>Leilão</th><th>Anexos</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Concluir etapa</h2><div class="corpo grade"><p class="s12" id="dm"></p><div class="campo s12" id="gv"><label for="vl">Valor (R$)</label><input id="vl" inputmode="decimal"></div><div class="campo s12"><label for="anx">Anexo</label><input id="anx" maxlength="40" required placeholder="Nome do arquivo (PDF)"></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Concluir etapa</button></div></form></dialog>
+</main><script>
+
+montar("t120-leilao");const {E,ST}=FR;
+const ET=["Laudo","Avaliação","Leilão"];
+const PX=[["LZP4F72","Caminhão Ford Cargo",[1,1,0],["laudo-0412.pdf","aval-0412.pdf"]],["KMR9G33","Fiat Strada",[1,0,0],["laudo-0388.pdf"]],["Sem placa","Trator Massey 275",[0,0,0],[]]];let at=0;
+const cel=(p,i)=>p[2][i]?ST("ok","certo","Feito"):(i===0||p[2][i-1])?ST("av","aviso","A fazer"):ST("ne","aviso","Aguarda");
+function pinta(){tb.innerHTML=PX.map((p,i)=>{const n=p[2].indexOf(0);return `<tr><td>${p[0].startsWith("Sem")?"":`<span class="placa">${p[0]}</span> `}${E(p[1])}</td>${[0,1,2].map(k=>`<td>${cel(p,k)}</td>`).join("")}<td>${p[3].length}</td><td>${n<0?"":`<button class="bt min" data-i="${i}">Concluir ${ET[n].toLowerCase()}</button>`}</td></tr>`}).join("")}
+pinta();tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;at=+b.dataset.i;const n=PX[at][2].indexOf(0);dm.textContent=`${PX[at][1]}: ${ET[n]}.`;gv.hidden=n===0;vl.required=n>0;dlf.reset();dl.showModal()};
+const R={vl:v=>dlf.dataset.n!=="0"&&!/^\d+(,\d{1,2})?$/.test(v)?"Informe o valor, como 18500,00.":"",anx:v=>/\.pdf$/i.test(v)?"":"O anexo precisa ser um PDF."};dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlf.onsubmit=e=>{e.preventDefault();const n=PX[at][2].indexOf(0);dlf.dataset.n=n;if(!valida(dlf,R))return;PX[at][2][n]=1;PX[at][3].push(anx.value);pinta();ok.textContent=`${ET[n]} concluído.`+(n===2?" Processo encerrado, o veículo sai do patrimônio.":"");dl.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

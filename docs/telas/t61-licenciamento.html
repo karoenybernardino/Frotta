@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T61 Licenciamento e seguro · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Licenciamento e seguro</h1><p>Vencimentos de cada veículo. O alerta vem 30, 15 e 5 dias antes.</p></div></div>
+<section class="painel"><header><h2>Vencimentos</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Vencimentos"><table><thead><tr><th>Veículo</th><th>Documento</th><th>Vence em</th><th>Situação</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Registrar renovação</h2><div class="corpo grade"><p class="s12" id="dm"></p><div class="campo s6"><label for="nv">Novo vencimento</label><input id="nv" type="date" required></div><div class="campo s6"><label for="cmp">Comprovante</label><input id="cmp" maxlength="30" required placeholder="Nº do recibo"></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Registrar</button></div></form></dialog>
+</main><script>
+
+montar("t61-licenciamento");const {BR,ST,dif}=FR;
+const L=[["POT3B64","Licenciamento 2026","2026-12-12"],["PNK2D07","Seguro","2027-01-20"],["OSB4C21","Licenciamento 2026","2026-12-31"],["NQV7H18","Seguro","2026-12-05"],["HXA9F55","Licenciamento 2026","2027-02-10"],["RIE5A80","Seguro","2027-03-01"]].sort((a,b)=>a[2]<b[2]?-1:1);let at=0;
+const sit=d=>d<0?ST("er","x",`Venceu há ${-d} dias`):d<=5?ST("er","aviso",`Vence em ${d} dias`):d<=30?ST("av","aviso",`Vence em ${d} dias`):ST("ok","certo","Em dia");
+function pinta(){tb.innerHTML=L.map((l,i)=>`<tr><td><span class="placa">${l[0]}</span></td><td>${l[1]}</td><td>${BR(l[2])}</td><td>${sit(dif(l[2]))}</td><td><button class="bt min" data-i="${i}">Renovar</button></td></tr>`).join("")}
+pinta();tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;at=+b.dataset.i;dm.textContent=`${L[at][0]}, ${L[at][1]}. Vence em ${BR(L[at][2])}.`;dlf.reset();dl.showModal()};
+const R={nv:v=>v>L[at][2]?"":"O novo vencimento precisa ser depois do atual.",cmp:v=>v.length>=3?"":"Informe o número do comprovante."};dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;L[at][2]=nv.value;L.sort((a,b)=>a[2]<b[2]?-1:1);pinta();ok.textContent="Renovação registrada.";dl.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

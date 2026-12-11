@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T67 Saída e transferência · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+
+<div class="cab"><div><h1>Saída e transferência</h1><p>Abastece um veículo com o combustível do tanque ou passa litros de um tanque para outro.</p></div><a class="bt" href="t65-tanques.html">Cancelar</a></div>
+<section class="painel" id="pn"><form class="corpo" style="padding-top:20px" id="f" novalidate><fieldset><legend>O movimento</legend><div class="grade">
+ <div class="campo s4"><label for="tipo">O que fazer</label><select id="tipo"><option value="v">Abastecer um veículo</option><option value="t">Transferir para outro tanque</option></select></div>
+ <div class="campo s4"><label for="tq">Tanque de saída</label><select id="tq" required><option value="">Escolha</option></select><span class="dica" id="td"></span></div>
+ <div class="campo s4"><label for="lit">Litros</label><input id="lit" inputmode="numeric" required></div>
+ <div class="campo s6" id="gv"><label for="vei">Veículo</label><select id="vei"><option value="">Escolha</option></select></div>
+ <div class="campo s6" id="gh"><label for="hod">Hodômetro (km)</label><input id="hod" inputmode="numeric"></div>
+ <div class="campo s6" id="gd" hidden><label for="dest">Tanque de destino</label><select id="dest"><option value="">Escolha</option></select></div>
+ <div class="campo s6"><label for="resp">Quem fez</label><input id="resp" value="Raimundo Lopes" required></div>
+</div></fieldset>
+<div class="acoes" style="justify-content:flex-end;align-items:center;margin-top:22px"><span class="peq fraco" id="msg" role="status"></span><button class="bt pri">Registrar</button></div></form></section>
+<section class="painel" id="fim" hidden><div class="fim"><span data-ic="certo"></span><h2 id="fimt" tabindex="-1"></h2><p class="fraco" id="fimp"></p><a class="bt des" href="t65-tanques.html">Ver tanques</a></div></section>
+
+</main><script>
+
+montar("t65-tanques");const {TANQ,VEIC}=FR;
+tq.insertAdjacentHTML("beforeend",TANQ.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join(""));
+const comb=()=>tq.value?(TANQ[+tq.value][0].startsWith("Diesel")?"Diesel":"Gasolina"):"";
+const vopts=()=>'<option value="">Escolha</option>'+VEIC.filter(v=>!comb()||v[4]===comb()).map(v=>`<option value="${v[0]}">${v[0]}, ${v[1]}</option>`).join("");
+const dopts=()=>'<option value="">Escolha</option>'+TANQ.map((t,i)=>`<option value="${i}"${String(i)===tq.value?" disabled":""}>${t[0]}</option>`).join("");
+vei.innerHTML=vopts();dest.innerHTML=dopts();listasProprias();
+const ajusta=()=>{const t=tipo.value==="t";gv.hidden=gh.hidden=t;gd.hidden=!t;vei.required=hod.required=!t;dest.required=t;td.textContent=tq.value?`Saldo ${TANQ[+tq.value][2].toLocaleString("pt-BR")} L.`:""};
+const R={lit:v=>!/^\d+$/.test(v)||+v<1?"Informe os litros, só números.":tq.value&&+v>TANQ[+tq.value][2]?`O tanque só tem ${TANQ[+tq.value][2].toLocaleString("pt-BR")} L.`:"",hod:v=>/^\d{1,7}$/.test(v)?"":"Só números.",dest:v=>v===tq.value?"O destino precisa ser outro tanque.":TANQ[+v][0].split(" ")[0]!==TANQ[+tq.value][0].split(" ")[0]?"Só dá para transferir entre tanques do mesmo combustível.":""};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R);if(e.target.id==="tq"){vei.innerHTML=vopts();dest.innerHTML=dopts();listasProprias();if(lit.value)confere(lit,R)}ajusta()};ajusta();
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R)){msg.textContent="Corrija o que está em vermelho.";return}pn.hidden=true;fim.hidden=false;fimt.textContent="Movimento registrado";fimp.textContent=tipo.value==="t"?`${lit.value} L passaram para ${TANQ[+dest.value][0]}.`:`${lit.value} L de ${TANQ[+tq.value][0]} para ${vei.value}. Este abastecimento também vai para o SIM, como tanque próprio.`;fimt.focus();document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))})};
+
+</script></body></html>

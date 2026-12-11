@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T97 Usuários e perfis · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Usuários e perfis</h1><p>Quem entra no sistema e o que cada um pode fazer. O segundo fator (código no celular) vale para todos.</p></div><button class="bt des" id="novo" data-ic="mais">Novo usuário</button></div>
+<section class="painel"><header><h2>Usuários</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Usuários"><table><thead><tr><th>Nome</th><th>Código de acesso</th><th>Perfil</th><th>Secretaria</th><th>Segundo fator</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate><h2 id="dt">Novo usuário</h2><div class="corpo grade">
+ <div class="campo s12"><label for="nome">Nome</label><input id="nome" maxlength="60" required></div>
+ <div class="campo s6"><label for="email">E-mail</label><input id="email" type="email" required></div>
+ <div class="campo s6"><label for="cpf">CPF</label><input id="cpf" inputmode="numeric" required></div>
+ <div class="campo s6"><label for="perfil">Perfil</label><select id="perfil" required><option value="">Escolha</option><option>Gestor geral da frota</option><option>Responsável pelo transporte</option><option>Fiscal do contrato</option><option>Solicitante</option><option>Guarda da garagem</option><option>Controle interno</option><option>Prefeito</option><option>Administrador</option></select></div>
+ <div class="campo s6"><label for="sec">Secretaria</label><select id="sec" required><option value="">Escolha</option><option>Todas</option><option>Saúde</option><option>Educação</option><option>Obras</option><option>Administração</option></select></div>
+ <label class="op s12"><input type="checkbox" id="cond">Também é condutor cadastrado</label>
+ <p class="s12 fraco peq">O sistema cria o código de acesso. Ele vai no convite por e-mail, com o link para criar a senha. No primeiro acesso a pessoa liga o segundo fator.</p>
+</div><div class="rod"><button type="button" class="bt" id="canc">Cancelar</button><button class="bt pri">Enviar convite</button></div></form></dialog>
+<script>
+montar("t94-administracao");
+const U=[["Marta Alves","Gestor geral da frota","Todas","ok"],["Paulo Nunes","Fiscal do contrato","Administração","ok"],["Raimundo Lopes","Responsável pelo transporte","Saúde","ok"],["Cláudia Rocha","Controle interno","Todas","ok"],["Helena Barros","Prefeito","Todas","ok"],["José Almeida","Guarda da garagem","Administração","av"]];
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fator=s=>s==="ok"?`<span class="st ok">${ic("certo","p")}Ligado</span>`:`<span class="st av">${ic("aviso","p")}Falta ligar</span>`;
+function pinta(){tb.innerHTML=U.map((u,i)=>`<tr><td>${esc(u[0])}</td><td><b>${u[4]||=["SVE-4821","SVE-2290","SVE-6173","SVE-8452","SVE-1065","SVE-3748"][i]}</b></td><td>${u[1]}</td><td>${u[2]}</td><td>${fator(u[3])}</td></tr>`).join("")}pinta();
+novo.onclick=()=>dlg.showModal();canc.onclick=()=>dlg.close();
+const R={cpf:v=>v.replace(/\D/g,"").length===11?"":"O CPF tem 11 números.",email:v=>/^\S+@\S+\.\S+$/.test(v)?"":"Digite um e-mail válido, como nome@orgao.ce.gov.br.",
+ perfil:v=>v==="Guarda da garagem"&&cond.checked?"Quem guarda e entrega os veículos não pode ser condutor. Escolha outro perfil ou desmarque a opção.":""};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+cond.onchange=()=>perfil.value&&confere(perfil,R);
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;const c=novoCodigo("SVE",U.map(u=>u[4]));U.push([nome.value,perfil.value,sec.value,"av",c]);pinta();ok.textContent=`Convite enviado. Código de acesso: ${c}.`;f.reset();dlg.close()};
+</script></body></html>

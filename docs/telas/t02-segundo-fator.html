@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T02 Segundo fator · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body>
+<main class="tela">
+  <div class="marca"><h1 class="so-leitor">Confirmar acesso</h1>
+    <img class="claro-logo" src="../../marca/logo/frotta-logo.svg" alt="FROTTA"><img class="escuro-logo" src="../../marca/logo/frotta-logo-negativo.svg" alt="FROTTA">
+    <p>Mais uma etapa para proteger os dados da frota.</p></div>
+  <form id="f" novalidate>
+    <h2>Confirme que é você</h2>
+    <p class="fraco">Enviamos um código de 6 números por mensagem para o celular que termina em <b>42</b>.</p>
+    <div class="campo"><label for="cod">Código</label><input id="cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="000000"></div>
+    <button class="bt des" id="ok">Confirmar</button>
+    <div class="linha peq"><button type="button" class="bt min" id="re" disabled>Enviar outro código</button><span class="fraco" id="rt" role="status"></span></div>
+    <p class="peq fraco">Perdeu o celular? Fale com o administrador do sistema. Neste quadro, o código certo é 123456.</p>
+  </form>
+  <button class="redondo" id="tema" aria-label="Trocar tema"></button>
+</main>
+<script>
+document.getElementById("tema").innerHTML=ic("lua");ligarTema();
+let erros=0,seg=30;const intervalo=setInterval(()=>{seg--;rt.textContent=seg>0?`Novo código em ${seg}s`:"";re.disabled=seg>0;if(seg<=0)clearInterval(intervalo)},1000);rt.textContent="Novo código em 30s";
+const R={cod:v=>/^\d{6}$/.test(v)?(v==="123456"?"":"Código incorreto. Confira o número da mensagem e tente de novo."):"O código tem 6 números."};
+cod.oninput=()=>{cod.value=cod.value.replace(/\D/g,"");if(cod.closest(".com-erro"))confere(cod,R)};
+re.onclick=()=>{seg=30;re.disabled=true;erros=0;cod.disabled=false;ok.disabled=false;cod.value="";rt.textContent="Código enviado. Novo código em 30s"};
+f.onsubmit=e=>{e.preventDefault();if(!confere(cod,R)){if(/incorreto/.test(document.getElementById("e-cod").textContent)&&++erros>=3){cod.disabled=ok.disabled=true;document.getElementById("e-cod").textContent="Muitas tentativas. Peça um novo código para continuar."}return}location.href="t04-inicio.html"};
+</script></body></html>

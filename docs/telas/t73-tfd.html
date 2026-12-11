@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T73 Agenda de viagens TFD · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Agenda de viagens TFD</h1><p>Tratamento fora do domicílio: paciente, acompanhante, destino e veículo. A lista de passageiros nunca passa dos lugares do veículo.</p></div><button class="bt des" id="novo" data-ic="mais">Nova viagem</button></div>
+<section class="painel"><header><h2>Próximas viagens</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Viagens"><table><thead><tr><th>Data</th><th>Destino</th><th>Veículo</th><th>Passageiros</th><th>Situação</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Nova viagem TFD</h2><div class="corpo grade"><div class="campo s6"><label for="dia">Data</label><input id="dia" type="date" required></div><div class="campo s6"><label for="dest">Destino</label><select id="dest" required><option value="">Escolha</option><option>Fortaleza, Hospital Geral</option><option>Sobral, Santa Casa</option><option>Juazeiro do Norte</option></select></div><div class="campo s6"><label for="vei">Veículo</label><select id="vei" required><option value="">Escolha</option></select></div><div class="campo s6"><label for="pac">Pacientes</label><input id="pac" inputmode="numeric" required></div><div class="campo s6"><label for="aco">Acompanhantes</label><input id="aco" inputmode="numeric" value="0"></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Agendar</button></div></form></dialog>
+</main><script>
+
+montar("t73-tfd");const {BR,HJ,ST,VEIC}=FR;
+const V=[["2026-12-10","Fortaleza, Hospital Geral","OSB4C21",8,3],["2026-12-15","Sobral, Santa Casa","HXA9F55",3,2]];
+const pinta=()=>tb.innerHTML=V.map(v=>`<tr><td>${BR(v[0])}</td><td>${v[1]}</td><td><span class="placa">${v[2]}</span></td><td>${v[3]} pacientes e ${v[4]} acompanhantes</td><td>${ST("ok","certo","Agendada")}</td></tr>`).join("");pinta();
+vei.insertAdjacentHTML("beforeend",VEIC.filter(v=>v[3]>=4).map(v=>`<option value="${v[0]}">${v[0]}, ${v[1]} (${v[3]} lugares)</option>`).join(""));novo.onclick=()=>{dlf.reset();listasProprias();dl.showModal()};
+const N=v=>/^\d+$/.test(v);const R={dia:v=>v<HJ?"A data já passou.":"",pac:v=>!N(v)||+v<1?"Informe os pacientes, só números.":lugar()?"":"",aco:v=>N(v)?"":"Só números.",vei:v=>""};
+function lugar(){const l=VEIC.find(x=>x[0]===vei.value);return l&&(+pac.value)+(+aco.value||0)>l[3]-1?`Passageiros demais: o veículo tem ${l[3]} lugares e um é do motorista.`:""}
+R.pac=v=>!N(v)||+v<1?"Informe os pacientes, só números.":lugar();R.vei=()=>lugar();
+dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R);if(["pac","aco","vei"].includes(e.target.id)&&pac.value)confere(pac,R)};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;V.push([dia.value,dest.value,vei.value,+pac.value,+aco.value||0]);V.sort((a,b)=>a[0]<b[0]?-1:1);pinta();ok.textContent="Viagem agendada.";dl.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

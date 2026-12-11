@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T36 Reservas e agenda · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>.ag td,.ag th{min-width:110px;vertical-align:top}.ag td:first-child,.ag th:first-child{min-width:170px}.rv{display:block;width:100%;margin:0 0 4px;padding:4px 8px;border:0;border-radius:6px;background:var(--surface-2);color:var(--text);font:inherit;font-size:12px;line-height:16px;text-align:left;cursor:pointer}.rv:hover{outline:1px solid var(--border-forte)}</style></head><body><main>
+<div class="cab"><div><h1>Reservas e agenda</h1><p>Semana por veículo. Clique numa reserva para ver o documento ou cancelar. O sistema não deixa duas no mesmo horário.</p></div><button class="bt des" id="novo" data-ic="mais">Nova reserva</button></div>
+<section class="painel"><header><h2>Semana de 07 a 13 de dezembro</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Agenda da semana"><table class="ag"><thead id="th"></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dlg" aria-labelledby="dlgt"><form id="dlgf" novalidate><h2 id="dlgt">Nova reserva</h2><div class="corpo grade"><div class="s12" id="quem"></div>
+<div class="campo s12"><label for="vei">Veículo</label><select id="vei" required><option value="">Escolha</option></select></div>
+<div class="campo s4"><label for="data">Dia</label><input id="data" type="date" required></div>
+<div class="campo s4"><label for="ini">Das</label><select id="ini" required></select></div>
+<div class="campo s4"><label for="fim">Até</label><select id="fim" required></select></div>
+<div class="campo s8"><label for="cond">Motorista</label><select id="cond" required><option value="">Escolha</option></select></div>
+<div class="campo s4"><label for="pas">Passageiros</label><input id="pas" inputmode="numeric" maxlength="2" required></div>
+<div class="campo s12"><label for="dest">Destino e percurso</label><input id="dest" maxlength="120" required></div>
+<div class="campo s12"><label for="mot">Para quê</label><textarea id="mot" rows="2" maxlength="200" required></textarea></div>
+<div class="campo s12"><label for="anx">Anexos (opcional)</label><input id="anx" type="file" multiple accept=".pdf,image/*"></div></div><div class="rod"><button type="button" class="bt" data-fecha="dlg">Cancelar</button><button class="bt pri">Reservar</button></div></form></dialog><dialog id="dc" aria-labelledby="dct"><form id="dcf" novalidate><h2 id="dct">Reserva</h2><div class="corpo grade"><dl class="dd s12" id="cd"></dl>
+<div class="s12"><button type="button" class="bt min" id="cver">Ver documento</button></div>
+<div class="campo s12"><label for="cmot">Motivo do cancelamento</label><textarea id="cmot" rows="2" maxlength="200" required></textarea><span class="dica">A reserva cancelada continua no histórico, com este motivo.</span></div></div><div class="rod"><button type="button" class="bt" data-fecha="dc">Cancelar</button><button class="bt pri">Cancelar reserva</button></div></form></dialog>
+</main><script>
+montar("t36-reservas");const {E,BR,HJ,VEIC,COND,HORAS,dif}=FR;solicitante(quem);
+const DIAS=["2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13"],NOME=["seg","ter","qua","qui","sex","sáb","dom"];
+const N=(id,v,d,i,f,m,cond,pas,dest,por)=>({id,v,d,i,f,m,cond,pas,dest,por,anx:[],hist:[["07/12 10:00",`${por} fez a reserva.`]],fora:""});
+const Rv=[N("RSV-2026-0201","OSB4C21","2026-12-09","08:00","12:00","Saúde, consultas","José Ribeiro","4","Policlínica de Sobral","Cláudia Rocha"),N("RSV-2026-0202","OSB4C21","2026-12-10","07:00","09:00","Saúde, pacientes","José Ribeiro","3","Hospital Municipal","Cláudia Rocha"),N("RSV-2026-0203","NQV7H18","2026-12-10","06:30","17:30","Educação, rotas","Antônia Sousa","38","Rota Sítio Boa Vista","Raimundo Lopes"),N("RSV-2026-0204","PNK2D07","2026-12-10","07:00","11:00","Obras, coleta","Carlos Mota","2","Bairro Centro","Paulo Nunes"),N("RSV-2026-0205","HXA9F55","2026-12-11","08:00","16:00","Agricultura, visita","Marcos Pinheiro","3","Distrito de Lagoa","Paulo Nunes"),N("RSV-2026-0206","RIE5A80","2026-12-10","13:00","17:00","Assistência Social","Luzia Freitas","2","CRAS","Marta Alves")];
+const vivas=()=>Rv.filter(r=>!r.fora);
+th.innerHTML="<tr><th>Veículo</th>"+DIAS.map((d,i)=>`<th>${NOME[i]} ${d.slice(8)}</th>`).join("")+"</tr>";
+const pinta=()=>tb.innerHTML=VEIC.filter(v=>v[0]!=="POT3B64").map(v=>`<tr><td><span class="placa">${v[0]}</span><br><span class="fraco peq">${E(v[1])}</span></td>${DIAS.map(d=>`<td>${vivas().filter(r=>r.v===v[0]&&r.d===d).map(r=>`<button type="button" class="rv" data-r="${r.id}"><b>${r.i} a ${r.f}</b><br>${E(r.m)}</button>`).join("")}</td>`).join("")}</tr>`).join("");pinta();
+vei.insertAdjacentHTML("beforeend",VEIC.filter(v=>v[0]!=="POT3B64").map(v=>`<option value="${v[0]}">${v[0]}, ${v[1]}</option>`).join(""));
+cond.insertAdjacentHTML("beforeend",COND.map(c=>`<option value="${c[1]}"${dif(c[6])<0?" disabled":""}>${c[1]}, cat. ${c[5]}${dif(c[6])<0?", CNH vencida":""}</option>`).join(""));
+for(const s of [ini,fim])s.innerHTML='<option value="">Hora</option>'+HORAS.map(h=>`<option>${h}</option>`).join("");listasProprias();
+const doc=r=>verDoc(r.id+".pdf",{titulo:`Reserva de veículo ${r.id}`,sub:r.fora?"Cancelada":"Ativa",secoes:[["Reserva",[["Pedida por",r.por],["Veículo",r.v],["Quando",`${BR(r.d)}, das ${r.i} às ${r.f}`],["Motorista",r.cond],["Passageiros",r.pas],["Destino",r.dest],["Finalidade",r.m],["Anexos",r.anx.join(", ")||"Nenhum"]]]],hist:r.hist,assinaturas:[`${r.por}, assinado com a senha do FROTTA`]});
+let atual;
+tb.onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;atual=Rv.find(r=>r.id===b.dataset.r);dcf.reset();dct.textContent="Reserva "+atual.id;cd.innerHTML=[["Veículo",atual.v],["Quando",`${BR(atual.d)}, ${atual.i} a ${atual.f}`],["Motorista",atual.cond],["Destino",atual.dest],["Para quê",atual.m],["Pedida por",atual.por]].map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join("");dc.showModal()};
+cver.onclick=()=>doc(atual);
+novo.onclick=()=>{dlgf.reset();listasProprias();dlg.showModal()};
+const choque=()=>vivas().find(r=>r.v===vei.value&&r.d===data.value&&ini.value&&fim.value&&ini.value<r.f&&fim.value>r.i);
+const lugares=()=>(VEIC.find(v=>v[0]===vei.value)||[])[3];
+const R={data:v=>v<HJ?"A data não pode ser de ontem ou antes.":"",fim:v=>!ini.value||v>ini.value?(choque()?`Já reservado das ${choque().i} às ${choque().f} (${choque().m}).`:""):"O fim precisa ser depois do início.",pas:v=>!/^\d+$/.test(v)||+v<1?"Só números.":lugares()&&+v>lugares()?`O veículo leva ${lugares()}.`:"",cmot:v=>v.length>=10?"":"Escreva pelo menos 10 letras."};
+const rev=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};dlgf.oninput=e=>{rev(e);if(["ini","vei","data"].includes(e.target.id)&&fim.value)confere(fim,R)};dcf.oninput=rev;
+dlgf.onsubmit=e=>{e.preventDefault();if(!valida(dlgf,R))return;const id=`RSV-2026-0${207+Rv.length-6}`,r=N(id,vei.value,data.value,ini.value,fim.value,mot.value,cond.value,pas.value,dest.value,FR.EU.nome);r.anx=nomesArquivos(anx);r.hist=[[`${BR(HJ)} 11:05`,`${FR.EU.nome} fez a reserva.`]];Rv.push(r);pinta();ok.textContent=`Reserva feita: ${id}.`;dlg.close()};
+dcf.onsubmit=e=>{e.preventDefault();if(!valida(dcf,R))return;atual.fora=cmot.value;atual.hist.push([`${BR(HJ)} 11:05`,`Cancelada por ${FR.EU.nome}: ${cmot.value}`]);pinta();ok.textContent=`${atual.id} cancelada. O horário ficou livre.`;dc.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

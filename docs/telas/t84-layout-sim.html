@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T84 Layout do SIM · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script></head><body><main>
+<div class="cab"><div><h1>Layout do SIM</h1><p>Versão do manual em uso. Atualizar o layout muda os arquivos e as conferências, sem reprogramar o resto do sistema. Só o administrador vê esta tela.</p></div></div>
+<dl class="nums"><div><dt>Manual em uso</dt><dd><span class="num">SIM 2026</span><span class="fraco peq">Municípios</span></dd></div><div><dt>Portaria</dt><dd><span class="num">1227/2025</span><span class="fraco peq">atualizada pela 130/2026, de 02/03/2026</span></dd></div><div><dt>Tabelas de frota</dt><dd><span class="num">989 a 995</span></dd></div><div><dt>Conferido em</dt><dd><span class="num">02/12/2026</span></dd></div></dl>
+<div class="duas"><section class="painel"><header><h2>Tabelas deste layout</h2></header><div class="rolar" tabindex="0" role="region" aria-label="Tabelas do layout"><table><thead><tr><th>Tabela</th><th>Arquivo</th><th class="n">Campos</th><th>Quando envia</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section class="painel"><header><h2>Nova versão</h2></header><div class="corpo">
+ <p class="fraco peq" style="margin-bottom:12px">Quando o TCE publicar um manual novo, envie o layout. O sistema mostra o que mudou antes de ativar.</p>
+ <div class="solta" id="sol"><span class="mini" data-ic="sobe"></span><div style="flex:1;min-width:140px"><b id="solt">Arraste o layout para cá</b><br><span class="peq fraco">JSON, até 2 MB</span></div><button class="bt min" id="esc">Escolher arquivo</button></div>
+ <div id="cmp" hidden style="margin-top:16px"><div class="arq"><span class="mini" data-ic="doc"></span><div><b>layout-sim-2027.json</b> <span class="fraco peq">38 KB</span><br><span class="st ok peq" data-ic="certo">Lido sem erro</span></div><button class="bt min" id="rem">Remover</button></div>
+  <h3 style="margin:12px 0 6px">O que mudou (exemplo)</h3><ul class="trav"><li class="av"><span data-ic="aviso"></span><div><b>994: 1 campo novo</b><span class="fraco peq">Campo 22 será obrigatório a partir de 01/01/2027.</span></div></li><li class="ok"><span data-ic="certo"></span><div><b>989, 990, 991, 992, 993 e 995</b><span class="fraco peq">Sem mudança.</span></div></li></ul>
+  <form id="f" novalidate class="grade" style="margin-top:12px"><div class="campo s12"><label for="vig">Ativar a partir de</label><input id="vig" type="date" required><span class="dica">Lançamentos antes desta data continuam no layout atual.</span></div><div class="s12"><button class="bt des">Ativar nova versão</button></div></form></div>
+ <p class="peq fraco" id="msg" role="status" style="margin-top:12px"></p></div></section></div>
+</main><script>
+montar("t84-layout-sim");
+const T=[["989","VM","Veículos municipais",22,"Quando o veículo entra e quando muda dado do CRLV"],["990","VL","Veículos locados",15,"Ao celebrar o contrato de locação"],["991","VC","Cedidos por terceiros",12,"Ao firmar o termo de cessão"],["992","DV","Destinação de veículos",10,"Todo janeiro e a cada nova destinação"],["993","BV","Baixa na destinação",11,"Quando a destinação muda ou termina"],["994","CV","Controle de abastecimento",21,"Todo mês"],["995","CM","Controle de manutenção",20,"No mês da ordem de serviço"]];
+tb.innerHTML=T.map(t=>`<tr><td><b class="num">${t[0]}</b><br><span class="fraco peq">${t[2]}</span></td><td>${t[1]}AAAAMM.VCL</td><td class="n">${t[3]}</td><td class="fraco">${t[4]}</td></tr>`).join("");
+const mostra=v=>{cmp.hidden=!v;sol.hidden=v};
+esc.onclick=()=>mostra(true);rem.onclick=()=>mostra(false);
+sol.addEventListener("dragover",e=>{e.preventDefault();sol.classList.add("sobre");solt.textContent="Solte para enviar"});
+["dragleave","drop"].forEach(t=>sol.addEventListener(t,e=>{e.preventDefault();sol.classList.remove("sobre");solt.textContent="Arraste o layout para cá";if(t==="drop")mostra(true)}));
+const R={vig:v=>v<"2026-12-09"?"A data precisa ser hoje ou depois.":""};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;msg.textContent=`Nova versão ativa a partir de ${vig.value.split("-").reverse().join("/")}. A troca fica na trilha de auditoria.`;mostra(false);f.reset()};
+</script></body></html>

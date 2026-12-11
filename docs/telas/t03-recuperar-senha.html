@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T03 Recuperar senha · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>.regras{list-style:none;padding:0;display:grid;gap:6px}.regras li{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--text-muted)}.regras li[data-ok] {color:var(--sucesso)}</style></head><body>
+<main class="tela">
+  <div class="marca"><h1 class="so-leitor">Recuperar senha</h1>
+    <img class="claro-logo" src="../../marca/logo/frotta-logo.svg" alt="FROTTA"><img class="escuro-logo" src="../../marca/logo/frotta-logo-negativo.svg" alt="FROTTA">
+    <p>Esqueceu a senha? Em poucos passos você volta a entrar.</p></div>
+  <div style="justify-self:end;width:100%;max-width:440px" class="cx">
+  <form id="f1" novalidate>
+    <h2>Recuperar senha</h2>
+    <p class="fraco">Digite seu código de acesso. Se ele existir, enviamos um link para o e-mail do seu cadastro.</p>
+    <div class="campo"><label for="cod">Código de acesso</label><input id="cod" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="SVE-4821" maxlength="8" required></div>
+    <button class="bt des">Enviar link</button>
+    <div class="linha peq"><button type="button" class="bt min" id="semcod">Esqueci o código</button><a href="t01-login.html">Voltar para entrar</a></div>
+  </form>
+  <form id="f5" novalidate hidden>
+    <h2>Receber o código</h2>
+    <p class="fraco">Digite o e-mail do seu cadastro. Se ele existir, enviamos o seu código de acesso para ele.</p>
+    <div class="campo"><label for="mail">E-mail</label><input id="mail" type="email" autocomplete="email" required></div>
+    <button class="bt des">Enviar código</button>
+    <div class="linha peq"><button type="button" class="bt min" id="volta">Voltar</button></div>
+  </form>
+  <form id="f6" hidden onsubmit="return false">
+    <h2>Confira seu e-mail</h2>
+    <p class="fraco">Se o e-mail estiver cadastrado, o código de acesso chegou nele.</p>
+    <p class="peq fraco">Não chegou? Veja o spam ou fale com o administrador do sistema.</p>
+    <a class="bt des" href="t01-login.html">Ir para o login</a>
+  </form>
+  <form id="f2" novalidate hidden>
+    <h2>Confira seu e-mail</h2>
+    <p class="fraco">Se o código existir, o link chegou ao e-mail do seu cadastro. Ele vale por 30 minutos.</p>
+    <p class="peq fraco">Não chegou? Veja o spam ou fale com o administrador do sistema.</p>
+    <button type="button" class="bt des" id="abre">Abrir o link do e-mail (simulado)</button>
+  </form>
+  <form id="f3" novalidate hidden>
+    <h2>Crie uma senha nova</h2>
+    <div class="campo senha"><label for="nova">Senha nova</label><input id="nova" type="password" autocomplete="new-password" required></div>
+    <ul class="regras" id="rg" aria-label="Regras da senha"></ul>
+    <div class="campo"><label for="conf">Repita a senha</label><input id="conf" type="password" autocomplete="new-password" required></div>
+    <button class="bt des">Salvar senha</button>
+  </form>
+  <form id="f4" hidden onsubmit="return false">
+    <h2>Senha trocada</h2>
+    <p class="fraco">Pronto. Use a senha nova na próxima vez que entrar. Se não foi você, avise o administrador.</p>
+    <a class="bt des" href="t01-login.html">Ir para o login</a>
+  </form></div>
+  <button class="redondo" id="tema" aria-label="Trocar tema"></button>
+</main>
+<script>
+document.getElementById("tema").innerHTML=ic("lua");ligarTema();
+mascaraCodigo(cod);cod.addEventListener("input",()=>cod.closest(".com-erro")&&confere(cod,R));
+const mostra=n=>["f1","f2","f3","f4","f5","f6"].forEach((id,i)=>{document.getElementById(id).hidden=i!==n-1;if(i===n-1)document.getElementById(id).querySelector("input,a,button").focus()});
+const CH=[["Pelo menos 10 caracteres",v=>v.length>=10],["Uma letra maiúscula e uma minúscula",v=>/[a-z]/.test(v)&&/[A-Z]/.test(v)],["Pelo menos um número",v=>/\d/.test(v)]];
+const R={cod:codigoOk,mail:v=>/^\S+@\S+\.\S+$/.test(v)?"":"Digite um e-mail válido.",nova:v=>CH.every(c=>c[1](v))?"":"A senha ainda não cumpre as regras abaixo.",conf:v=>v===nova.value?"":"As senhas não são iguais."};
+const pinta=()=>rg.innerHTML=CH.map(c=>`<li${c[1](nova.value)?" data-ok":""}>${ic(c[1](nova.value)?"certo":"x","p")}${c[0]}</li>`).join("");pinta();
+nova.oninput=()=>{pinta();if(nova.closest(".com-erro"))confere(nova,R);if(conf.value)confere(conf,R)};conf.oninput=()=>conf.closest(".com-erro")&&confere(conf,R);
+f1.onsubmit=e=>{e.preventDefault();if(valida(f1,R))mostra(2)};abre.onclick=()=>mostra(3);semcod.onclick=()=>mostra(5);volta.onclick=()=>mostra(1);
+f5.onsubmit=e=>{e.preventDefault();if(valida(f5,R))mostra(6)};mail.oninput=()=>mail.closest(".com-erro")&&confere(mail,R);
+f3.onsubmit=e=>{e.preventDefault();if(valida(f3,R))mostra(4)};
+</script></body></html>

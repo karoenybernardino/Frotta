@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T113 Suporte · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script><script src="chat.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Suporte</h1><p>Fale ao vivo com a equipe FROTTA. Atendimento de segunda a sexta, das 8h às 18h. Só a sua entidade vê estas conversas.</p></div><button class="bt des" id="novo">Abrir chamado</button></div>
+<p class="peq" id="ok" role="status"></p>
+<div class="chat"><section class="painel"><header><h2>Seus chamados</h2></header><ul class="conv" id="cv"></ul></section><section class="painel chat-c"><header><div><h2 id="ct"></h2><span class="peq fraco" id="cs"></span></div><div class="acoes" id="ca"></div></header><div class="msgs" id="ms" role="log" aria-label="Mensagens" tabindex="0"></div><div class="corpo" id="extra"></div><form class="envio" id="fe" novalidate><label for="tx" class="so-leitor">Mensagem</label><textarea id="tx" rows="2" maxlength="1000" placeholder="Escreva a mensagem"></textarea><label class="anexar" title="Anexar arquivo"><input type="file" id="fl" aria-label="Anexar arquivo"></label><button class="bt pri">Enviar</button></form></section></div>
+<dialog id="dn" aria-labelledby="dnt"><form id="dnf" novalidate><h2 id="dnt">Abrir chamado</h2><div class="corpo grade"><div class="campo s12"><label for="as">Assunto</label><input id="as" maxlength="120"  required></div><div class="campo s6"><label for="ar">Sobre o quê</label><select id="ar"><option>Envio ao SIM</option><option>Acesso</option><option>Frota</option><option>Combustível</option><option>Manutenção</option><option>Multas</option><option>Relatórios</option><option>Outro</option></select></div><div class="campo s6"><label for="pr">Urgência</label><select id="pr"><option>Normal</option><option>Alta</option><option>Parado: ninguém consegue usar</option></select></div><div class="campo s12"><label for="desc">O que aconteceu</label><textarea id="desc" rows="4" maxlength="1000" required></textarea></div><div class="campo s12"><label for="ax">Print ou arquivo (opcional)</label><input id="ax" type="file"></div></div><div class="rod"><button type="button" class="bt" data-fecha="dn">Cancelar</button><button class="bt pri">Abrir chamado</button></div></form></dialog>
+</main><script>
+montar("t113-suporte");const {E}=FR;const meus=()=>chatLe().filter(c=>c.cliente==="serra-verde");let at=meus()[0]?.id;
+function pinta(){const l=meus(),c=l.find(x=>x.id===at)||l[0];if(!c)return;at=c.id;
+ cv.innerHTML=l.map(x=>`<li><button data-s="${x.id}" aria-pressed="${x.id===at}"><b>${E(x.assunto)}</b><span>${x.id} · ${E(x.quem)}</span><small>${x.sit==="Encerrado"?"Encerrado":x.msgs.at(-1).de==="equipe"?"A equipe respondeu":"Aguardando a equipe"}</small></button></li>`).join("");
+ ct.textContent=c.assunto;cs.textContent=`${c.id} · aberto em ${c.aberto} · atendente: ${c.resp==="Sem responsável"?"ainda na fila":c.resp}`;
+ const fim=c.sit==="Encerrado";ca.innerHTML=fim?`<button class="bt min" id="reab">Reabrir</button>`:"";
+ extra.innerHTML=c.acesso.startsWith("Aguardando")?`<div class="faixa"><div><b>A equipe FROTTA pede para entrar no sistema da sua entidade</b><br><span class="peq">${E(c.acesso)}. O acesso acaba sozinho e tudo o que for visto fica registrado.</span></div><button class="bt min" id="nega">Negar</button><button class="bt min pri" id="libera">Autorizar</button></div>`:c.acesso?`<div class="faixa ok"><div><b>Acesso ao ambiente: ${E(c.acesso)}</b></div><button class="bt min" id="corta">Encerrar acesso</button></div>`:"";
+ ms.innerHTML=chatBolhas(c,"cliente");ms.scrollTop=ms.scrollHeight;fe.hidden=fim}
+listasProprias();pinta();chatOuve(pinta);
+const diz=(texto,fazer)=>{chatMuda(at,c=>{fazer?.(c);c.msgs.push({de:"sistema",hora:chatHora(),texto})});pinta()};
+document.querySelector("main").addEventListener("click",e=>{const s=e.target.closest("[data-s]"),b=e.target.closest("button");
+ if(s){at=s.dataset.s;pinta()}else if(b?.id==="libera")diz("Marta Alves autorizou o acesso da equipe FROTTA.",c=>c.acesso=c.acesso.replace("Aguardando autorização","Autorizado"));
+ else if(b?.id==="nega")diz("Marta Alves negou o acesso.",c=>c.acesso="");else if(b?.id==="corta")diz("Marta Alves encerrou o acesso da equipe.",c=>c.acesso="");
+ else if(b?.id==="reab")diz("Chamado reaberto pelo cliente.",c=>c.sit="Aberto")});
+fe.onsubmit=e=>{e.preventDefault();const t=tx.value.trim(),a=nomesArquivos(fl)[0];if(!t&&!a){tx.focus();return}chatMuda(at,c=>c.msgs.push({de:"cliente",nome:"Marta Alves",hora:chatHora(),texto:t,anexo:a}));fe.reset();pinta()};
+tx.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();fe.requestSubmit()}};
+novo.onclick=()=>{dnf.reset();listasProprias();dn.showModal()};
+const R={desc:v=>v.length>=10?"":"Conte em pelo menos 10 letras."};
+document.querySelectorAll("dialog form").forEach(x=>x.addEventListener("input",e=>{if(e.target.closest(".com-erro"))confere(e.target,R)}));
+dnf.onsubmit=e=>{e.preventDefault();if(!valida(dnf,R))return;const l=chatLe(),id="SUP-"+String(Math.max(...l.map(c=>+c.id.slice(4)))+1).padStart(4,"0");
+ l.unshift({id,cliente:"serra-verde",entidade:"Prefeitura de Serra Verde",quem:"Marta Alves",assunto:document.getElementById("as").value,area:ar.value,prio:pr.value,sit:"Aberto",resp:"Sem responsável",aberto:"11/12/2026 "+chatHora(),acesso:"",msgs:[{de:"cliente",nome:"Marta Alves",hora:chatHora(),texto:desc.value,anexo:nomesArquivos(ax)[0]}]});
+ chatGrava(l);at=id;pinta();ok.textContent=`Chamado ${id} aberto.`;dn.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

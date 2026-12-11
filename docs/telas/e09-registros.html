@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E09 Registros · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script><script src="equipe.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Registros</h1><p>Tudo o que a equipe fez, com quem, quando e em qual cliente. Ninguém apaga nem altera.</p></div><button class="bt" id="csv">Baixar CSV</button></div>
+<p class="peq" id="ok" role="status"></p>
+<section class="painel"><header><h2>Linha do tempo</h2></header><div class="filtros"><div class="campo" style="min-width:240px"><label for="fc" class="so-leitor">Cliente</label><select id="fc"><option value="">Todos os clientes</option></select></div><div class="campo" style="min-width:220px"><label for="ft" class="so-leitor">Tipo</label><select id="ft"><option value="">Todos os tipos</option><option>Acesso ao ambiente</option><option>Usuários</option><option>Módulos</option><option>Contrato</option><option>Suporte</option></select></div></div><div class="rolar" tabindex="0" role="region" aria-label="Registros"><table><thead><tr><th>Quando</th><th>Quem</th><th>Cliente</th><th>Tipo</th><th>O que foi feito</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+</main><script>
+navEquipe("e09-registros");const {E}=FR;
+const L=[["11/12 08:31","Rafael Lima","Prefeitura de Serra Verde","Suporte","Respondeu o chamado SUP-0044."],["10/12 17:05","Karina Prado","Prefeitura de Lagoa Nova","Contrato","Anexou o contrato 058/2026."],["10/12 16:40","Karina Prado","Prefeitura de Lagoa Nova","Usuários","Convidou o primeiro administrador."],["09/12 14:12","Bianca Torres","Prefeitura de Serra Verde","Acesso ao ambiente","Entrou com autorização de Marta Alves por 1 hora. Abriu 3 telas de combustível."],["01/12 09:00","Karina Prado","Prefeitura de Lagoa Nova","Módulos","Ligou Combustível e Multas e sinistros."],["02/11 10:15","Karina Prado","Prefeitura de Alto do Vale","Usuários","Bloqueou os acessos: contrato vencido."]];
+fc.insertAdjacentHTML("beforeend",[...new Set(L.map(l=>l[2]))].map(c=>`<option>${c}</option>`).join(""));
+const pinta=()=>tb.innerHTML=L.filter(l=>(!fc.value||l[2]===fc.value)&&(!ft.value||l[3]===ft.value)).map(l=>"<tr>"+l.map(x=>`<td>${E(x)}</td>`).join("")+"</tr>").join("")||`<tr><td colspan="5">Nada com esse filtro.</td></tr>`;
+listasProprias();pinta();fc.onchange=ft.onchange=pinta;csv.onclick=()=>ok.textContent="Arquivo CSV baixado (simulado).";
+</script></body></html>

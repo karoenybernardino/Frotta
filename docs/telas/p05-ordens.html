@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P05 Ordens autorizadas e conclusão · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Ordens autorizadas</h1><p>Serviços que a Prefeitura autorizou a sua oficina. Ao terminar, informe o valor final e a nota fiscal.</p></div></div>
+<section class="painel"><header><h2>Ordens</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Ordens"><table><thead><tr><th>Ordem</th><th>Veículo</th><th>Serviço</th><th class="n">Autorizado</th><th>Situação</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Concluir ordem</h2><div class="corpo grade"><p class="s12" id="dm"></p><div class="campo s6"><label for="vf">Valor final (R$)</label><input id="vf" inputmode="decimal" required><span class="dica" id="vd"></span></div><div class="campo s6"><label for="nf">Nota fiscal</label><input id="nf" maxlength="15" required></div><div class="campo s12" id="gj" hidden><label for="jus">Por que passou do autorizado</label><textarea id="jus" rows="2" maxlength="200"></textarea></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Concluir</button></div></form></dialog>
+</main><script>
+
+portal("Portal da oficina · Auto Center Irmãos Silva",[["Orçamentos","p04-orcamentos"],["Ordens","p05-ordens",1]]);const {E,ST}=FR;
+const O=[["OS 0231","POT3B64","Troca de embreagem",1280,"a"],["OS 0233","OCL1J09","Alinhamento e balanceamento",180,"a"],["OS 0225","HXA9F55","Troca de correia",410,"c"]];let at=0;
+const num=v=>+String(v).replace(",",".");const fm=v=>"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2});
+const pinta=()=>tb.innerHTML=O.map((o,i)=>`<tr><td><b>${o[0]}</b></td><td><span class="placa">${o[1]}</span></td><td>${E(o[2])}</td><td class="n">${fm(o[3])}</td><td>${o[4]==="c"?ST("ok","certo","Concluída"):ST("av","aviso","Em serviço")}</td><td>${o[4]==="a"?`<button class="bt min" data-i="${i}">Concluir</button>`:""}</td></tr>`).join("");pinta();
+tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;at=+b.dataset.i;dm.textContent=`${O[at][0]}, ${O[at][2]}. Autorizado: ${fm(O[at][3])}.`;vd.textContent="Até 10% acima do autorizado.";gj.hidden=true;dlf.reset();dl.showModal()};
+const R={vf:v=>!/^\d+(,\d{1,2})?$/.test(v)?"Use o formato 1280,00.":num(v)>O[at][3]*1.1?`Passa de 10% do autorizado (${fm(O[at][3]*1.1)}). Peça nova autorização à Prefeitura.`:"",nf:v=>v.length>=3?"":"Informe a nota fiscal.",jus:v=>!gj.hidden&&v.length<10?"Explique em pelo menos 10 letras.":""};
+dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R);if(e.target.id==="vf"){gj.hidden=!(num(vf.value)>O[at][3]&&num(vf.value)<=O[at][3]*1.1);jus.required=!gj.hidden}};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;O[at][4]="c";pinta();ok.textContent="Ordem concluída. A Prefeitura confere a nota.";dl.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

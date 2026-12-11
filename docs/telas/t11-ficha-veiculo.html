@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T11 Ficha do veículo · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>
+.volta{display:inline-flex;align-items:center;gap:6px;color:var(--text-muted);text-decoration:none;margin-bottom:10px}.volta:hover{color:var(--text)}
+.nome{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.trava{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:10px;background:var(--erro-fundo)}.trava>svg{color:var(--erro)}.trava div{flex:1;min-width:220px}.trava b{color:var(--erro)}
+.guias{padding:10px 12px;border-bottom:1px solid var(--border)}.aba[aria-selected=true]{background:var(--surface-2);color:var(--text);font-weight:500}
+.dados{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px;padding:20px}.dados dt{font-size:12px;color:var(--text-muted);display:flex;gap:6px;align-items:center}.dados dd{margin:2px 0 0;font-weight:500;overflow-wrap:anywhere}
+.nota{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:center}
+.docs{padding:20px}
+@media(max-width:900px){.dados{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.dados{grid-template-columns:1fr}}
+</style></head><body><main>
+<div class="cab"><div><a class="volta peq" href="t10-veiculos.html" data-ic="esq">Veículos</a>
+ <div class="nome"><span class="placa g">OSB4C21</span><h1>Fiat Ducato ambulância</h1><span class="st ok" data-ic="certo">Em uso</span></div>
+ <p>Próprio. Saúde, Hospital Municipal. Transporte de pacientes.</p></div>
+ <div class="acoes"><a class="bt" id="ed" href="#">Editar</a><a class="bt" id="mud" href="#">Mudar destinação</a><a class="bt" href="t16-baixa.html">Dar baixa</a><a class="bt des" href="t41-abastecer.html">Lançar abastecimento</a></div></div>
+<div class="trava" data-ic="aviso"><div><b>1 erro impede o envio de novembro ao SIM</b><br><span class="peq">Abastecimento de 28/11 com hodômetro 84.120 km, menor que o anterior (84.910 km).</span></div><a class="bt min" href="t41-abastecer.html">Corrigir</a></div>
+<dl class="nums"><div><dt>Hodômetro</dt><dd><span class="num">84.910 km</span><span class="fraco peq">em 24/11</span></dd></div><div><dt>Consumo médio</dt><dd><span class="num">8,1 km/l</span><span class="fraco peq">últimos 3 meses</span></dd></div><div><dt>Combustível no ano</dt><dd><span class="num">R$ 41.870</span></dd></div><div><dt>Manutenção no ano</dt><dd><span class="num">R$ 9.615</span><span class="fraco peq">4 ordens</span></dd></div></dl>
+<section class="painel"><div class="abas guias" role="tablist" aria-label="Partes da ficha" id="guias"></div><div id="corpo" role="tabpanel" tabindex="0"></div></section>
+</main><script>
+montar("t10-veiculos");
+ed.href=url("t12-veiculo")+"&editar=1";
+mud.href=url("t16-baixa")+"&motivo=2";
+const trav=`<span aria-hidden="true">${ic("cadeado","pq")}</span><span class="so-leitor">(só muda por requerimento ao TCE)</span>`;
+const dados=(l)=>`<dl class="dados">${l.map(([t,v,fixo])=>`<div><dt>${t}${fixo?trav:""}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+const tab=(cab,linhas)=>`<div class="rolar" tabindex="0" role="region" aria-label="Tabela"><table><thead><tr>${cab.map(c=>`<th${c[0]==="#"?' class="n"':""}>${c.replace("#","")}</th>`).join("")}</tr></thead><tbody>${linhas.map(l=>`<tr>${l.map((v,i)=>`<td${cab[i][0]==="#"?' class="n"':""}>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const st=(c,i,t)=>`<span class="st ${c}">${ic(i,"p")}${t}</span>`, ok=st("ok","certo","Conferido"), env=st("ne","cadeado","Enviado ao SIM");
+const arq=(n,i)=>`<div class="arq"><span class="mini">${ic("doc")}</span><div><b>${n}</b><br><span class="fraco peq">${i}</span></div><button class="bt min" aria-label="Abrir ${n}">Abrir</button></div>`;
+const G=[
+["Dados (CRLV)",dados([["RENAVAM","01234567890"],["Placa","OSB4C21",1],["Chassi","93W245H34M2184562"],["Marca","Fiat"],["Modelo e versão","Ducato ambulância"],["Cor","Branca",1],["Ano de fabricação e modelo","2021 / 2021"],["Combustível","Diesel (D)"],["Tipo de veículo","Utilitário (C)"],["Proprietário","Município de Serra Verde",1],["CNPJ do proprietário","12.345.678/0001-95",1],["Emplacamento","Serra Verde, CE",1],["Capacidade do tanque","90 litros"],["Medidor","Hodômetro (km)"],["Identificação visual","Adesivado com brasão, órgão e ouvidoria"]])+`<p class="nota peq fraco">${ic("cadeado","pq")}Com cadeado: depois de enviado, só muda por requerimento ao TCE.</p>`],
+["Patrimônio",dados([["Número de tombo","004812"],["Forma de aquisição","Compra (pregão 011/2021)"],["Data de aquisição","14/06/2021"],["Nota fiscal","000.231.884"],["Valor de aquisição","R$ 228.900,00"],["Valor atual","R$ 142.300,00"],["Depreciação acumulada","R$ 86.600,00"],["Estado de conservação","Bom"]])],
+["Destinação",tab(["Desde","Órgão e unidade","Finalidade","#Hodômetro","Situação"],[["02/01/2026","Saúde, Hospital Municipal","Transporte de pacientes","71.204",st("ok","certo","Ativa")],["02/01/2025","Saúde, Hospital Municipal","Transporte de pacientes","49.880",st("ne","relogio","Encerrada em 31/12/2025")],["15/06/2021","Saúde, Atenção Básica","Transporte de pacientes","12",st("ne","relogio","Baixada: mudou de unidade")]])],
+["Abastecimentos",tab(["Data","#Hodômetro","#Litros","#Valor (R$)","#km/l","Posto","Conferência"],[["28/11/2026","84.120","62,400","411,22","—","Posto Serra Norte",st("er","x","Hodômetro menor")],["24/11/2026","84.910","58,200","383,54","8,1","Posto Serra Norte",ok],["19/11/2026","84.439","61,000","401,99","7,9","Posto Serra Norte",ok],["14/11/2026","83.957","59,700","393,42","8,2","Posto Cinco Irmãos",ok]])],
+["Manutenções",tab(["Ordem","Data","Serviço","Oficina","#Valor (R$)","Empenho","Conferência"],[["OS 0218","21/10/2026","Troca de óleo e filtros","Oficina Dois Amigos","682,00","10230044",env],["OS 0164","07/08/2026","Freios dianteiros","Oficina Dois Amigos","1.940,00","08110019",env],["OS 0090","12/05/2026","4 pneus","Pneus Serra","3.580,00","05040007",env]])],
+["Documentos e fotos",`<div class="docs">${arq("crlv-2026.pdf","420 KB, enviado em 03/02/2026 por Marta Alves")}${arq("nota-fiscal-aquisicao.pdf","310 KB, enviado em 16/06/2021")}${arq("foto-frente.jpg","2,1 MB, enviada em 03/02/2026")}${arq("foto-lateral-adesivos.jpg","1,9 MB, enviada em 03/02/2026")}</div>`],
+["Histórico e auditoria",tab(["Quando","Quem","O que fez","Antes","Depois","IP"],[["28/11/2026 14:22","João da Silva","Lançou abastecimento","—","84.120 km","200.17.44.10"],["03/02/2026 09:10","Marta Alves","Anexou CRLV","CRLV 2025","CRLV 2026","200.17.44.8"],["02/01/2026 08:31","Marta Alves","Nova destinação","71.204 km em 31/12","Saúde, Hospital Municipal","200.17.44.8"]])+`<p class="nota peq fraco">${ic("cadeado","pq")}O histórico não pode ser editado nem apagado.</p>`]];
+guias.innerHTML=G.map((g,i)=>`<button class="aba" role="tab" id="g${i}" aria-controls="corpo">${g[0]}</button>`).join("");
+const abas=[...guias.children];
+function abre(i){abas.forEach((b,j)=>{b.setAttribute("aria-selected",i===j);b.tabIndex=i===j?0:-1});corpo.setAttribute("aria-labelledby","g"+i);corpo.innerHTML=G[i][1]}
+abas.forEach((b,i)=>b.onclick=()=>abre(i));
+guias.onkeydown=e=>{const i=abas.indexOf(e.target),n=abas.length,j={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[e.key];if(j===undefined)return;e.preventDefault();abre(j);abas[j].focus()};
+abre(0);
+</script></body></html>

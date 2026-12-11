@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E05 Envios ao SIM · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script><script src="equipe.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Envios ao SIM</h1><p>Quem já fechou o mês e quem precisa de ajuda antes do prazo. Só a situação aparece, não o conteúdo dos arquivos.</p></div></div>
+<section class="painel"><header><h2>Novembro de 2026</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Envios"><table><thead><tr><th>Cliente</th><th>Prazo</th><th class="n">Erros</th><th>Situação</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+</main><script>
+navEquipe("e05-envios");const {E,ST}=FR;
+const L=[["Prefeitura de Serra Verde","30/12/2026",6,["av","aviso","Com correções"]],["Câmara de Serra Verde","30/12/2026",0,["ok","certo","Arquivos gerados"]],["Prefeitura de Lagoa Nova","30/12/2026",14,["er","x","Não começou o fechamento"]]];
+tb.innerHTML=L.map((l,i)=>`<tr><td><b>${l[0]}</b></td><td>${l[1]}</td><td class="n">${l[2]}</td><td>${ST(...l[3])}</td><td>${l[2]?`<button class="bt min" data-i="${i}" aria-label="Avisar o cliente: ${l[0]}">Avisar o cliente</button>`:""}</td></tr>`).join("");
+tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;ok.textContent=`Aviso enviado ao responsável de ${L[+b.dataset.i][0]}.`;b.disabled=true};
+</script></body></html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T45 Conferência de nota fiscal · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>.dv td{background:var(--erro-fundo)}</style></head><body><main>
+
+<div class="cab"><div><h1>Conferência de nota fiscal</h1><p>Compara os comprovantes do mês com a nota do posto. O que não bate fica em destaque e precisa de decisão.</p></div></div>
+<dl class="nums"><div><dt>Posto</dt><dd><span class="num" style="font-size:22px">Serra Verde</span><span class="fraco peq">NF 8841, contrato 014/2026</span></dd></div><div><dt>Período</dt><dd><span class="num">Novembro</span></dd></div><div><dt>Valor da nota</dt><dd><span class="num" id="vn"></span></dd></div><div><dt>Soma dos comprovantes</dt><dd><span class="num" id="vc"></span><span class="fraco peq" id="dif"></span></dd></div></dl>
+<section class="painel"><header><h2>Lançamentos</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Comprovantes e nota"><table><thead><tr><th>Dia</th><th>Veículo</th><th class="n">Litros comprovante</th><th class="n">Litros na nota</th><th class="n">Valor comprovante</th><th class="n">Valor na nota</th><th>Situação</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="pe" style="display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--border);gap:12px;flex-wrap:wrap"><span class="peq fraco" id="msg">Decida todas as divergências para concluir.</span><button class="bt pri" id="fim" disabled>Concluir conferência</button></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Decidir divergência</h2><div class="corpo grade"><p class="s12" id="dm"></p><div class="campo s12"><label for="dec">O que fazer</label><select id="dec" required><option value="">Escolha</option><option>Aceitar a nota</option><option>Contestar com o posto</option></select></div><div class="campo s12"><label for="jus">Justificativa</label><textarea id="jus" rows="3" maxlength="300" required></textarea></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Registrar decisão</button></div></form></dialog>
+</main><script>
+
+montar("t45-conferencia-nota");const {E,BR,ST}=FR;
+const fm=v=>v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+// dia, placa, litros comp., litros nota, valor comp., valor nota, autorizado por, decisão
+const L=[["2026-11-03","PNK2D07",150,150,988.5,988.5,"Raimundo Lopes"],["2026-11-12","NQV7H18",200,200,1318,1318,"Paulo Nunes"],["2026-11-19","HXA9F55",50,52,329.5,342.68,"Raimundo Lopes"],["2026-11-24","OSB4C21",60,60,395.4,395.4,"Marta Alves (você)"],["2026-11-28","OSB4C21",62.4,62.4,411.22,430.02,"Marta Alves (você)"],["2026-11-30","RIE5A80",30,30,197.7,197.7,"Raimundo Lopes"]];
+const bate=l=>l[2]===l[3]&&Math.abs(l[4]-l[5])<0.005;
+function pinta(){tb.innerHTML=L.map((l,i)=>`<tr${bate(l)?"":' class="dv"'}><td>${BR(l[0])}</td><td><span class="placa">${l[1]}</span></td><td class="n">${fm(l[2])}</td><td class="n">${fm(l[3])}</td><td class="n">R$ ${fm(l[4])}</td><td class="n">R$ ${fm(l[5])}</td><td>${bate(l)?ST("ok","certo","Confere"):l[7]?ST(l[7]==="Aceitar a nota"?"ok":"av","certo",E(l[7])+`<br>`)+`<span class="fraco peq">${E(l[8])}</span>`:l[6].includes("você")?`<span class="st er">${ic("x","p")}Diverge</span><br><span class="peq fraco">Você autorizou este abastecimento: outro fiscal confere.</span>`:`<span class="st er">${ic("x","p")}Diverge</span> <button class="bt min" data-i="${i}">Decidir</button>`}</td></tr>`).join("");
+ const nn=L.reduce((a,l)=>a+l[5],0),cc=L.reduce((a,l)=>a+l[4],0);vn.textContent="R$ "+fm(nn);vc.textContent="R$ "+fm(cc);dif.textContent=nn-cc>0.005?`R$ ${fm(nn-cc)} a mais na nota`:"Confere";
+ const aberta=L.filter(l=>!bate(l)&&!l[7]&&!l[6].includes("você")).length,outro=L.filter(l=>!bate(l)&&l[6].includes("você")).length;fim.disabled=aberta>0;msg.textContent=aberta?`${aberta} divergência${aberta>1?"s":""} sem decisão.`:`Tudo decidido por você.${outro?` ${outro} lançamento fica para outro fiscal.`:""} Pode concluir.`}
+pinta();let at=0;tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;at=+b.dataset.i;dm.textContent=`${BR(L[at][0])}, ${L[at][1]}: nota com ${fm(L[at][3])} L e R$ ${fm(L[at][5])}, comprovante com ${fm(L[at][2])} L e R$ ${fm(L[at][4])}.`;dlf.reset();listasProprias();dl.showModal()};
+const R={jus:v=>v.length>=15?"":"Escreva pelo menos 15 letras."};dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;L[at][7]=dec.value;L[at][8]=jus.value;pinta();dl.close()};
+fim.onclick=()=>{const c=L.some(l=>l[7]==="Contestar com o posto");ok.textContent=c?"Conferência concluída: nota devolvida ao posto para correção.":"Conferência concluída: nota liberada para pagamento.";fim.disabled=true};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

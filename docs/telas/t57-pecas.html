@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T57 Estoque de peças · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Estoque de peças</h1><p>Primeiro cadastre a peça. Depois dê entrada pela nota fiscal. A saída é sempre numa ordem de serviço.</p></div><div class="acoes"><button class="bt" id="nova">Cadastrar peça</button><button class="bt des" id="ent" data-ic="mais">Entrada por nota</button></div></div>
+<section class="painel"><header><h2>Peças</h2><span class="peq fraco" id="ok" role="status"></span></header>
+<div class="filtros"><div class="campo" style="min-width:240px"><label for="busca" class="so-leitor">Procurar peça</label><input id="busca" type="search" placeholder="Procurar por nome ou código"></div></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Peças"><table><thead><tr><th>Peça</th><th>Código</th><th class="n">Saldo</th><th class="n">Mínimo</th><th>Situação</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="vazio" id="vz" hidden><b>Essa peça não está cadastrada</b><button type="button" class="bt pri" id="cad">Cadastrar agora</button></div></section>
+<dialog id="dp" aria-labelledby="dpt"><form id="dpf" novalidate><h2 id="dpt">Cadastrar peça</h2><div class="corpo grade"><div class="campo s8"><label for="pn_">Nome da peça</label><input id="pn_" maxlength="80" required></div>
+<div class="campo s4"><label for="pc">Código ou referência</label><input id="pc" maxlength="20" required></div>
+<div class="campo s4"><label for="pcat">Categoria</label><select id="pcat" required><option value="">Escolha</option><option>Filtros e óleo</option><option>Freios</option><option>Motor</option><option>Elétrica</option><option>Suspensão</option><option>Pneus</option><option>Outros</option></select></div>
+<div class="campo s4"><label for="pun">Unidade</label><select id="pun"><option>unidade</option><option>litro</option><option>jogo</option><option>metro</option></select></div>
+<div class="campo s4"><label for="pm">Saldo mínimo</label><input id="pm" inputmode="numeric" required></div>
+<div class="campo s6"><label for="pmar">Marca (opcional)</label><input id="pmar" maxlength="40"></div>
+<div class="campo s6"><label for="ploc">Onde fica guardada</label><input id="ploc" maxlength="40" required placeholder="Ex.: prateleira B2"></div>
+<div class="campo s12"><label for="pvei">Serve em quais veículos (opcional)</label><input id="pvei" maxlength="120" placeholder="Ex.: VW 15.190, Mercedes Atego"></div></div><div class="rod"><button type="button" class="bt" data-fecha="dp">Cancelar</button><button class="bt pri">Salvar peça</button></div></form></dialog><dialog id="de" aria-labelledby="det"><form id="def" novalidate><h2 id="det">Entrada por nota</h2><div class="corpo grade"><div class="campo s12"><label for="pe">Peça</label><select id="pe" required></select><span class="dica"><button type="button" class="bt min" id="falta">A peça não está na lista? Cadastrar</button></span></div>
+<div class="campo s4"><label for="qe">Quantidade</label><input id="qe" inputmode="numeric" required></div>
+<div class="campo s4"><label for="vu">Valor unitário (R$)</label><input id="vu" inputmode="decimal" required></div>
+<div class="campo s4"><label for="nf">Nota fiscal</label><input id="nf" maxlength="15" required></div>
+<div class="campo s8"><label for="forn">Fornecedor</label><select id="forn" required><option value="">Escolha</option><option>Auto Peças Cariri</option><option>Auto Center Irmãos Silva</option><option>Pneus &amp; Cia</option></select></div>
+<div class="campo s4"><label for="dnf">Data da nota</label><input id="dnf" type="date" required></div>
+<div class="campo s12"><label for="npdf">Nota fiscal em PDF ou XML</label><input id="npdf" type="file" accept=".pdf,.xml" required></div></div><div class="rod"><button type="button" class="bt" data-fecha="de">Cancelar</button><button class="bt pri">Registrar entrada</button></div></form></dialog><dialog id="ds" aria-labelledby="dst"><form id="dsf" novalidate><h2 id="dst">Saída para ordem de serviço</h2><div class="corpo grade"><p class="s12" id="dm"></p><div class="campo s6"><label for="qs">Quantidade</label><input id="qs" inputmode="numeric" required></div><div class="campo s6"><label for="os">Ordem de serviço</label><input id="os" maxlength="10" required placeholder="OS 0231"></div><div class="campo s12"><label for="ret">Quem retirou</label><input id="ret" maxlength="60" required></div></div><div class="rod"><button type="button" class="bt" data-fecha="ds">Cancelar</button><button class="bt pri">Registrar saída</button></div></form></dialog>
+</main><script>
+montar("t57-pecas");const {E,BR,HJ,ST}=FR;
+// nome, código, saldo, mínimo, categoria, unidade, marca, local, veículos, movimentos [quando, o quê]
+const P0=(n,c,s,m,cat,loc)=>[n,c,s,m,cat,"unidade","",loc,"",[["01/12/2026",`Saldo inicial: ${s}. Marta Alves.`]]];
+const PX=[P0("Filtro de óleo","FO-114",14,6,"Filtros e óleo","A1"),P0("Pastilha de freio dianteira","PF-220",4,4,"Freios","A3"),P0("Correia dentada","CD-087",2,3,"Motor","B1"),P0("Óleo 15W40","OL-401",36,20,"Filtros e óleo","C1"),P0("Lâmpada farol H7","LF-012",9,4,"Elétrica","B4")];let at=0,ed=-1,volta=false;
+const sem=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function pinta(){const q=sem(busca.value),l=PX.map((p,i)=>[p,i]).filter(([p])=>sem(p[0]+" "+p[1]).includes(q));
+ tb.innerHTML=l.map(([p,i])=>`<tr><td>${E(p[0])}<br><span class="fraco peq">${p[4]}, ${E(p[7])}</span></td><td>${E(p[1])}</td><td class="n">${p[2]} ${p[5]==="unidade"?"":p[5]}</td><td class="n">${p[3]}</td><td>${p[2]<p[3]?ST("er","x","Abaixo do mínimo"):p[2]===p[3]?ST("av","aviso","No mínimo"):ST("ok","certo","Normal")}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="bt min" data-i="${i}">Dar saída</button><button class="bt min" data-e="${i}" aria-label="Editar ${E(p[0])}">Editar</button><button class="bt min" data-h="${i}" aria-label="Ficha de ${E(p[0])}">Ficha</button></div></td></tr>`).join("");vz.hidden=!!l.length;
+ const v=pe.value;pe.innerHTML='<option value="">Escolha</option>'+PX.map((p,i)=>`<option value="${i}">${E(p[0])}, ${E(p[1])}</option>`).join("");pe.value=v}
+pinta();busca.oninput=pinta;
+function cadastra(i,nome){ed=i;dpf.reset();dpt.textContent=i<0?"Cadastrar peça":"Editar peça";if(i>=0){const p=PX[i];[pn_.value,pc.value,pm.value,pcat.value,pun.value,pmar.value,ploc.value,pvei.value]=[p[0],p[1],p[3],p[4],p[5],p[6],p[7],p[8]]}else if(nome)pn_.value=nome;listasProprias();dp.showModal()}
+nova.onclick=()=>{volta=false;cadastra(-1)};cad.onclick=()=>{volta=false;cadastra(-1,busca.value)};falta.onclick=()=>{volta=true;cadastra(-1)};
+ent.onclick=()=>{def.reset();pe.value="";listasProprias();de.showModal()};
+tb.onclick=e=>{const b=e.target.closest("[data-i]"),m=e.target.closest("[data-e]"),h=e.target.closest("[data-h]");
+ if(m)cadastra(+m.dataset.e);
+ if(h){const p=PX[+h.dataset.h];verDoc(`ficha-${p[1]}.pdf`,{titulo:`Ficha da peça ${p[0]}`,sub:`Código ${p[1]}`,secoes:[["Cadastro",[["Categoria",p[4]],["Unidade",p[5]],["Marca",p[6]||"Não informada"],["Local",p[7]],["Veículos",p[8]||"Não informado"],["Saldo",String(p[2])],["Mínimo",String(p[3])]]]],hist:p[9]})}
+ if(b){at=+b.dataset.i;dm.textContent=`${PX[at][0]}. Saldo: ${PX[at][2]}.`;dsf.reset();ds.showModal()}};
+const Q=v=>/^\d+$/.test(v)&&+v>0?"":"Informe um número maior que zero.";
+const R={qe:Q,qs:v=>Q(v)||(+v>PX[at][2]?`O saldo é ${PX[at][2]}.`:""),os:v=>/^OS \d{4}$/.test(v)?"":"Use o formato OS 0231.",pm:v=>/^\d+$/.test(v)?"":"Só números.",pc:v=>PX.some((p,i)=>i!==ed&&p[1].toLowerCase()===v.toLowerCase())?"Já existe peça com este código.":"",vu:REGRAS_ITENS.ival,dnf:v=>v<=HJ?"":"A data não pode ser no futuro."};
+for(const x of [dpf,def,dsf])x.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dpf.onsubmit=e=>{e.preventDefault();if(!valida(dpf,R))return;let i=ed;if(i<0){i=PX.push([ "",  "",0,0,"","","","","",[[BR(HJ),"Peça cadastrada. Marta Alves."]]])-1}else PX[i][9].push([BR(HJ),"Cadastro alterado. Marta Alves."]);
+ const p=PX[i];[p[0],p[1],p[3],p[4],p[5],p[6],p[7],p[8]]=[pn_.value,pc.value,+pm.value,pcat.value,pun.value,pmar.value,ploc.value,pvei.value];busca.value="";pinta();ok.textContent=ed<0?`Peça cadastrada. O saldo começa em zero: dê entrada pela nota.`:"Cadastro alterado.";dp.close();if(volta)pe.value=String(i)};
+def.onsubmit=e=>{e.preventDefault();if(!valida(def,R))return;const p=PX[+pe.value];p[2]+=+qe.value;p[9].push([BR(dnf.value),`Entrada de ${qe.value} pela NF ${nf.value}, ${forn.value}, ${reais(paraNumero(vu.value))} cada. Arquivo ${nomesArquivos(npdf)[0]}.`]);pinta();ok.textContent="Entrada registrada.";de.close()};
+dsf.onsubmit=e=>{e.preventDefault();if(!valida(dsf,R))return;const p=PX[at];p[2]-=+qs.value;p[9].push([BR(HJ),`Saída de ${qs.value} na ${os.value}, retirada por ${ret.value}.`]);pinta();ok.textContent=`Saída registrada na ${os.value}.`;ds.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

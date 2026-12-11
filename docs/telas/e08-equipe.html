@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E08 Nossa equipe · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script><script src="equipe.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Nossa equipe</h1><p>Quem da FROTTA entra aqui e o que cada papel pode fazer. Segundo fator obrigatório para todos.</p></div><button class="bt des" id="novo">Convidar pessoa</button></div>
+<section class="painel"><header><h2>Pessoas</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Pessoas"><table><thead><tr><th>Nome</th><th>Código de acesso</th><th>Papel</th><th>Último acesso</th><th>Chamados abertos</th><th>Situação</th><th><span class="so-leitor">Ações</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section class="painel"><header><h2>O que cada papel pode</h2></header><div class="rolar" tabindex="0" role="region" aria-label="Permissões"><table><thead><tr><th>Ação</th><th>Administrador</th><th>Implantação</th><th>Suporte</th><th>Financeiro</th></tr></thead><tbody id="pm"></tbody></table></div></section>
+<dialog id="du" aria-labelledby="dut"><form id="duf" novalidate><h2 id="dut">Convidar para a equipe</h2><div class="corpo grade"><div class="campo s6"><label for="unome">Nome</label><input id="unome" maxlength="120"  required></div><div class="campo s6"><label for="umail">E-mail da empresa</label><input id="umail" maxlength="120" type="email"  required></div><div class="campo s12"><label for="upap">Papel</label><select id="upap"><option>Administrador</option><option>Implantação</option><option>Suporte</option><option>Financeiro</option></select></div></div><div class="rod"><button type="button" class="bt" data-fecha="du">Cancelar</button><button class="bt pri">Enviar convite</button></div></form></dialog>
+</main><script>
+navEquipe("e08-equipe");const {E,ST}=FR;
+const U=[["Karina Prado","karina@frotta.com.br","Administrador","Hoje, 07:40",0,"Ativo"],["Rafael Lima","rafael@frotta.com.br","Implantação","Agora",1,"Ativo"],["Bianca Torres","bianca@frotta.com.br","Suporte","Ontem, 18:02",0,"Ativo"],["Igor Sales","igor@frotta.com.br","Financeiro","05/12/2026",0,"Ativo"]];
+const pinta=()=>tb.innerHTML=U.map((u,i)=>`<tr><td><b>${E(u[0])}</b><br><span class="peq fraco">${E(u[1])}</span></td><td><b>${u[6]||=["FRT-1188","FRT-2057","FRT-3902","FRT-4415"][i]||novoCodigo("FRT")}</b></td><td>${u[2]}</td><td>${u[3]}</td><td>${u[4]}</td><td>${u[5]==="Ativo"?ST("ok","certo",u[5]):u[5]==="Bloqueado"?ST("er","x",u[5]):ST("av","relogio",u[5])}</td><td><button class="bt min" data-b="${i}" aria-label="${u[5]==="Bloqueado"?"Desbloquear":"Bloquear"} ${E(u[0])}">${u[5]==="Bloqueado"?"Desbloquear":"Bloquear"}</button></td></tr>`).join("");
+pm.innerHTML=[["Cadastrar cliente",1,1,0,0],["Ligar e desligar módulos",1,1,0,0],["Suspender acesso de cliente",1,0,0,0],["Responder suporte",1,1,1,0],["Pedir acesso ao ambiente do cliente",1,1,1,0],["Faturamento",1,0,0,1],["Gerenciar a equipe",1,0,0,0]].map(l=>`<tr><td>${l[0]}</td>${l.slice(1).map(v=>`<td>${v?ST("ok","certo","Sim"):"Não"}</td>`).join("")}</tr>`).join("");
+pinta();novo.onclick=()=>{duf.reset();listasProprias();du.showModal()};
+tb.onclick=e=>{const b=e.target.closest("[data-b]");if(!b)return;const u=U[+b.dataset.b];u[5]=u[5]==="Bloqueado"?"Ativo":"Bloqueado";pinta();ok.textContent=`${u[0]}: ${u[5].toLowerCase()}. Registrado.`};
+const R={umail:v=>/^[^\s@]+@frotta\.com\.br$/.test(v)?"":"Use um e-mail @frotta.com.br."};
+document.querySelectorAll("dialog form").forEach(x=>x.addEventListener("input",e=>{if(e.target.closest(".com-erro"))confere(e.target,R)}));
+duf.onsubmit=e=>{e.preventDefault();if(!valida(duf,R))return;U.push([unome.value,umail.value,upap.value,"Nunca entrou",0,"Convite enviado"]);pinta();ok.textContent=`Convite enviado para ${umail.value}.`;du.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T90 Central de relatórios · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:20px}.carta{display:grid;gap:6px;align-content:start;border:1px solid var(--border);border-radius:12px;padding:16px;text-decoration:none;color:inherit;background:var(--surface-2)}.carta:hover{border-color:var(--text-muted)}.carta b{font:600 16px/22px Barlow,sans-serif}</style></head><body><main>
+<div class="cab"><div><h1>Central de relatórios</h1><p>Escolha os filtros e abra o relatório. Cada um sai em PDF, Excel, CSV e impressão.</p></div></div>
+<section class="painel"><div class="filtros" role="group" aria-label="Filtros comuns"><div class="campo"><label for="per">Período</label><input id="per" type="month" value="2026-11"></div><div class="campo"><label for="sec">Secretaria</label><select id="sec"><option value="">Todas</option></select></div><div class="campo"><label for="bus">Buscar relatório</label><input id="bus" type="search" placeholder="Ex.: multas"></div></div>
+<div class="cartas" id="cartas"></div><p class="vazio" id="vz" hidden><b>Nenhum relatório com esse nome</b></p></section>
+
+</main><script>
+
+montar("t90-central");const {E}=FR;
+sec.insertAdjacentHTML("beforeend",["Educação","Saúde","Obras","Agricultura"].map(s=>`<option>${s}</option>`).join(""));listasProprias();
+const RL=[["Relatório de abastecimento","Litros, valor e consumo médio por veículo.","t91-relatorio"],["Arquivos SIM do mês","Situação das tabelas 989 a 995.","t91-relatorio"],["Custo por veículo e por secretaria","Combustível, manutenção e outras despesas.","t91-relatorio"],["Multas e prazos","Infrações, condutor indicado e recursos.","t91-relatorio"],["Manutenção preventiva","Planos em dia, próximos e atrasados.","t91-relatorio"],["Veículos ociosos","Parados há mais de 30 dias.","t91-relatorio"],["Pacote de defesa de auditoria","Documentos de um veículo ou período.","t92-defesa"],["Pedido de acesso à informação","Exportação sem dados pessoais, prazo de 20 dias.","t93-lai"]];
+function pinta(){const q=bus.value.toLowerCase(),r=RL.filter(x=>(x[0]+x[1]).toLowerCase().includes(q));cartas.innerHTML=r.map(x=>`<a class="carta" href="${url(x[2])}"><b>${E(x[0])}</b><span class="fraco peq">${E(x[1])}</span></a>`).join("");vz.hidden=!!r.length}
+pinta();bus.oninput=pinta;
+
+</script></body></html>

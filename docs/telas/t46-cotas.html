@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T46 Cotas de consumo · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+
+<div class="cab"><div><h1>Cotas de consumo</h1><p>Litros por mês para cada veículo e secretaria. Passou da cota, o sistema avisa o responsável.</p></div></div>
+<section class="painel"><header><h2>Novembro</h2><span class="peq fraco" id="ok" role="status"></span></header>
+<div class="filtros"><div class="abas" role="group" aria-label="Agrupar por" id="abas"></div></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Cotas"><table><thead><tr><th>Nome</th><th class="n">Cota (L)</th><th class="n">Usado (L)</th><th>Uso</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Mudar a cota</h2><div class="corpo grade"><p class="s12" id="dm"></p><div class="campo s12"><label for="cota">Nova cota por mês (litros)</label><input id="cota" inputmode="numeric" required></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Salvar cota</button></div></form></dialog>
+</main><script>
+
+montar("t46-cotas");const {E}=FR;
+const D={v:[["OSB4C21 Fiat Ducato",200,214],["PNK2D07 Mercedes Atego",400,310],["NQV7H18 VW ônibus escolar",1100,1020],["HXA9F55 Mitsubishi L200",120,98],["RIE5A80 Chevrolet Onix",90,41]],s:[["Saúde",600,540],["Educação",1300,1190],["Obras",700,650],["Agricultura",250,190]]};let aba="v",at=0;
+function pinta(){tb.innerHTML=D[aba].map((r,i)=>{const p=Math.round(r[2]/r[1]*100);return `<tr><td>${E(r[0])}</td><td class="n">${r[1].toLocaleString("pt-BR")}</td><td class="n">${r[2].toLocaleString("pt-BR")}</td><td><div class="bar${p>100?" er":""}"><span><b>${p}%</b>${p>100?" (passou)":""}</span><i style="--w:${Math.min(100,p)}%"></i></div></td><td><button class="bt min" data-i="${i}">Mudar cota</button></td></tr>`}).join("");
+ abas.innerHTML=[["v","Por veículo"],["s","Por secretaria"]].map(([k,n])=>`<button class="aba" data-k="${k}" aria-pressed="${aba===k}">${n}</button>`).join("")}
+pinta();abas.onclick=e=>{const b=e.target.closest("[data-k]");if(b){aba=b.dataset.k;pinta()}};
+tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;at=+b.dataset.i;dm.textContent=`${D[aba][at][0]}. Hoje: ${D[aba][at][1]} L por mês.`;dlf.reset();cota.value=D[aba][at][1];dl.showModal()};
+const R={cota:v=>/^\d+$/.test(v)&&+v>0?"":"Informe os litros, só números, maior que zero."};dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;D[aba][at][1]=+cota.value;pinta();ok.textContent="Cota salva. A mudança fica na trilha de auditoria.";dl.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E07 Faturamento · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script><script src="equipe.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Faturamento</h1><p>Notas emitidas para os clientes e o que já foi recebido.</p></div></div>
+<dl class="nums"><div><dt>A vencer</dt><dd><span class="num" id="n1"></span></dd></div><div><dt>Em atraso</dt><dd><span class="num" id="n2"></span></dd></div><div><dt>Recebido</dt><dd><span class="num" id="n3"></span></dd></div><div><dt>Notas</dt><dd><span class="num" id="n4"></span></dd></div></dl>
+<section class="painel"><header><h2>Faturas</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="filtros"><div class="campo" style="min-width:200px"><label for="fsit" class="so-leitor">Situação</label><select id="fsit"><option value="">Todas as situações</option><option>A vencer</option><option>Em atraso</option><option>Paga</option></select></div></div><div class="rolar" tabindex="0" role="region" aria-label="Faturas"><table><thead><tr><th>Cliente</th><th>Competência</th><th>Nota fiscal</th><th>Valor</th><th>Vencimento</th><th>Situação</th><th><span class="so-leitor">Ações</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dp" aria-labelledby="dpt"><form id="dpf" novalidate><h2 id="dpt">Registrar recebimento</h2><div class="corpo grade"><p class="s12" id="pm"></p><div class="campo s6"><label for="quando">Data do recebimento</label><input id="quando" maxlength="120" type="date"  required></div><div class="campo s12"><label for="comp">Comprovante ou ordem bancária (PDF)</label><input id="comp" type="file" accept="application/pdf" required></div></div><div class="rod"><button type="button" class="bt" data-fecha="dp">Cancelar</button><button class="bt pri">Registrar</button></div></form></dialog>
+</main><script>
+navEquipe("e07-faturamento");const {E,BR,ST}=FR,C=cliLe(),F=structuredClone(FATURAS),nome=id=>C.find(c=>c.id===id)?.nome||id;let at;
+function pinta(){tb.innerHTML=F.filter(f=>!fsit.value||f[6]===fsit.value).map(f=>`<tr><td><b>${E(nome(f[1]))}</b></td><td>${f[2]}</td><td>${f[3]}</td><td>${reais(f[4])}</td><td>${BR(f[5])}</td><td>${ST(...SITF[f[6]])}</td><td><div class="linha-bt"><button class="bt min" data-v="${f[0]}" aria-label="Ver nota ${f[3]}">Ver nota</button>${f[6]==="Paga"?"":`<button class="bt min" data-p="${f[0]}">Registrar recebimento</button>`}</div></td></tr>`).join("");
+ const s=x=>reais(F.filter(f=>f[6]===x).reduce((a,f)=>a+f[4],0));n1.textContent=s("A vencer");n2.textContent=s("Em atraso");n3.textContent=s("Paga");n4.textContent=F.length}
+listasProprias();pinta();fsit.onchange=pinta;
+tb.onclick=e=>{const v=e.target.closest("[data-v]"),p=e.target.closest("[data-p]");
+ if(v){const f=F.find(x=>x[0]===v.dataset.v);verDoc(f[3].replace(" ","-")+".pdf",{empresa:["FROTTA","informado no contrato"],titulo:"Nota fiscal "+f[3],sub:nome(f[1]),secoes:[["Cobrança",[["Competência",f[2]],["Valor",reais(f[4])],["Vencimento",BR(f[5])]]]]})}
+ if(p){at=F.find(x=>x[0]===p.dataset.p);dpf.reset();pm.textContent=`${nome(at[1])}, ${at[3]}, ${reais(at[4])}.`;listasProprias();dp.showModal()}};
+const R={quando:v=>v<="2026-12-11"?"":"A data não pode ser no futuro."};
+document.querySelectorAll("dialog form").forEach(x=>x.addEventListener("input",e=>{if(e.target.closest(".com-erro"))confere(e.target,R)}));
+dpf.onsubmit=e=>{e.preventDefault();if(!valida(dpf,R))return;at[6]="Paga";pinta();ok.textContent="Recebimento registrado.";dp.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

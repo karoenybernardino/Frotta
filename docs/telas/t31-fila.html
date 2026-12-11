@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T31 Fila de solicitações · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+
+<div class="cab"><div><h1>Fila de solicitações</h1><p>Pedidos de veículo da sua secretaria. Ao aprovar, escolha o veículo e o motorista.</p></div><a class="bt des" href="t30-solicitar.html" data-ic="mais">Nova solicitação</a></div>
+<section class="painel"><header><h2>Pedidos</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Solicitações"><table><thead><tr><th>Pedido</th><th>Finalidade</th><th>Quando</th><th class="n">Pessoas</th><th>Situação</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="ap" aria-labelledby="apt"><form id="apf" novalidate><h2 id="apt">Aprovar solicitação</h2><div class="corpo grade"><p class="s12" id="apm"></p>
+ <div class="campo s12"><label for="vei">Veículo</label><select id="vei" required></select><span class="dica">Só aparecem os veículos livres com lugar para todos.</span></div>
+ <div class="campo s12"><label for="mot">Motorista</label><select id="mot" required></select><span class="dica">Condutor com CNH vencida não pode ser escolhido.</span></div></div><div class="rod"><button type="button" class="bt" data-fecha="ap">Cancelar</button><button class="bt pri">Aprovar</button></div></form></dialog><dialog id="rc" aria-labelledby="rct"><form id="rcf" novalidate><h2 id="rct">Recusar solicitação</h2><div class="corpo grade"><p class="s12" id="rcm"></p><div class="campo s12"><label for="rmo">Motivo</label><textarea id="rmo" rows="3" maxlength="200" required></textarea><span class="dica">O solicitante lê este motivo.</span></div></div><div class="rod"><button type="button" class="bt" data-fecha="rc">Cancelar</button><button class="bt pri">Recusar</button></div></form></dialog>
+</main><script>
+
+montar("t31-fila");const {E,BR,dif,ST,VEIC,COND}=FR;
+const S=[["SOL-0409","Educação","Transporte escolar","2026-12-10","06:30",38,"aguarda"],["SOL-0410","Saúde","Transporte de pacientes","2026-12-10","07:00",3,"aguarda"],["SOL-0411","Obras","Trabalho pesado","2026-12-11","07:00",2,"aguarda"],["SOL-0412","Agricultura","Transporte de servidores, Sobral","2026-12-12","06:00",6,"esp"]];
+const sit=s=>({aguarda:ST("av","aviso","Aguardando"),esp:ST("ne","cadeado","Em autorização especial"),ok:ST("ok","certo","Aprovada"),no:ST("er","x","Recusada")}[s]);
+const pinta=()=>tb.innerHTML=S.map((s,i)=>`<tr><td><b>${s[0]}</b><br><span class="fraco peq">${s[1]}</span></td><td>${E(s[2])}</td><td>${BR(s[3])} às ${s[4]}</td><td class="n">${s[5]}</td><td>${sit(s[6])}${s[7]?`<br><span class="fraco peq">${E(s[7])}</span>`:""}</td><td><button class="bt min" data-d="${i}" aria-label="Ver pedido ${s[0]}">Ver pedido</button> ${s[6]==="aguarda"?`<button class="bt min" data-a="${i}">Aprovar</button> <button class="bt min" data-r="${i}">Recusar</button>`:s[6]==="esp"?`<a class="bt min" href="${url("t32-autorizacao")}">Ver autorização</a>`:""}</td></tr>`).join("");pinta();
+let at=0;
+const QUEM={Educação:"Antônia Sousa",Saúde:"José Ribeiro",Obras:"Carlos Mota",Agricultura:"Marcos Pinheiro"};
+tb.onclick=e=>{const d=e.target.closest("[data-d]");if(d){const s=S[+d.dataset.d];verDoc(s[0]+".pdf",{titulo:`Solicitação de veículo ${s[0]}`,sub:`Secretaria de ${s[1]}`,secoes:[["Quem pede",[["Servidor",QUEM[s[1]]],["Setor",s[1]]]],["A viagem",[["Finalidade",s[2]],["Saída",`${BR(s[3])} às ${s[4]}`],["Passageiros",String(s[5])],["Percurso","Conforme informado no pedido"],["Justificativa","Serviço de rotina da secretaria"]]]],hist:[["08/12 09:10",`${QUEM[s[1]]} enviou o pedido.`],...(s[7]?[["09/12 11:05",s[6]==="ok"?`Aprovada: ${s[7]}`:`Recusada: ${s[7]}`]]:[])],assinaturas:[`${QUEM[s[1]]}, assinado com a senha do FROTTA`]});return}
+ const a=e.target.closest("[data-a]"),r=e.target.closest("[data-r]");
+ if(a){at=+a.dataset.a;const s=S[at];apm.textContent=`${s[0]}: ${s[2]}, ${BR(s[3])} às ${s[4]}, ${s[5]} pessoas.`;
+  vei.innerHTML='<option value="">Escolha</option>'+VEIC.filter(v=>!["POT3B64","SAM8E33","OCL1J09"].includes(v[0])).map(v=>`<option value="${v[0]}"${v[3]<s[5]?" disabled":""}>${v[0]}, ${v[1]} (${v[3]} lugares)${v[3]<s[5]?", pequeno demais":""}</option>`).join("");
+  mot.innerHTML='<option value="">Escolha</option>'+COND.map(c=>`<option value="${c[1]}"${dif(c[6])<0?" disabled":""}>${c[1]}, cat. ${c[5]}${dif(c[6])<0?", CNH vencida":""}</option>`).join("");apf.reset();listasProprias();ap.showModal()}
+ if(r){at=+r.dataset.r;rcm.textContent=`${S[at][0]}: ${S[at][2]}.`;rcf.reset();rc.showModal()}};
+const R={};apf.oninput=rcf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+apf.onsubmit=e=>{e.preventDefault();if(!valida(apf,R))return;S[at][6]="ok";S[at][7]=`${vei.value}, ${mot.value}`;pinta();ok.textContent="Solicitação aprovada. Já está na escala do dia.";ap.close()};
+rcf.onsubmit=e=>{e.preventDefault();if(!valida(rcf,R))return;S[at][6]="no";S[at][7]=rmo.value;pinta();ok.textContent="Solicitação recusada.";rc.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

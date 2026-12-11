@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T63 Outras despesas do veículo · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Outras despesas</h1><p>Pedágio, estacionamento, lavagem e outras despesas que não são combustível nem manutenção.</p></div><button class="bt des" id="novo" data-ic="mais">Nova despesa</button></div>
+<dl class="nums"><div><dt>No mês</dt><dd><span class="num" id="tot"></span></dd></div><div><dt>Lançamentos</dt><dd><span class="num" id="qt"></span></dd></div><div><dt>Maior tipo</dt><dd><span class="num" id="mt" style="font-size:22px"></span></dd></div><div><dt>Sem comprovante</dt><dd><span class="num">0</span></dd></div></dl>
+<section class="painel"><header><h2>Despesas de dezembro</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Despesas"><table><thead><tr><th>Dia</th><th>Veículo</th><th>Tipo</th><th class="n">Valor</th><th>Comprovante</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Nova despesa</h2><div class="corpo grade"><div class="campo s6"><label for="vei">Veículo</label><select id="vei" required><option value="">Escolha</option></select></div><div class="campo s6"><label for="tipo">Tipo</label><select id="tipo"><option>Pedágio</option><option>Estacionamento</option><option>Lavagem</option><option>Outra</option></select></div><div class="campo s6"><label for="dia">Data</label><input id="dia" type="date" required></div><div class="campo s6"><label for="val">Valor (R$)</label><input id="val" inputmode="decimal" required></div><div class="campo s12"><label for="cmp">Comprovante</label><input id="cmp" maxlength="30" required placeholder="Nº do recibo ou da nota"></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Lançar</button></div></form></dialog>
+</main><script>
+
+montar("t63-despesas");const {E,BR,HJ,VEIC}=FR;
+const D=[["2026-12-03","OSB4C21","Lavagem",45,"REC 8812"],["2026-12-05","PNK2D07","Pedágio",18.4,"PED 2201"],["2026-12-08","HXA9F55","Estacionamento",30,"EST 0987"]];
+const num=v=>+String(v).replace(",",".");const fm=v=>"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2});
+function pinta(){tb.innerHTML=D.map(d=>`<tr><td>${BR(d[0])}</td><td><span class="placa">${d[1]}</span></td><td>${d[2]}</td><td class="n">${fm(d[3])}</td><td>${E(d[4])}</td></tr>`).join("");tot.textContent=fm(D.reduce((a,d)=>a+d[3],0));qt.textContent=D.length;const g={};D.forEach(d=>g[d[2]]=(g[d[2]]||0)+d[3]);mt.textContent=Object.entries(g).sort((a,b)=>b[1]-a[1])[0][0]}
+pinta();vei.insertAdjacentHTML("beforeend",VEIC.map(v=>`<option value="${v[0]}">${v[0]}, ${v[1]}</option>`).join(""));novo.onclick=()=>{dlf.reset();listasProprias();dl.showModal()};
+const R={dia:v=>v>HJ?"A data não pode ser futura.":"",val:v=>/^\d+(,\d{1,2})?$/.test(v)&&num(v)>0?"":"Use o formato 45,00.",cmp:v=>v.length>=3?"":"Informe o comprovante."};dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;D.unshift([dia.value,vei.value,tipo.value,num(val.value),cmp.value]);pinta();ok.textContent="Despesa lançada.";dl.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

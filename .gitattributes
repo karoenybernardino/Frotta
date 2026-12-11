@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary
+*.zip binary
+# arquivos de referência do SIM: CRLF como o manual pede ("ASCII MS-DOS")
+*.VCL -text

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T92 Pacote de defesa de auditoria · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Pacote de defesa de auditoria</h1><p>Reúne em um PDF o que prova que o veículo ou o período está certo: abastecimentos com provas, ordens, multas e documentos.</p></div></div>
+<section class="painel" id="pn"><form class="corpo" style="padding-top:20px" id="f" novalidate><fieldset><legend>O que reunir</legend><div class="grade">
+ <div class="campo s4"><label for="esc">Escolher por</label><select id="esc"><option value="v">Veículo</option><option value="p">Período</option></select></div>
+ <div class="campo s8" id="gv"><label for="vei">Veículo</label><select id="vei"><option value="">Escolha</option></select></div>
+ <div class="campo s4" id="gi" hidden><label for="ini">De</label><input id="ini" type="month"></div><div class="campo s4" id="gf" hidden><label for="fim">Até</label><input id="fim" type="month"></div>
+ <div class="s12"><div class="grade"><label class="op s6"><input type="checkbox" checked>Abastecimentos com as três provas</label><label class="op s6"><input type="checkbox" checked>Ordens de serviço e orçamentos</label><label class="op s6"><input type="checkbox" checked>Notas fiscais conferidas</label><label class="op s6"><input type="checkbox">Multas e condutores</label><label class="op s6"><input type="checkbox">Registros de uso e mapa diário</label><label class="op s6"><input type="checkbox">Trilha de auditoria do veículo</label></div></div>
+</div></fieldset><div class="acoes" style="justify-content:flex-end;align-items:center;margin-top:22px"><span class="peq fraco" id="msg" role="status"></span><button class="bt pri">Gerar pacote</button></div></form></section>
+<section class="painel" id="fimp" hidden><div class="fim"><span data-ic="certo"></span><h2 id="fimt" tabindex="-1"></h2><p class="fraco" id="fimd"></p><div class="acoes"><button class="bt des" id="bx" data-ic="desce">Baixar PDF</button><a class="bt" href="t92-defesa.html">Gerar outro</a></div></div></section>
+
+</main><script>
+
+montar("t90-central");const {VEIC}=FR;
+vei.insertAdjacentHTML("beforeend",VEIC.map(v=>`<option value="${v[0]}">${v[0]}, ${v[1]}</option>`).join(""));listasProprias();
+vei.required=true;esc.onchange=()=>{const v=esc.value==="v";gv.hidden=!v;gi.hidden=gf.hidden=v;vei.required=v;ini.required=fim.required=!v};
+const R={vei:v=>esc.value==="v"&&!v?"Escolha o veículo.":"",ini:v=>esc.value==="p"&&!v?"Informe o mês inicial.":"",fim:v=>esc.value==="p"&&(!v?"Informe o mês final.":v<ini.value?"O fim não pode ser antes do começo.":"")};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();const n=f.querySelectorAll("input[type=checkbox]:checked").length;if(!valida(f,R))return;if(!n){msg.textContent="Marque pelo menos um item.";return}pn.hidden=true;fimp.hidden=false;fimt.textContent="Pacote pronto";fimd.textContent=`${esc.value==="v"?vei.value:ini.value+" a "+fim.value}, ${n} grupo${n>1?"s":""} de documentos, 38 páginas. A geração fica na trilha de auditoria.`;fimt.focus();document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))})};
+bx.onclick=()=>fimd.textContent+=" PDF baixado (simulado).";
+
+</script></body></html>

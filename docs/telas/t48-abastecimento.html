@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T48 Abastecimento e provas · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>.prova{display:grid;gap:10px}.foto{aspect-ratio:4/3;border-radius:10px;background:#02121D;color:#9FE0B0;display:grid;place-items:center;text-align:center;font:600 34px/1 Barlow,sans-serif;letter-spacing:.12em;padding:12px;border:1px solid var(--border)}.foto small{display:block;font:400 12px/16px Sora,sans-serif;letter-spacing:0;color:#B5C9D8;margin-top:6px}.provas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:20px}.dados{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px;padding:20px}.dados dt{font-size:12px;color:var(--text-muted)}.dados dd{margin:2px 0 0;font-weight:500}@media(max-width:1100px){.provas{grid-template-columns:1fr}.dados{grid-template-columns:1fr 1fr}}</style></head><body><main>
+
+<div class="cab"><div><a class="peq" href="t40-abastecimentos.html" data-ic="esq" style="display:inline-flex;gap:6px;align-items:center;text-decoration:none;color:var(--text-muted);margin-bottom:10px">Abastecimentos</a>
+ <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="placa g">OSB4C21</span><h1>Abastecimento de 28/11/2026</h1></div><p>Posto Serra Verde, 14:20. Lançado por José Ribeiro pelo app.</p></div><div class="acoes"><a class="bt des" href="t41-abastecer.html">Corrigir hodômetro</a></div></div>
+<div class="faixa er" data-ic="aviso"><div><b>Selo de evidência: completo, com 1 divergência</b><br><span class="peq">As três provas chegaram. O hodômetro informado (84.120 km) é menor que o da foto (84.910 km).</span></div></div>
+<section class="painel"><header><h2>Dados</h2></header><dl class="dados" id="dados"></dl></section>
+<section class="painel"><header><h2>Provas</h2><span class="peq fraco">Tiradas no momento do abastecimento</span></header><div class="provas">
+ <div class="prova"><div class="foto">084910<small>Foto do hodômetro</small></div><span class="st er" data-ic="x">Informado 84.120 km: não bate</span></div>
+ <div class="prova"><div class="foto">62,4 L<small>Foto da bomba</small></div><span class="st ok" data-ic="certo">Litros batem com o lançamento</span></div>
+ <div class="prova"><div class="foto" style="padding:0;position:relative"><svg viewBox="0 0 300 225" width="100%" height="100%" role="img" aria-label="Mapa: celular a 140 metros do posto"><path d="M0 150H300M0 70H300M90 0V225M210 0V225" stroke="#1C4A63" stroke-width="6" fill="none"/><line x1="140" y1="115" x2="168" y2="104" stroke="#F2A93B" stroke-width="2" stroke-dasharray="4 3"/><circle cx="140" cy="115" r="9" fill="#F2A93B"/><circle cx="168" cy="104" r="7" fill="#9FE0B0"/><text x="150" y="150" fill="#fff" font-size="13" font-family="Sora">140 m</text></svg></div><span class="st ok" data-ic="certo">GPS a 140 m do posto (limite 500 m)</span></div>
+</div></section>
+<div class="duas"><section class="painel"><header><h2>QR da requisição</h2></header><div class="corpo" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><div id="qr"></div><p class="fraco">REQ-2026-0149<br>Lida pelo posto em 28/11 às 14:18.<br>Confirmada pelo motorista no app.</p></div></section>
+<section class="painel"><header><h2>Nota fiscal</h2></header><div class="corpo"><p>NF 8841 do Posto Serra Verde, novembro.</p><p class="fraco peq" style="margin:6px 0 12px">Conferida pelo fiscal Paulo Nunes em 03/12/2026, com divergência de preço (R$ 18,80 a mais).</p><a class="bt min" href="t45-conferencia-nota.html">Abrir conferência</a></div></section></div>
+
+</main><script>
+
+montar("t40-abastecimentos");
+qr.innerHTML=FR.qr("REQ-2026-0149",25,5);
+dados.innerHTML=[["Combustível","Diesel S10"],["Litros","62,4 L"],["Preço por litro","R$ 6,59"],["Valor total","R$ 411,22"],["Pagamento","Requisição"],["Autorizado por","Raimundo Lopes"]].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("");
+
+</script></body></html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T52 Solicitação de manutenção · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Solicitações de manutenção</h1><p>Conte o problema. O responsável analisa, pede orçamento e abre a ordem de serviço.</p></div><a class="bt" href="t50-ordens.html">Ver ordens de serviço</a></div>
+<div class="abas" role="group" aria-label="Tela" id="abas"><button class="aba" data-k="n" aria-pressed="true">Nova solicitação</button><button class="aba" data-k="a" aria-pressed="false">Acompanhar</button></div>
+<section class="painel" id="lst" hidden><header><h2>Solicitações</h2></header><div class="rolar" tabindex="0" role="region" aria-label="Solicitações"><table><thead><tr><th>Protocolo</th><th>Veículo</th><th>Problema</th><th>Quem pediu</th><th>Etapa</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section class="painel" id="pn"><form class="corpo" style="padding-top:20px" id="f" novalidate>
+<fieldset><legend>O veículo</legend><div class="grade">
+ <div class="campo s6"><label for="vei">Veículo</label><select id="vei" required><option value="">Escolha</option></select></div>
+ <div class="campo s3"><label for="km">Hodômetro (km)</label><input id="km" inputmode="numeric" required></div>
+ <div class="campo s3"><label for="mot">Motorista que percebeu</label><select id="mot" required><option value="">Escolha</option></select></div>
+ <div class="campo s6"><label for="onde">Onde o veículo está agora</label><input id="onde" maxlength="80" required placeholder="Ex.: pátio da garagem central"></div>
+ <div class="campo s6"><label for="anda">Consegue andar</label><select id="anda" required><option value="">Escolha</option><option>Sim, anda normal</option><option>Sim, mas só até a oficina</option><option>Não, precisa de guincho</option></select></div>
+</div></fieldset>
+<fieldset><legend>O problema</legend><div class="grade">
+ <div class="campo s4"><label for="tipo">Tipo</label><select id="tipo"><option>Corretiva</option><option>Preventiva</option><option>Pneus</option></select></div>
+ <div class="campo s4"><label for="urg">Urgência</label><select id="urg"><option>Normal</option><option>Alta</option><option>Veículo parado</option></select></div>
+ <div class="campo s4"><label for="desde">Desde quando</label><input id="desde" type="date" required></div>
+ <div class="s12"><div class="sub-t" id="lsis" style="margin-bottom:8px">Partes afetadas</div><div class="grade" role="group" aria-labelledby="lsis"><label class="op s3"><input type="checkbox" name="sis" value="Motor">Motor</label><label class="op s3"><input type="checkbox" name="sis" value="Freios">Freios</label><label class="op s3"><input type="checkbox" name="sis" value="Suspensão">Suspensão</label><label class="op s3"><input type="checkbox" name="sis" value="Direção">Direção</label><label class="op s3"><input type="checkbox" name="sis" value="Elétrica">Elétrica</label><label class="op s3"><input type="checkbox" name="sis" value="Pneus">Pneus</label><label class="op s3"><input type="checkbox" name="sis" value="Ar-condicionado">Ar-condicionado</label><label class="op s3"><input type="checkbox" name="sis" value="Lataria e vidros">Lataria e vidros</label></div><p class="peq" style="color:var(--erro)" id="e-sis" role="alert"></p></div>
+ <div class="campo s12"><label for="desc">O que está acontecendo</label><textarea id="desc" rows="3" maxlength="600" required></textarea><span class="dica">Barulho, luz no painel, vazamento, quando acontece.</span></div>
+ <div class="campo s12"><label for="serv">Serviço que parece necessário (opcional)</label><input id="serv" maxlength="120"></div>
+ <label class="op s6"><input type="checkbox" id="rein">Já aconteceu antes neste veículo</label>
+ <label class="op s6"><input type="checkbox" id="subs">Preciso de veículo substituto</label>
+</div></fieldset>
+<fieldset><legend>Orçamento da despesa</legend><div class="grade">
+ <div class="campo s6"><label for="dot">Dotação</label><select id="dot" required><option value="">Escolha</option><option>Saúde, manutenção de veículos</option><option>Educação, transporte escolar</option><option>Obras, manutenção de máquinas</option><option>Administração, manutenção da frota</option></select></div>
+ <div class="campo s6"><label for="prazo">Precisa do veículo até (opcional)</label><input id="prazo" type="date"></div>
+</div></fieldset>
+<fieldset><legend>Documentos</legend><div class="grade"><div class="campo s12"><label for="anx">Fotos e vídeos do problema</label><input id="anx" type="file" multiple required accept="image/*,video/*,.pdf"><span class="dica">Pelo menos uma foto. É a prova do estado antes do serviço.</span></div></div></fieldset>
+<p class="peq fraco" style="margin-top:18px">Ao enviar, o pedido ganha protocolo, é assinado com o seu login e não pode mais ser apagado: só cancelado, com motivo.</p><div class="acoes" style="justify-content:flex-end;align-items:center;margin-top:22px"><span class="peq fraco" id="msg" role="status"></span><button type="button" class="bt" id="rasc">Salvar rascunho</button><button class="bt pri">Enviar solicitação</button></div></form></section><section class="painel" id="fim" hidden><div class="fim"><span data-ic="certo"></span><h2 id="fimt" tabindex="-1"></h2><p class="fraco" id="fimp"></p><div id="fimf" style="width:100%"></div><div class="acoes"><button type="button" class="bt" id="vdoc">Ver documento do pedido</button><a class="bt des" href="t53-cotacao.html">Ir para as cotações</a></div></div></section>
+</main><script>
+montar("t52-solicitacao");const {E,BR,HJ,ST,VEIC,COND}=FR;solicitante(f);
+vei.insertAdjacentHTML("beforeend",VEIC.map(v=>`<option value="${v[0]}">${v[0]}, ${v[1]}</option>`).join(""));mot.insertAdjacentHTML("beforeend",COND.map(c=>`<option>${c[1]}</option>`).join(""));listasProprias();
+const R={km:v=>/^\d{1,7}$/.test(v)?"":"Só números.",desc:v=>v.length>=20?"":"Conte com mais detalhe, em pelo menos 20 letras.",onde:v=>v.length>=5?"":"Diga onde o veículo está.",desde:v=>v<=HJ?"":"A data não pode ser no futuro.",prazo:v=>v>=HJ?"":"O prazo não pode ser antes de hoje."};
+rasc.onclick=()=>msg.textContent="Rascunho salvo. Ele não vai para ninguém até você enviar.";
+f.addEventListener("input",e=>{if(e.target.closest(".com-erro"))confere(e.target,R)});
+f.addEventListener("change",e=>{if(e.target.closest(".com-erro"))confere(e.target,R)});
+function enviado(titulo,texto,passos,doc){pn.hidden=true;fim.hidden=false;fimt.textContent=titulo;fimp.textContent=texto;fimf.innerHTML=fluxo(passos,1);vdoc.onclick=()=>verDoc(doc.arq,doc);fimt.focus();document.querySelectorAll("#fim [data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))})}
+const quem=()=>["Quem pede",[["Servidor",`${FR.EU.nome}, matrícula ${FR.EU.mat}`],["Setor",document.getElementById("q-sec").value],["Telefone",document.getElementById("q-tel").value]]];
+const assina=()=>[`${FR.EU.nome}, ${FR.EU.cargo}, assinado com a senha do FROTTA em ${FR.BR(FR.HJ)} 11:05, IP 177.20.14.8`];
+const ETAPAS=[["Pedido enviado","Solicitante"],["Análise","Chefe de transporte"],["Cotação","Oficinas credenciadas"],["Autorização","Ordenador da despesa"],["Serviço","Oficina"],["Nota e pagamento","Fiscal e financeiro"]];
+const L=[["MAN-2026-0087","POT3B64","Troca de embreagem e revisão de freios","Cláudia Rocha",2,"2026-12-04"],["MAN-2026-0085","OCL1J09","Alinhamento e balanceamento","Marta Alves",3,"2026-12-02"],["MAN-2026-0080","HXA9F55","Troca de correia dentada","Paulo Nunes",5,"2026-11-24"]];
+tb.innerHTML=L.map((s,i)=>`<tr><td><b>${s[0]}</b><br><span class="fraco peq">${BR(s[5])}</span></td><td><span class="placa">${s[1]}</span></td><td>${E(s[2])}</td><td>${s[3]}</td><td>${ST("ne","relogio",ETAPAS[s[4]][0])}</td><td><button class="bt min" data-i="${i}" aria-label="Abrir ${s[0]}">Abrir</button></td></tr>`).join("");
+tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;const s=L[+b.dataset.i];verDoc(s[0]+".pdf",{titulo:`Solicitação de manutenção ${s[0]}`,sub:`Etapa atual: ${ETAPAS[s[4]][0]}`,secoes:[["Dados",[["Veículo",s[1]],["Problema",s[2]],["Quem pediu",s[3]],["Anexos","foto-1.jpg, foto-2.jpg"]]]],hist:ETAPAS.slice(0,s[4]+1).map((p,i)=>[BR(s[5]),`${p[0]}: ${p[1]}${i<s[4]?", concluído":", em andamento"}`]),assinaturas:[`${s[3]}, assinado com a senha do FROTTA em ${BR(s[5])}`]})};
+abas.onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;const a=b.dataset.k==="a";abas.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));lst.hidden=!a;pn.hidden=a||!fim.hidden};
+f.onsubmit=e=>{e.preventDefault();let ok=valida(f,R);const sis=[...f.querySelectorAll("[name=sis]:checked")].map(x=>x.value);document.getElementById("e-sis").textContent=sis.length?"":"Marque pelo menos uma parte.";if(!ok||!sis.length){msg.textContent="Corrija o que está em vermelho.";return}
+ abas.hidden=true;enviado("Solicitação MAN-2026-0088 enviada",urg.value==="Veículo parado"?"Veículo parado: o responsável é avisado agora.":"O responsável vai analisar e pedir orçamento às oficinas credenciadas.",ETAPAS,{arq:"MAN-2026-0088.pdf",titulo:"Solicitação de manutenção MAN-2026-0088",sub:`Emitida em ${BR(HJ)} 11:05`,secoes:[quem(),["O veículo",[["Veículo",vei.value],["Hodômetro",km.value+" km"],["Motorista",mot.value],["Onde está",onde.value],["Consegue andar",anda.value]]],["O problema",[["Tipo e urgência",`${tipo.value}, ${urg.value}`],["Desde",BR(desde.value)],["Partes",sis.join(", ")],["Descrição",desc.value],["Serviço sugerido",serv.value||"Não informado"],["Reincidência",rein.checked?"Sim":"Não"],["Substituto",subs.checked?"Pedido":"Não pedido"],["Dotação",dot.value],["Anexos",nomesArquivos(anx).join(", ")]]]],assinaturas:assina()})};
+</script></body></html>

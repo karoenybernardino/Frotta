@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T112 Assinaturas · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Assinaturas</h1><p>Leia o documento antes de assinar. A assinatura registra nome, cargo, data, hora, IP e um código de conferência.</p></div><button class="bt des" id="nova" data-ic="mais">Pedir assinatura</button></div>
+<section class="painel"><header><h2>Documentos</h2><span class="peq fraco" id="ok" role="status"></span></header>
+<div class="filtros"><div class="abas" role="group" aria-label="Lista" id="abas"></div><button class="bt des" id="lote" style="margin-left:auto" disabled>Assinar selecionados</button></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Documentos"><table><thead><tr><th><span class="so-leitor">Escolher</span></th><th>Documento</th><th>Pedido por</th><th>Quem assina</th><th>Prazo</th><th>Situação</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="vazio" id="vz" hidden><b>Nada por aqui</b></div></section>
+<dialog id="ds" aria-labelledby="dst"><form id="dsf" novalidate><h2 id="dst">Assinar com a senha</h2><div class="corpo grade"><p class="s12" id="dm"></p><div class="campo s12"><label for="sen">Sua senha</label><input id="sen" type="password" autocomplete="current-password" required><span class="dica">Neste quadro, a senha certa é frota2026.</span></div></div><div class="rod"><button type="button" class="bt" data-fecha="ds">Cancelar</button><button class="bt pri">Assinar</button></div></form></dialog><dialog id="dr" aria-labelledby="drt"><form id="drf" novalidate><h2 id="drt">Recusar assinatura</h2><div class="corpo grade"><p class="s12" id="rm"></p><div class="campo s12"><label for="rmo">Motivo</label><textarea id="rmo" rows="3" maxlength="200" required></textarea></div></div><div class="rod"><button type="button" class="bt" data-fecha="dr">Cancelar</button><button class="bt pri">Recusar</button></div></form></dialog><dialog id="dn" aria-labelledby="dnt"><form id="dnf" novalidate><h2 id="dnt">Pedir assinatura</h2><div class="corpo grade"><div class="campo s12"><label for="tit">Nome do documento</label><input id="tit" maxlength="80" required></div>
+<div class="campo s12"><label for="arq">Arquivo em PDF</label><input id="arq" type="file" accept=".pdf" required></div>
+<div class="s12"><div class="sub-t" id="lq" style="margin-bottom:8px">Quem assina</div><div class="grade" role="group" aria-labelledby="lq" id="quem"></div><p class="peq" style="color:var(--erro)" id="e-quem" role="alert"></p></div>
+<div class="campo s6"><label for="prz">Assinar até</label><input id="prz" type="date" required></div>
+<div class="campo s12"><label for="msgn">Recado (opcional)</label><textarea id="msgn" rows="2" maxlength="200"></textarea></div>
+<p class="s12 peq fraco">Documento assinado não muda. Se houver erro, envie uma versão nova.</p></div><div class="rod"><button type="button" class="bt" data-fecha="dn">Cancelar</button><button class="bt pri">Enviar para assinatura</button></div></form></dialog>
+</main><script>
+montar("t112-assinaturas");const {E,BR,HJ,ST,PESSOAS}=FR;
+const EU="Marta Alves";
+const D=(t,de,quando,prazo,quem,texto)=>({t,de,quando,prazo,quem:quem.map(([n,s])=>({n,s})),texto,rec:""});
+const L=[
+ D("Termo de responsabilidade, Marcos Pinheiro","Cláudia Rocha","2026-12-08","2026-12-12",[["Marcos Pinheiro","a"],[EU,"p"]],"O condutor assume a guarda do veículo HXA9F55 e as responsabilidades pelo seu uso."),
+ D("Termo de transferência 004/2026","Paulo Nunes","2026-12-07","2026-12-10",[[EU,"p"],["Paulo Nunes","p"]],"Transferência do veículo POT3B64 da Administração para a Saúde."),
+ D("Mapa diário do OSB4C21, 09/12","José Ribeiro","2026-12-09","2026-12-09",[["José Ribeiro","a"],[EU,"p"]],"Saídas, retornos, hodômetro e abastecimentos do dia."),
+ D("Termo de responsabilidade, Pedro Alves",EU,"2026-12-05","2026-12-15",[["Pedro Alves","p"]],"Guarda do veículo POT3B64."),
+ D("Termo de transferência 003/2026",EU,"2026-11-04","2026-11-10",[["Secretaria de Obras","a"]],"Transferência entre secretarias.")];
+const meu=d=>d.quem.find(q=>q.n===EU),situ=d=>d.rec?"r":d.quem.every(q=>q.s==="a")?"a":"p";
+const FILTRO={m:d=>situ(d)==="p"&&meu(d)?.s==="p",q:d=>d.de===EU&&situ(d)!=="a",f:d=>situ(d)==="a",r:d=>situ(d)==="r"};
+let aba="m",sel=new Set(),alvo=[];
+function pinta(){const l=L.map((d,i)=>[d,i]).filter(([d])=>FILTRO[aba](d));
+ tb.innerHTML=l.map(([d,i])=>{const m=aba==="m",s=situ(d),n=d.quem.filter(q=>q.s==="a").length;return `<tr><td>${m?`<input type="checkbox" data-c="${i}" aria-label="Escolher ${E(d.t)}"${sel.has(i)?" checked":""}>`:""}</td><td>${E(d.t)}<br><span class="fraco peq">${BR(d.quando)}</span></td><td>${d.de}</td><td>${d.quem.map(q=>`${E(q.n)}${q.s==="a"?" (assinou)":""}`).join("<br>")}</td><td>${BR(d.prazo)}</td><td>${s==="a"?ST("ok","certo","Assinado por todos"):s==="r"?ST("er","x","Recusado"):ST("av","aviso",`${n} de ${d.quem.length}`)}${d.rec?`<br><span class="fraco peq">${E(d.rec)}</span>`:""}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="bt min" data-v="${i}" aria-label="Ler ${E(d.t)}">Ler</button>${m?`<button class="bt min" data-a="${i}">Assinar</button><button class="bt min" data-r="${i}">Recusar</button>`:""}</div></td></tr>`}).join("");
+ vz.hidden=!!l.length;lote.hidden=aba!=="m";lote.disabled=!sel.size;lote.textContent=sel.size?`Assinar selecionados (${sel.size})`:"Assinar selecionados";
+ abas.innerHTML=[["m","Para eu assinar"],["q","Pedidas por mim"],["f","Assinados"],["r","Recusados"]].map(([k,n])=>`<button class="aba" data-k="${k}" aria-pressed="${aba===k}">${n} (${L.filter(FILTRO[k]).length})</button>`).join("")}
+pinta();abas.onclick=e=>{const b=e.target.closest("[data-k]");if(b){aba=b.dataset.k;sel.clear();pinta()}};
+tb.onchange=e=>{const c=e.target.closest("[data-c]");if(!c)return;c.checked?sel.add(+c.dataset.c):sel.delete(+c.dataset.c);pinta()};
+const abre=l=>{alvo=l;dm.textContent=l.length>1?`${l.length} documentos serão assinados de uma vez.`:L[l[0]].t;dsf.reset();ds.showModal()};
+tb.onclick=e=>{const v=e.target.closest("[data-v]"),a=e.target.closest("[data-a]"),r=e.target.closest("[data-r]");
+ if(v){const d=L[+v.dataset.v];verDoc(d.t+".pdf",{titulo:d.t,sub:`Pedido por ${d.de} em ${BR(d.quando)}`,texto:d.texto,hist:[[BR(d.quando),`${d.de} pediu a assinatura.`],...(d.rec?[["Recusa",d.rec]]:[])],assinaturas:d.quem.map(q=>q.s==="a"?`${q.n}, assinou com a senha do FROTTA. Data, hora e IP registrados.`:`${q.n}: falta assinar.`)})}
+ if(a)abre([+a.dataset.a]);if(r){alvo=[+r.dataset.r];rm.textContent=L[alvo[0]].t;drf.reset();dr.showModal()}};lote.onclick=()=>abre([...sel]);
+quem.innerHTML=PESSOAS.filter(p=>p!==EU).map(p=>`<label class="op s6"><input type="checkbox" name="q" value="${p}">${p}</label>`).join("");
+nova.onclick=()=>{dnf.reset();document.getElementById("e-quem").textContent="";listasProprias();dn.showModal()};
+const R={sen:v=>v==="frota2026"?"":"Senha incorreta. Confira e tente de novo.",prz:v=>v>=HJ?"":"O prazo não pode ser antes de hoje.",arq:v=>/\.pdf$/i.test(v)?"":"Anexe um arquivo PDF."};
+for(const x of [dsf,drf,dnf])x.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dsf.onsubmit=e=>{e.preventDefault();if(!valida(dsf,R))return;alvo.forEach(i=>meu(L[i]).s="a");sel.clear();pinta();ok.textContent=alvo.length>1?`${alvo.length} documentos assinados.`:"Documento assinado.";ds.close()};
+drf.onsubmit=e=>{e.preventDefault();if(!valida(drf,R))return;L[alvo[0]].rec=`${EU}: ${rmo.value}`;sel.clear();pinta();ok.textContent="Assinatura recusada. Quem pediu foi avisado.";dr.close()};
+dnf.onsubmit=e=>{e.preventDefault();let bom=valida(dnf,R);const q=[...dnf.querySelectorAll("[name=q]:checked")].map(x=>x.value);document.getElementById("e-quem").textContent=q.length?"":"Escolha pelo menos uma pessoa.";if(!bom||!q.length)return;
+ L.push(D(tit.value,EU,HJ,prz.value,q.map(n=>[n,"p"]),msgn.value||`Arquivo ${nomesArquivos(arq)[0]}.`));aba="q";pinta();ok.textContent=`Pedido de assinatura enviado a ${q.length} pessoa(s).`;dn.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>W04 Conferir assinatura · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Conferir assinatura</h1><p>Digite o código impresso no documento, ou leia o QR. A resposta mostra se a assinatura é válida.</p></div></div>
+<section class="painel"><form class="corpo" style="padding-top:20px" id="f" novalidate><div class="grade"><div class="campo s8"><label for="cod">Código do documento</label><input id="cod" maxlength="16" placeholder="DOC-2026-0912" required></div><div class="s4" style="display:flex;align-items:end"><button class="bt pri" style="width:100%">Conferir</button></div></div></form></section>
+<section class="painel" id="res" hidden><div class="corpo" style="padding-top:20px"><div class="faixa" id="fx" data-ic="certo"><div><b id="rt"></b><br><span class="peq" id="rd"></span></div></div></div></section>
+
+</main><script>
+
+transparencia("w04-conferir");
+const D={"DOC-2026-0912":["Certificado de treinamento, Marta Alves","Assinado em 09/12/2026 às 10:42 pela Prefeitura de Serra Verde."],"DOC-2026-0877":["Termo de transferência 004/2026","Assinado em 07/12/2026 por Paulo Nunes e Cláudia Rocha."]};
+const R={cod:v=>v.length<8?"Digite o código completo.":""};f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;const d=D[cod.value.toUpperCase()];res.hidden=false;fx.className="faixa"+(d?" ok":" er");fx.querySelector("svg")?.remove();fx.insertAdjacentHTML("afterbegin",ic(d?"certo":"aviso"));rt.textContent=d?"Assinatura válida":"Código não encontrado";rd.textContent=d?`${d[0]}. ${d[1]}`:"Confira o código no documento. Se estiver certo e a resposta continuar assim, o documento não foi emitido pelo FROTTA."};
+
+</script></body></html>

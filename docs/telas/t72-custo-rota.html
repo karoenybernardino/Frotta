@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T72 Custo por rota e por aluno · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Custo por rota e por aluno</h1><p>Combustível, manutenção e motorista de cada rota, separados pela fonte do recurso: próprio, FUNDEB ou PNATE.</p></div></div>
+<dl class="nums"><div><dt>Custo no mês</dt><dd><span class="num" id="tot"></span></dd></div><div><dt>Alunos transportados</dt><dd><span class="num" id="al"></span></dd></div><div><dt>Custo por aluno</dt><dd><span class="num" id="pa"></span></dd></div><div><dt>Rota mais cara por aluno</dt><dd><span class="num" id="mc" style="font-size:20px"></span></dd></div></dl>
+<section class="painel"><header><h2>Rotas em novembro</h2></header><div class="filtros"><div class="abas" role="group" aria-label="Fonte" id="abas"></div></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Custos"><table><thead><tr><th>Rota</th><th>Fonte</th><th class="n">Alunos</th><th class="n">Km</th><th class="n">Custo</th><th class="n">Por aluno</th><th class="n">Por km</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+
+</main><script>
+
+montar("t72-custo-rota");const fm=v=>"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const D=[["Sítio Boa Vista","PNATE",38,1012,9820],["Riacho Fundo","FUNDEB",31,836,7410],["Distrito Santa Luzia","FUNDEB",24,1144,11960],["Centro, creche","Próprio",52,420,4380]];let aba="";
+function pinta(){const r=D.filter(d=>!aba||d[1]===aba);tb.innerHTML=r.map(d=>`<tr><td>${d[0]}</td><td>${d[1]}</td><td class="n">${d[2]}</td><td class="n">${d[3].toLocaleString("pt-BR")}</td><td class="n">${fm(d[4])}</td><td class="n">${fm(d[4]/d[2])}</td><td class="n">${fm(d[4]/d[3])}</td></tr>`).join("");
+ const t=r.reduce((a,d)=>a+d[4],0),n=r.reduce((a,d)=>a+d[2],0);tot.textContent=fm(t);al.textContent=n;pa.textContent=fm(t/n);mc.textContent=r.slice().sort((a,b)=>b[4]/b[2]-a[4]/a[2])[0][0];
+ abas.innerHTML=["","Próprio","FUNDEB","PNATE"].map(k=>`<button class="aba" data-k="${k}" aria-pressed="${aba===k}">${k||"Todas as fontes"}</button>`).join("")}
+pinta();abas.onclick=e=>{const b=e.target.closest("[data-k]");if(b){aba=b.dataset.k;pinta()}};
+
+</script></body></html>

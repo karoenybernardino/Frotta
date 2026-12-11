@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T35 Garagem: entrada e saída · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>.car{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;list-style:none;padding:0}.car li{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:20px;display:grid;gap:12px}.car .placa{font-size:22px}.car .bt{min-height:56px;font-size:16px;width:100%}.car .l{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}</style></head><body><main>
+
+<div class="cab"><div><h1>Garagem</h1><p>Registre a saída e a entrada dos veículos e das chaves. Quem guarda os veículos não pode ser condutor.</p></div></div>
+<p class="peq fraco" id="ok" role="status"></p>
+<ul class="car" id="car"></ul>
+<dialog id="sd" aria-labelledby="sdt"><form id="sdf" novalidate><h2 id="sdt">Registrar saída</h2><div class="corpo grade"><p class="s12" id="sdm"></p>
+ <div class="campo s12"><label for="con">Quem leva o veículo</label><select id="con" required></select></div>
+ <div class="campo s12"><label for="hs">Hodômetro na saída (km)</label><input id="hs" inputmode="numeric" required></div></div><div class="rod"><button type="button" class="bt" data-fecha="sd">Cancelar</button><button class="bt pri">Registrar saída</button></div></form></dialog><dialog id="en" aria-labelledby="ent"><form id="enf" novalidate><h2 id="ent">Registrar entrada</h2><div class="corpo grade"><p class="s12" id="enm"></p>
+ <div class="campo s12"><label for="he">Hodômetro na entrada (km)</label><input id="he" inputmode="numeric" required></div>
+ <label class="op s12"><input type="checkbox" id="per">Fica na garagem esta noite (pernoite)</label></div><div class="rod"><button type="button" class="bt" data-fecha="en">Cancelar</button><button class="bt pri">Registrar entrada</button></div></form></dialog>
+</main><script>
+
+montar("t35-garagem");const {E,dif,ST,VEIC,COND}=FR;
+// placa, estado, quem, hodômetro, chave
+const G=[["OSB4C21","rua","José Ribeiro",84795,"A1"],["PNK2D07","na","",212305,"A2"],["NQV7H18","na","",148077,"A3"],["HXA9F55","na","",98640,"A4"],["OCL1J09","na","",187450,"B1"],["RIE5A80","na","",41222,"B2"]];
+const pinta=()=>car.innerHTML=G.map((g,i)=>`<li><div class="l"><span class="placa">${g[0]}</span>${g[1]==="rua"?ST("av","aviso","Na rua"):ST("ok","certo","Na garagem")}</div><div>${E(VEIC.find(v=>v[0]===g[0])[1])}<br><span class="fraco peq">Chave ${g[4]}${g[1]==="rua"?`, com ${E(g[2])}`:""}. Último hodômetro: ${g[3].toLocaleString("pt-BR")} km</span></div>${g[1]==="rua"?`<button class="bt des" data-e="${i}">Registrar entrada</button>`:`<button class="bt pri" data-s="${i}">Registrar saída</button>`}</li>`).join("");pinta();
+let at=0;
+car.onclick=e=>{const s=e.target.closest("[data-s]"),n=e.target.closest("[data-e]");
+ if(s){at=+s.dataset.s;sdm.textContent=`${G[at][0]}, chave ${G[at][4]}.`;con.innerHTML='<option value="">Escolha</option>'+COND.map(c=>`<option${dif(c[6])<0?" disabled":""}>${c[1]}${dif(c[6])<0?", CNH vencida":""}</option>`).join("");sdf.reset();listasProprias();sd.showModal()}
+ if(n){at=+n.dataset.e;enm.textContent=`${G[at][0]}, chave ${G[at][4]}. Saiu com ${G[at][2]}.`;enf.reset();en.showModal()}};
+const R={hs:v=>/^\d+$/.test(v)?(+v>=G[at][3]?"":`O hodômetro não pode ser menor que o último (${G[at][3].toLocaleString("pt-BR")} km).`):"Só números.",he:v=>/^\d+$/.test(v)?(+v>=G[at][3]?"":`O hodômetro não pode ser menor que o da saída (${G[at][3].toLocaleString("pt-BR")} km).`):"Só números."};
+sdf.oninput=enf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+sdf.onsubmit=e=>{e.preventDefault();if(!valida(sdf,R))return;G[at][1]="rua";G[at][2]=con.value.replace(/,.*/,"");G[at][3]=+hs.value;pinta();ok.textContent=`Saída de ${G[at][0]} registrada.`;sd.close()};
+enf.onsubmit=e=>{e.preventDefault();if(!valida(enf,R))return;G[at][1]="na";G[at][3]=+he.value;pinta();ok.textContent=`Entrada de ${G[at][0]} registrada${per.checked?", com pernoite":""}.`;en.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

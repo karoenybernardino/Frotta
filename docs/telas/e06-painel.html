@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E06 Painel da equipe · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script><script src="equipe.js"></script><script src="chat.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Painel</h1><p>O que precisa de nós hoje, sexta, 11/12/2026.</p></div></div>
+<dl class="nums"><div><dt>Clientes ativos</dt><dd><span class="num" id="n1"></span></dd></div><div><dt>Receita por mês</dt><dd><span class="num" id="n2"></span></dd></div><div><dt>Chamados abertos</dt><dd><span class="num" id="n3"></span></dd></div><div><dt>Veículos atendidos</dt><dd><span class="num" id="n4"></span></dd></div></dl>
+<section class="painel"><header><h2>Precisa de atenção</h2></header><div class="rolar" tabindex="0" role="region" aria-label="Pendências"><table><thead><tr><th>O que</th><th>Cliente</th><th>Prazo</th><th><span class="so-leitor">Ações</span></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section class="painel"><header><h2>Últimas atividades</h2><a class="bt min" href="e09-registros.html">Ver todos os registros</a></header><div class="corpo" style="padding-top:8px"><ol class="hist"><li><time>09:02</time><span>João Freire, de Lagoa Nova, entrou pela primeira vez hoje.</span></li><li><time>08:31</time><span>Rafael Lima respondeu o chamado SUP-0044.</span></li><li><time>08:20</time><span>Chamado SUP-0044 aberto por Serra Verde.</span></li><li><time>10/12</time><span>Contrato 058/2026 de Lagoa Nova anexado.</span></li></ol></div></section>
+</main><script>
+navEquipe("e06-painel");const {ST}=FR,C=cliLe(),A=C.filter(c=>c.sit==="ativo");
+n1.textContent=A.length;n2.textContent=reais(A.reduce((a,c)=>a+c.valor,0));n3.textContent=chatLe().filter(c=>c.sit!=="Encerrado").length;n4.textContent=C.reduce((a,c)=>a+c.veic,0);
+const L=[["Chamado de prioridade alta","Prefeitura de Serra Verde","Responder hoje","e04-suporte","er"],["14 erros e fechamento não começado","Prefeitura de Lagoa Nova","30/12/2026","e05-envios","av"],["Fatura em atraso e contrato vencido","Prefeitura de Alto do Vale","Venceu em 10/11/2026","e07-faturamento","er"],["Contrato vence em 51 dias","Prefeitura de Serra Verde","31/01/2027","e02-clientes","av"],["Convite não aceito","Prefeitura de Serra Verde","Enviado há 4 dias","e02-clientes","av"]];
+tb.innerHTML=L.map(l=>`<tr><td>${ST(l[4],"aviso",l[0])}</td><td>${l[1]}</td><td>${l[2]}</td><td><a class="bt min" href="${url(l[3])}" aria-label="Resolver: ${l[0]}">Resolver</a></td></tr>`).join("");
+</script></body></html>

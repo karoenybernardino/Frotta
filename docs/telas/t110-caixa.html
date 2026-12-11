@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T110 Caixa de entrada · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Caixa de entrada</h1><p>Pedidos e documentos que chegaram para você e os que você enviou. Cada um tem protocolo, prazo e histórico de quem fez o quê.</p></div><div class="acoes"><a class="bt" href="t112-assinaturas.html">Assinaturas</a><a class="bt des" href="t111-enviar.html" data-ic="mais">Novo pedido</a></div></div>
+<section class="painel"><header><h2>Mensagens</h2><span class="peq fraco" id="ok" role="status"></span></header>
+<div class="filtros"><div class="abas" role="group" aria-label="Caixa" id="abas"></div><div class="campo" style="margin-left:auto;min-width:200px"><label for="fst" class="so-leitor">Situação</label><select id="fst"><option value="">Todas as situações</option><option value="n">Novo</option><option value="a">Em análise</option><option value="d">Despachado</option><option value="v">Devolvido</option><option value="c">Concluído</option></select></div></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Mensagens"><table><thead><tr><th>Protocolo</th><th id="hq">De</th><th>Assunto</th><th>Prioridade</th><th>Prazo</th><th>Situação</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="vazio" id="vz" hidden><b>Nada por aqui</b></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Mensagem</h2><div class="corpo grade">
+ <p class="s12 fraco peq" id="dmeta"></p>
+ <div class="s12"><h3 class="sub-t">Dados do pedido</h3><dl class="dd" id="ddados" style="margin-top:8px"></dl></div>
+ <div class="s12" id="danx"></div>
+ <div class="s12"><h3 class="sub-t">Histórico</h3><ol class="hist" id="dhist" style="margin-top:8px"></ol></div>
+ <div class="s12 grade" id="fa" style="border-top:1px solid var(--border);padding-top:16px">
+  <div class="campo s6"><label for="act">O que fazer</label><select id="act" required><option value="">Escolha</option><option>Despachar</option><option>Devolver</option><option>Concluir</option></select></div>
+  <div class="campo s6" id="gp" hidden><label for="para">Despachar para</label><select id="para"><option value="">Escolha</option></select></div>
+  <div class="campo s12"><label for="com">Comentário</label><textarea id="com" rows="3" maxlength="300"></textarea><span class="dica" id="cd">Devolver e concluir pedem um comentário.</span></div>
+ </div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Fechar</button><button type="button" class="bt" id="bdoc">Ver documento</button><button class="bt pri" id="reg">Registrar</button></div></form></dialog>
+
+</main><script>
+
+montar("t110-caixa");const {E,ST,PESSOAS}=FR;
+const PR={n:["ne","Normal"],a:["av","Alta"],u:["er","Urgente"]},SN={n:["av","Novo"],a:["ne","Em análise"],d:["ne","Despachado"],v:["av","Devolvido"],c:["ok","Concluído"]};
+const mk=(id,pes,ass,tipo,prio,prazo,st,dados,anx,hist)=>({id,pes,ass,tipo,prio,prazo,st,dados,anx,hist});
+const RC=[
+ mk("PED-2026-0098","Raimundo Lopes","Compra de 3 pneus para o ônibus escolar","Pedido de compra","a","16/12/2026","n",[["Item","Pneu 275/80 R22.5"],["Quantidade","3 unidades"],["Veículo","NQV7H18, VW ônibus escolar"],["Valor estimado","R$ 4.950,00"],["Dotação","Educação, transporte escolar"],["Justificativa","Pneu dianteiro com 3,4 mm de sulco e o segundo perto do limite. O ônibus faz a rota do Sítio Boa Vista."]],["orcamento-pneus.pdf","fotos-pneus.zip"],[["09/12 08:40","Raimundo Lopes enviou o pedido para você."]]),
+ mk("PED-2026-0097","Paulo Nunes","Nota 8841 com diferença de preço","Documento","n","12/12/2026","n",[["Documento","Conferência da NF 8841"],["Posto","Serra Verde"],["Diferença","R$ 18,80 a mais"]],["conferencia-nf-8841.pdf"],[["08/12 16:10","Paulo Nunes enviou o documento para você."]]),
+ mk("PED-2026-0093","Cláudia Rocha","Pergunta sobre o alerta de hodômetro","Pedido de informação","n","—","a",[["Pergunta","Qual o andamento do alerta de hodômetro do HXA9F55?"]],[],[["05/12 10:02","Cláudia Rocha enviou o pedido para você."],["05/12 14:30","Você abriu o pedido."]])];
+const EN=[
+ mk("PED-2026-0095","Secretaria de Obras","Troca do motorista da escala de quinta","Pedido de informação","n","11/12/2026","a",[["Pedido","Trocar o motorista do PNK2D07 na quinta, 10/12."]],[],[["07/12 09:15","Você enviou o pedido para a Secretaria de Obras."],["07/12 11:00","Secretaria de Obras abriu o pedido."]]),
+ mk("PED-2026-0090","Paulo Nunes","Termo de transferência 004/2026","Documento","n","—","c",[["Documento","Termo de transferência entre secretarias"]],["termo-004.pdf"],[["04/12 09:00","Você enviou o documento para Paulo Nunes."],["04/12 15:20","Paulo Nunes concluiu: assinado."]])];
+let aba="r",at=-1;const L=()=>aba==="r"?RC:EN,agora=()=>"09/12 11:05";
+function pinta(){const l=L().map((m,i)=>[m,i]).filter(([m])=>!fst.value||m.st===fst.value);
+ tb.innerHTML=l.map(([m,i])=>`<tr><td><b>${m.id}</b></td><td>${E(m.pes)}</td><td>${m.st==="n"?`<b>${E(m.ass)}</b>`:E(m.ass)}<br><span class="fraco peq">${m.tipo}${m.anx.length?`, ${m.anx.length} anexo${m.anx.length>1?"s":""}`:""}</span></td><td>${ST(PR[m.prio][0],"aviso",PR[m.prio][1])}</td><td>${m.prazo}</td><td>${ST(SN[m.st][0],m.st==="c"?"certo":"aviso",SN[m.st][1])}</td><td><button class="bt min" data-i="${i}">Abrir</button></td></tr>`).join("");vz.hidden=!!l.length;hq.textContent=aba==="r"?"De":"Para";
+ abas.innerHTML=[["r",`Recebidos (${RC.filter(m=>m.st==="n").length} novos)`],["e","Enviados"]].map(([k,n])=>`<button class="aba" data-k="${k}" aria-pressed="${aba===k}">${n}</button>`).join("");}
+pinta();abas.onclick=e=>{const b=e.target.closest("[data-k]");if(b){aba=b.dataset.k;pinta()}};fst.onchange=pinta;
+para.insertAdjacentHTML("beforeend",PESSOAS.map(p=>`<option>${p}</option>`).join(""));
+function hist(){dhist.innerHTML=L()[at].hist.map(h=>`<li><time>${h[0]}</time><span>${E(h[1])}</span></li>`).join("")}
+tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;at=+b.dataset.i;const m=L()[at];if(aba==="r"&&m.st==="n"){m.st="a";m.hist.push([agora(),"Você abriu o pedido."])}
+ dlt.textContent=m.ass;dmeta.textContent=`${m.id}. ${m.tipo}. ${aba==="r"?"De":"Para"} ${m.pes}. Prioridade ${PR[m.prio][1].toLowerCase()}. Prazo ${m.prazo}.`;
+ ddados.innerHTML=m.dados.map(d=>`<dt>${E(d[0])}</dt><dd>${E(d[1])}</dd>`).join("");danx.innerHTML=m.anx.length?`<h3 class="sub-t">Anexos</h3><p style="margin-top:6px">${m.anx.map(a=>`<span class="st ne">${ic("doc","p")}${E(a)}</span>`).join(" ")}</p>`:"";hist();
+ const pode=aba==="r"&&m.st!=="c";fa.hidden=!pode;reg.hidden=!pode;dlf.reset();gp.hidden=true;pinta();listasProprias();dl.showModal()};
+act.onchange=()=>{gp.hidden=act.value!=="Despachar";para.required=!gp.hidden;com.required=act.value==="Devolver"||act.value==="Concluir"};
+const R={com:v=>v.length>=5?"":"Escreva pelo menos 5 letras."};dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;const m=L()[at],a=act.value;m.st={Despachar:"d",Devolver:"v",Concluir:"c"}[a];
+ m.hist.push([agora(),a==="Despachar"?`Você despachou para ${para.value}.${com.value?" "+com.value:""}`:a==="Devolver"?`Você devolveu para ${m.pes}: ${com.value}`:`Você concluiu: ${com.value}`]);
+ pinta();ok.textContent=`${a==="Despachar"?"Despachado para "+para.value:a==="Devolver"?"Devolvido":"Concluído"}. O histórico foi atualizado.`;dl.close()};
+bdoc.onclick=()=>{const m=L()[at];verDoc(m.id+".pdf",{titulo:`${m.tipo} ${m.id}`,sub:m.ass,secoes:[["Dados",[[aba==="r"?"De":"Para",m.pes],...m.dados,["Anexos",m.anx.join(", ")||"Nenhum"]]]],hist:m.hist,assinaturas:[`${aba==="r"?m.pes:"Marta Alves"}, assinado com a senha do FROTTA`]})};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

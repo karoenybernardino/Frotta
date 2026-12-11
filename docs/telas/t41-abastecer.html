@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T41 Lançar abastecimento · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>
+.veic{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.veic .bt{margin-left:auto}
+#hod{font:600 28px/36px Barlow,sans-serif;min-height:56px}
+.total{display:flex;flex-direction:column;justify-content:flex-end}.total b{font:600 34px/42px Barlow,sans-serif}
+.hist td{height:40px;padding-block:6px}
+</style></head><body><main>
+<div class="cab"><div><h1>Lançar abastecimento</h1><p>As travas do TCE são conferidas enquanto você preenche.</p></div><a class="bt" href="t42-importar.html" data-ic="sobe">Importar do cartão</a></div>
+<div class="duas"><section class="painel"><form class="corpo" style="padding-top:20px" onsubmit="return false" id="f">
+ <fieldset><legend>Veículo</legend><div class="veic"><span class="placa g">OSB4C21</span><div><b>Fiat Ducato ambulância, 2021</b><br><span class="fraco peq">Saúde, Hospital Municipal. Transporte de pacientes. Diesel, tanque de 90 L</span></div><button type="button" class="bt min">Trocar</button></div></fieldset>
+ <fieldset><legend>Leitura</legend><div class="grade">
+  <div class="campo s3"><label for="dt">Data</label><input id="dt" type="date" value="2026-11-28"></div><div class="campo s3"><label for="hr">Hora</label><input id="hr" type="time" value="14:20"></div>
+  <div class="campo s6" id="chod"><label for="hod">Hodômetro no painel (km)</label><input id="hod" inputmode="numeric" value="84.120" aria-describedby="ehod dhod"><span class="dica" id="dhod">Último: 84.910 km em 24/11. Digite o que o painel mostra, nunca uma estimativa.</span><span class="erro" id="ehod" role="alert"></span></div></div></fieldset>
+ <fieldset><legend>Combustível</legend><div class="grade">
+  <div class="campo s3"><label for="cb">Tipo</label><select id="cb"><option value="D">Diesel</option><option value="G">Gasolina</option><option value="E">Etanol</option></select></div>
+  <div class="campo s3" id="clit"><label for="lit">Litros</label><input id="lit" inputmode="decimal" value="62,400" aria-describedby="elit"><span class="erro" id="elit" role="alert"></span></div>
+  <div class="campo s3"><label for="pr">Preço por litro (R$)</label><input id="pr" inputmode="decimal" value="6,59"></div>
+  <div class="s3 total"><span class="peq fraco">Valor total</span><b class="num" id="tot"></b></div>
+  <div class="campo s6"><label for="fo">Fornecedor</label><select id="fo"><option>Posto Serra Norte Ltda</option><option>Posto Cinco Irmãos</option></select></div>
+  <div class="campo s6"><label for="pg">Pagamento</label><select id="pg"><option>Autorização para faturamento mensal</option><option>Cartão combustível</option><option>Cartão corporativo</option><option>Suprimento de fundos</option></select></div>
+  <div class="campo s6"><label for="sv">Servidor que abasteceu</label><select id="sv"><option>João da Silva, matrícula 1042</option></select><span class="dica">Responde pela leitura informada ao TCE.</span></div>
+  <div class="campo s6"><label for="em">Empenho (opcional)</label><input id="em" placeholder="Número do empenho"></div></div></fieldset>
+ <fieldset><legend>Comprovantes</legend><div class="solta" id="sol"><span class="mini" data-ic="sobe"></span><div style="flex:1;min-width:180px"><b id="solt">Arraste as fotos para cá</b><br><span class="peq fraco">JPG, PNG ou PDF, até 10 MB cada</span></div><button type="button" class="bt min">Escolher arquivos</button></div>
+  <div class="arq"><span class="mini" data-ic="doc"></span><div><b>cupom-fiscal.jpg</b> <span class="fraco peq">1,8 MB</span><br><span class="st ok peq" data-ic="certo">Enviado</span></div><div class="acoes"><button type="button" class="bt min">Trocar</button><button type="button" class="bt min">Remover</button></div></div>
+  <div class="arq"><span class="mini" data-ic="doc"></span><div><b>painel.jpg</b> <span class="fraco peq">2,4 de 3,9 MB, 410 KB/s, faltam 4 s</span><progress value="62" max="100" aria-label="Envio de painel.jpg"></progress></div><button type="button" class="bt min">Cancelar</button></div>
+  <div class="arq"><span class="mini" data-ic="doc"></span><div><b>bomba.jpg</b> <span class="st er peq" data-ic="aviso">Pausado em 90%. A conexão caiu</span><progress class="f" value="90" max="100" aria-label="Envio de bomba.jpg"></progress></div><button type="button" class="bt min">Continuar envio</button></div></fieldset>
+ </form><div class="rod"><span class="peq fraco" id="msg"></span><button class="bt">Cancelar</button><button class="bt des" id="sal">Salvar abastecimento</button></div></section>
+ <div class="lat"><section class="painel"><header><h2>Conferência</h2></header><div class="corpo" aria-live="polite"><div class="resumo" id="res"></div><ul class="trav" id="tr"></ul></div></section>
+ <section class="painel"><header><h2>Últimos deste veículo</h2></header><table class="hist"><thead><tr><th>Data</th><th class="n">Hodômetro</th><th class="n">Litros</th><th class="n">km/l</th></tr></thead><tbody><tr><td>24/11</td><td class="n">84.910</td><td class="n">58,200</td><td class="n">8,1</td></tr><tr><td>19/11</td><td class="n">84.439</td><td class="n">61,000</td><td class="n">7,9</td></tr><tr><td>14/11</td><td class="n">83.957</td><td class="n">59,700</td><td class="n">8,2</td></tr></tbody></table></section></div></div>
+</main><script>
+montar("t40-abastecimentos");
+const $=i=>document.getElementById(i),n=v=>Number(v.replace(/\./g,"").replace(",",".")),br=(x,c)=>x.toLocaleString("pt-BR",{minimumFractionDigits:c,maximumFractionDigits:c});
+function confere(){const h=n($("hod").value),l=n($("lit").value),p=n($("pr").value),T=[],erro=(c,e,t)=>{$(c).classList.toggle("com-erro",!!t);$(e).textContent=t||"";$(c).querySelector("input").setAttribute("aria-invalid",!!t)};
+ const hm=!(h>0)?"Informe o que o painel mostra.":h<84910?`Menor que o último (84.910 km). Confira o painel. Se o painel foi trocado, registre a troca na ficha do veículo.`:h>999999?"O SIM aceita até 999.999 km.":"";
+ const lm=!(l>0)?"Informe os litros.":l>90?"Acima da capacidade do tanque (90 L).":"";erro("chod","ehod",hm);erro("clit","elit",lm);
+ $("tot").textContent=l>0&&p>0?"R$ "+br(l*p,2):"—".replace("—","R$ 0,00");
+ T.push(hm?["er","x","Hodômetro não cresce",""]:["ok","certo","Hodômetro cresce",`${br(h-84910,0)} km desde o último`]);
+ T.push(lm?["er","x","Litros fora do tanque",""]:["ok","certo","Cabe no tanque",`${br(l,1)} de 90 L`]);
+ T.push($("cb").value==="D"?["ok","certo","Combustível do cadastro","Diesel"]:["er","x","Combustível diferente do cadastro","Este veículo usa diesel"]);
+ T.push(["ok","certo","Destinação ativa","Saúde, desde 02/01/2026"]);
+ const k=(h-84910)/l;T.push(hm||lm?["ne","relogio","Consumo","Depende do hodômetro e dos litros"]:k<5.7?["av","aviso",`Consumo baixo: ${br(k,1)} km/l`,"Referência do modelo: 8,1 km/l"]:k>20?["av","aviso",`Consumo improvável: ${br(k,1)} km/l`,"Referência do modelo: 8,1 km/l"]:["ok","certo",`Consumo normal: ${br(k,1)} km/l`,"Referência do modelo: 8,1 km/l"]);
+ T.push(p>6.6?["av","aviso","Preço acima do contrato","Contrato: R$ 6,59"]:["ok","certo","Preço do contrato","R$ 6,59"]);
+ const e=T.filter(t=>t[0]==="er").length,a=T.filter(t=>t[0]==="av").length;
+ $("tr").innerHTML=T.map(t=>`<li class="${t[0]}">${ic(t[1])}<div><b>${t[2]}</b>${t[3]?`<span class="fraco peq">${t[3]}</span>`:""}</div></li>`).join("");
+ $("res").className="resumo "+(e?"er":"ok");$("res").innerHTML=e?ic("x")+`${e} ${e>1?"travas impedem":"trava impede"} salvar`:gota+(a?`Pode salvar, com ${a} ${a>1?"alertas":"alerta"}`:"Tudo conferido");
+ $("sal").disabled=!!e;$("msg").textContent=e?"Corrija o que está em vermelho para salvar.":"1 comprovante ainda está sendo enviado. Pode salvar mesmo assim."}
+$("f").addEventListener("input",confere);confere();
+const s=$("sol");["dragover","dragleave","drop"].forEach(t=>s.addEventListener(t,e=>{e.preventDefault();s.classList.toggle("sobre",t==="dragover");$("solt").textContent=t==="dragover"?"Solte para enviar":"Arraste as fotos para cá"}));
+</script></body></html>

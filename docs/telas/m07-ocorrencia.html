@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M07 Registrar ocorrência · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>main>section{display:grid;gap:12px}.cart{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:16px;display:grid;gap:8px}.cart b{font-weight:600}.lista{list-style:none;padding:0;display:grid;gap:10px}</style></head><body><main>
+
+<section><form id="f" novalidate class="grande"><div class="campo"><label for="tipo">O que aconteceu</label><select id="tipo" required><option value="">Escolha</option><option>Pneu furado</option><option>Problema mecânico</option><option>Pequena batida</option><option>Acidente</option><option>Outro</option></select></div>
+<div class="campo"><label for="des">Conte rápido</label><textarea id="des" rows="3" maxlength="300" required></textarea></div>
+<div class="foto" id="fh" style="aspect-ratio:16/9;border-radius:12px;background:var(--surface-2);border:1px dashed var(--border-forte);display:grid;place-items:center;text-align:center;padding:8px"><span class="fraco peq">Foto da ocorrência</span></div><button type="button" class="bt" id="bf" data-ic="chave">Tirar foto</button><button class="bt pri">Enviar ocorrência</button></form>
+<div class="cart" id="fim" hidden><span class="st ok" data-ic="certo">Ocorrência registrada</span><span id="fd"></span><a class="bt des" href="m04-viagem.html">Voltar para a viagem</a></div></section>
+</main><script>
+
+app("Ocorrência","hoje","m04-viagem");bf.onclick=()=>fh.innerHTML="<b>Foto tirada</b>";
+const R={tipo:v=>v?"":"Escolha o que aconteceu.",des:v=>v.length>=10?"":"Conte em pelo menos 10 letras."};f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;f.hidden=true;fim.hidden=false;fd.textContent=tipo.value==="Acidente"?"O responsável foi avisado agora. Se houver feridos, ligue 192 ou 193.":"O responsável vai ver no mapa diário.";document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))})};
+document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))});
+</script></body></html>

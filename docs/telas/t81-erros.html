@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T81 Erros de validação · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script></head><body><main>
+<div class="cab"><div><h1>Erros de novembro</h1><p>O que o SIM recusaria hoje. Cada erro diz o que está errado e como corrigir.</p></div><a class="bt" href="t80-fechamento.html" data-ic="esq">Voltar ao fechamento</a></div>
+<section class="painel">
+ <div class="filtros"><div class="abas" role="group" aria-label="Tabela do SIM" id="abas"></div></div>
+ <div class="rolar" tabindex="0" role="region" aria-label="Erros"><table><thead><tr><th>Tabela</th><th>Veículo</th><th>O que está errado</th><th>Como corrigir</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div>
+ <div class="fim" id="ok" hidden><span data-ic="certo"></span><h2>Nenhum erro nesta tabela</h2></div>
+ <p class="pe peq fraco" id="ct" role="status"></p>
+</section></main>
+<script>
+montar("t80-fechamento");
+const E=[["994","Abastecimento","OSB4C21","Hodômetro 84.120 é menor que o anterior, 84.910.","Confira o painel e corrija a leitura do lançamento de 28/11.","t41-abastecer"],
+["994","Abastecimento","PNK2D07","Dois abastecimentos em 12/11 com o mesmo hodômetro, 211.870.","Cancele um dos dois ou corrija a leitura.","t40-abastecimentos"],
+["994","Abastecimento","HXA9F55","Falta o CPF do servidor que abasteceu.","Informe o CPF no lançamento de 17/11.","t41-abastecer"],
+["994","Abastecimento","SAM8E33","O total não bate: R$ 98,40 informado, R$ 89,40 calculado.","Corrija o valor do lançamento de 21/11. Litros × preço dá o total.","t41-abastecer"],
+["995","Manutenção","NQV7H18","A OS 0231 é de 04/11 e o empenho é de 09/11.","O empenho precisa ser anterior à OS. Confira as duas datas.","t51-ordem&os=0231"],
+["995","Manutenção","POT3B64","A descrição do serviço da OS 0227 tem 271 letras. O limite é 255.","Encurte a descrição.","t51-ordem&os=0227"]];
+let f="";
+const abas_=[["","Todas"],["994","994 Abastecimento"],["995","995 Manutenção"]];
+abas.innerHTML=abas_.map(([k,t])=>`<button class="aba" data-k="${k}">${t} <span class="fraco">${k?E.filter(e=>e[0]===k).length:E.length}</span></button>`).join("");
+function pinta(){const l=E.filter(e=>!f||e[0]===f);
+ tb.innerHTML=l.map(e=>`<tr><td><b class="num">${e[0]}</b><br><span class="fraco peq">${e[1]}</span></td><td><span class="placa">${e[2]}</span></td><td>${e[3]}</td><td class="fraco">${e[4]}</td><td><a class="bt min" href="${url(e[5].split("&")[0])}${e[5].includes("&")?"&"+e[5].split("&")[1]:""}" aria-label="Corrigir ${e[2]}">Corrigir</a></td></tr>`).join("");
+ ok.hidden=!!l.length;ct.textContent=`${l.length} ${l.length===1?"erro":"erros"}. Os arquivos só saem com zero erros.`;abas.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===f))}
+abas.onclick=e=>{const b=e.target.closest("button");if(b){f=b.dataset.k;pinta()}};pinta();
+</script></body></html>

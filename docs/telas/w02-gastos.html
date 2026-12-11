@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>W02 Gastos da frota · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Gastos da frota</h1><p>Quanto o município gastou com combustível, manutenção e locação, por mês, secretaria e veículo.</p></div></div>
+<dl class="nums"><div><dt>Total em novembro</dt><dd><span class="num">R$ 301.870</span></dd></div><div><dt>Combustível</dt><dd><span class="num">R$ 218.440</span></dd></div><div><dt>Manutenção</dt><dd><span class="num">R$ 51.230</span></dd></div><div><dt>Locação</dt><dd><span class="num">R$ 32.200</span></dd></div></dl>
+<p class="peq" id="ok" role="status"></p>
+<section class="painel"><header><h2 id="tt"></h2></header><div class="filtros"><div class="abas" role="group" aria-label="Agrupar" id="abas"></div><div class="campo" style="margin-left:auto;min-width:180px" hidden><label for="mes" class="so-leitor">Mês</label><select id="mes"><option value="">Todos os meses</option><option value="/11/">Novembro de 2026</option><option value="/12/">Dezembro de 2026</option></select></div><div class="campo" style="min-width:160px" hidden><label for="placa" class="so-leitor">Procurar placa</label><input id="placa" type="search" placeholder="Placa"></div></div><div class="rolar" tabindex="0" role="region" aria-label="Gastos"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div></section>
+</main><script>
+transparencia("w02-gastos");
+const fm=v=>"R$ "+v.toLocaleString("pt-BR"),n=v=>v.toLocaleString("pt-BR");
+// nome, combustível, manutenção, locação, km, km/L
+const D={m:["Mês",[["Setembro de 2026",221300,47700,32200,36100,"6,7"],["Outubro de 2026",224900,52200,32200,37800,"6,9"],["Novembro de 2026",218440,51230,32200,36400,"6,8"]]],s:["Secretaria",[["Educação",84200,14800,19400,14900,"5,2"],["Saúde",69100,18700,6400,11300,"7,9"],["Obras",49300,13800,0,7400,"3,1"],["Demais secretarias",15840,3930,6400,2800,"9,4"]]],v:["Veículo",[["NQV7H18, ônibus escolar",21400,7400,19400,6100,"3,4"],["PNK2D07, caminhão",33800,11000,0,5200,"2,6"],["OSB4C21, ambulância",30900,8700,0,4700,"8,1"]]]};let aba="m";
+// registros: o que foi gasto, um por um, sem nome de motorista
+const G={a:["Abastecimentos",["Data","Placa","Combustível","Litros","Valor","Hodômetro","Posto","Nota fiscal"],[["08/12/2026","OSB4C21","Diesel S10","62,0","R$ 384,40","148.220","Posto Serra Verde","NF 22.918"],["05/12/2026","NQV7H18","Diesel S10","118,5","R$ 734,70","187.950","Posto Serra Verde","NF 22.847"],["27/11/2026","PNK2D07","Diesel S10","180,0","R$ 1.116,00","212.100","Posto Serra Verde","NF 22.610"],["22/11/2026","RIE5A80","Gasolina","38,2","R$ 236,84","34.610","Posto Serra Verde","NF 22.498"]]],
+ o:["Manutenções",["Data","Placa","Serviço","Oficina","Valor","Contrato","Ordem","Nota fiscal"],[["03/12/2026","HXA9F55","Troca de correia dentada","Auto Center Irmãos Silva","R$ 1.240,00","009/2026","OS-2026-0214","NF 3.102"],["19/11/2026","PNK2D07","Reparo no sistema de freios","Auto Center Irmãos Silva","R$ 3.870,00","009/2026","OS-2026-0201","NF 3.044"],["07/11/2026","OSB4C21","Revisão de 145.000 km","Auto Center Irmãos Silva","R$ 1.980,00","009/2026","OS-2026-0188","NF 2.987"]]],
+ l:["Locações",["Competência","Placa","Veículo","Locadora","Valor do mês","Contrato","Empenho","Nota fiscal"],[["01/11/2026","NQV7H18","Ônibus escolar","Locadora Vale Verde","R$ 19.400,00","031/2026","2026NE0457","NF 981"],["01/11/2026","RIE5A80","Chevrolet Onix","Locadora Vale Verde","R$ 3.200,00","031/2026","2026NE0458","NF 982"]]]};
+D.y=["Ano",[["2024",2487000,533000,360000,402100,"6,4"],["2025",2561000,579000,372000,418700,"6,6"],["2026, até novembro",2398000,561000,354200,401300,"6,8"]]];
+function pinta(){const reg=G[aba];mes.closest(".campo").hidden=placa.closest(".campo").hidden=!reg;
+ const botoes=()=>abas.innerHTML=[["m","Por mês"],["y","Por ano"],["s","Por secretaria"],["v","Por veículo"],["a","Abastecimentos"],["o","Manutenções"],["l","Locações"]].map(([k,t])=>`<button class="aba" data-k="${k}" aria-pressed="${aba===k}">${t}</button>`).join("");
+ if(reg){const [t,c,l]=reg,q=placa.value.toUpperCase(),r=l.filter(x=>x[0].includes(mes.value)&&x[1].includes(q));tt.textContent=t+", um por um";th.innerHTML="<tr>"+c.map(x=>`<th>${x}</th>`).join("")+"</tr>";tb.innerHTML=r.length?r.map(x=>"<tr>"+x.map((y,i)=>`<td>${i===1?`<span class="placa">${y}</span>`:y}</td>`).join("")+"</tr>").join(""):`<tr><td colspan="${c.length}">Nada encontrado com esse filtro.</td></tr>`;botoes();return}
+ const [nome,r]=D[aba],tot=x=>x[1]+x[2]+x[3],max=Math.max(...r.map(tot));tt.textContent="Por "+nome.toLowerCase()+(aba==="m"?", últimos três meses":aba==="y"?", série histórica":aba==="v"?", três maiores em novembro":", novembro");
+ th.innerHTML=`<tr><th>${nome}</th><th class="n">Combustível</th><th class="n">Manutenção</th><th class="n">Locação</th><th class="n">Total</th><th class="n">Km</th><th class="n">km/L</th></tr>`;
+ tb.innerHTML=r.map(x=>`<tr><td>${x[0]}</td><td class="n">${fm(x[1])}</td><td class="n">${fm(x[2])}</td><td class="n">${fm(x[3])}</td><td class="n"><div class="bar" style="--w:${Math.round(tot(x)/max*100)}%"><b>${fm(tot(x))}</b><i></i></div></td><td class="n">${n(x[4])}</td><td class="n">${x[5]}</td></tr>`).join("");
+ botoes()}
+mes.onchange=pinta;placa.oninput=pinta;listasProprias();pinta();abas.onclick=e=>{const b=e.target.closest("[data-k]");if(b){aba=b.dataset.k;pinta()}};
+</script></body></html>

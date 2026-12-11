@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T30 Solicitar veículo · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Solicitar veículo</h1><p>Peça um veículo com motorista. O responsável pelo transporte decide.</p></div><a class="bt" href="t31-fila.html">Cancelar</a></div>
+<section class="painel" id="pn"><form class="corpo" style="padding-top:20px" id="f" novalidate>
+<fieldset><legend>A viagem</legend><div class="grade">
+ <div class="campo s6"><label for="fin">Finalidade</label><select id="fin" required><option value="">Escolha</option></select></div>
+ <div class="campo s3"><label for="data">Data de saída</label><input id="data" type="date" required></div>
+ <div class="campo s3"><label for="dvol">Data de volta</label><input id="dvol" type="date" required></div>
+ <div class="campo s3"><label for="sai">Hora de saída</label><select id="sai" required></select></div>
+ <div class="campo s3"><label for="vol">Volta prevista</label><select id="vol" required></select></div>
+ <div class="campo s6"><label for="ori">Sai de</label><input id="ori" maxlength="60" required value="Garagem central"></div>
+ <div class="campo s8"><label for="des">Percurso e destino</label><textarea id="des" rows="2" maxlength="200" required></textarea><span class="dica">Escreva os lugares, na ordem em que passa por eles.</span></div>
+ <div class="campo s4"><label for="kme">Distância estimada, ida e volta (km)</label><input id="kme" inputmode="numeric" required></div>
+ <div class="campo s12"><label for="jus">Por que precisa</label><textarea id="jus" rows="2" maxlength="400" required></textarea><span class="dica">O interesse público da viagem. É o que o controle interno e o TCE vão ler.</span></div>
+ <label class="op s12"><input type="checkbox" id="fora">Vai para fora do município</label>
+ <div class="faixa s12" data-ic="aviso" id="esp" hidden><div><b>Precisa de autorização especial</b><br><span class="peq" id="espm"></span></div></div>
+</div></fieldset>
+<fieldset><legend>Quem vai e o que leva</legend><div class="grade">
+ <div class="campo s3"><label for="pas">Passageiros</label><input id="pas" inputmode="numeric" maxlength="2" required></div>
+ <div class="campo s9" style="grid-column:span 9"><label for="nomes">Nomes e função de quem vai</label><textarea id="nomes" rows="2" maxlength="600" required></textarea><span class="dica">Um por linha. Para pacientes e alunos, o sistema guarda com acesso restrito (LGPD).</span></div>
+ <div class="campo s6"><label for="tv">Tipo de veículo</label><select id="tv" required><option value="">Escolha</option><option>Passeio</option><option>Caminhonete</option><option>Van</option><option>Ônibus</option><option>Caminhão</option><option>Ambulância</option><option>Máquina</option></select></div>
+ <div class="campo s6"><label for="resp">Responsável no destino e telefone</label><input id="resp" maxlength="80" required></div>
+ <div class="campo s12"><label for="carga">Carga ou equipamento (opcional)</label><input id="carga" maxlength="120"></div>
+ <label class="op s6"><input type="checkbox" id="moto" checked>Preciso de motorista</label>
+ <label class="op s6"><input type="checkbox" id="acess">Precisa de acessibilidade (cadeira de rodas)</label>
+</div></fieldset>
+<fieldset><legend>Documentos</legend><div class="grade"><div class="campo s12"><label for="anx">Anexos: ofício, convite, agendamento (opcional)</label><input id="anx" type="file" multiple accept=".pdf,image/*"></div></div></fieldset>
+<p class="peq fraco" style="margin-top:18px">Ao enviar, o pedido ganha protocolo, é assinado com o seu login e não pode mais ser apagado: só cancelado, com motivo.</p><div class="acoes" style="justify-content:flex-end;align-items:center;margin-top:22px"><span class="peq fraco" id="msg" role="status"></span><button type="button" class="bt" id="rasc">Salvar rascunho</button><button class="bt pri">Enviar solicitação</button></div></form></section><section class="painel" id="fim" hidden><div class="fim"><span data-ic="certo"></span><h2 id="fimt" tabindex="-1"></h2><p class="fraco" id="fimp"></p><div id="fimf" style="width:100%"></div><div class="acoes"><button type="button" class="bt" id="vdoc">Ver documento do pedido</button><a class="bt des" href="t31-fila.html">Ver a fila</a></div></div></section>
+</main><script>
+montar("t31-fila");const {HJ,HORAS,BR}=FR;solicitante(f);
+fin.insertAdjacentHTML("beforeend",FINALIDADES.map(x=>`<option>${x[1]}</option>`).join(""));
+for(const s of [sai,vol])s.innerHTML='<option value="">Hora</option>'+HORAS.map(h=>`<option>${h}</option>`).join("");listasProprias();
+const motivo=()=>{const m=[];if(fora.checked)m.push("fora do município");if(data.value){const d=new Date(data.value+"T12:00").getDay();if(d===0||d===6)m.push("fim de semana")}if(sai.value&&(sai.value<"07:00"||vol.value>"17:30"))m.push("fora do expediente");return m};
+const mostra=()=>{const m=motivo();esp.hidden=!m.length;espm.textContent=m.length?"Motivo: "+m.join(", ")+". O pedido segue para o gestor autorizar antes de virar escala.":""};
+const inteiro=v=>/^\d+$/.test(v)&&+v>0;
+const R={pas:v=>inteiro(v)&&+v<=60?"":"Informe de 1 a 60 passageiros.",data:v=>v<HJ?"A data não pode ser de ontem ou antes.":"",dvol:v=>!data.value||v>=data.value?"":"A volta não pode ser antes da saída.",vol:v=>!sai.value||dvol.value>data.value||v>sai.value?"":"A volta precisa ser depois da saída.",des:v=>v.length>=8?"":"Escreva o percurso.",jus:v=>v.length>=20?"":"Explique em pelo menos 20 letras.",kme:v=>inteiro(v)?"":"Só números.",nomes:v=>v.length>=5?"":"Escreva quem vai."};
+rasc.onclick=()=>msg.textContent="Rascunho salvo. Ele não vai para ninguém até você enviar.";
+f.addEventListener("input",e=>{if(e.target.closest(".com-erro"))confere(e.target,R)});
+f.addEventListener("change",e=>{if(e.target.closest(".com-erro"))confere(e.target,R)});
+function enviado(titulo,texto,passos,doc){pn.hidden=true;fim.hidden=false;fimt.textContent=titulo;fimp.textContent=texto;fimf.innerHTML=fluxo(passos,1);vdoc.onclick=()=>verDoc(doc.arq,doc);fimt.focus();document.querySelectorAll("#fim [data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))})}
+const quem=()=>["Quem pede",[["Servidor",`${FR.EU.nome}, matrícula ${FR.EU.mat}`],["Setor",document.getElementById("q-sec").value],["Telefone",document.getElementById("q-tel").value]]];
+const assina=()=>[`${FR.EU.nome}, ${FR.EU.cargo}, assinado com a senha do FROTTA em ${FR.BR(FR.HJ)} 11:05, IP 177.20.14.8`];
+f.addEventListener("input",mostra);f.addEventListener("change",mostra);
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R)){msg.textContent="Corrija o que está em vermelho.";return}const m=motivo();
+ const passos=[["Pedido enviado",FR.EU.nome],...(m.length?[["Autorização especial","Gestor da frota"]]:[]),["Análise do transporte","Escolhe veículo e motorista"],["Saída e retorno","Motorista, pelo app"],["Encerrado","Km e horários conferidos"]];
+ enviado("Solicitação SOL-2026-0413 enviada",m.length?"Ela vai primeiro para a autorização especial.":"O responsável do transporte vai analisar e escolher veículo e motorista.",passos,{arq:"SOL-2026-0413.pdf",titulo:"Solicitação de veículo SOL-2026-0413",sub:`Emitida em ${BR(HJ)} 11:05`,secoes:[quem(),["A viagem",[["Finalidade",fin.value],["Saída",`${BR(data.value)} às ${sai.value}, de ${ori.value}`],["Volta",`${BR(dvol.value)} às ${vol.value}`],["Percurso",des.value],["Distância",kme.value+" km"],["Justificativa",jus.value],["Autorização especial",m.join(", ")||"Não precisa"]]],["Quem vai",[["Passageiros",pas.value],["Nomes",nomes.value],["Veículo",tv.value],["No destino",resp.value],["Carga",carga.value||"Nenhuma"],["Motorista",moto.checked?"Precisa":"Não precisa"],["Acessibilidade",acess.checked?"Sim":"Não"],["Anexos",nomesArquivos(anx).join(", ")||"Nenhum"]]]],assinaturas:assina()})};
+</script></body></html>

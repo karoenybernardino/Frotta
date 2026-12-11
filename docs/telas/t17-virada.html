@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T17 Virada de exercício · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>
+td input{width:110px;min-height:36px;padding:0 10px;text-align:right;border-radius:8px;border:1px solid var(--border-forte);background:var(--surface);color:var(--text);font:inherit;font-variant-numeric:tabular-nums}
+input[aria-invalid=true]{border-color:var(--erro);box-shadow:inset 0 0 0 1px var(--erro)}
+</style></head><body><main>
+<div class="cab"><div><h1>Virada para 2027</h1><p>Em janeiro, toda a frota é destinada de novo, com o hodômetro de 31/12/2026. Secretaria e finalidade são copiadas de 2026.</p></div><button class="bt des" id="gera">Gerar destinações de 2027</button></div>
+<div class="faixa" id="fx" role="status"></div>
+<section class="painel" id="lista"><header><h2>Conferir hodômetros</h2><label class="op"><input type="checkbox" id="so">Só o que falta corrigir</label></header><div class="rolar" tabindex="0" role="region" aria-label="Veículos"><table><thead><tr><th>Placa</th><th>Secretaria e finalidade</th><th class="n">Última leitura</th><th class="n">Hodômetro em 31/12</th><th>Conferência</th></tr></thead><tbody id="tb"></tbody></table></div><p class="peq fraco" style="padding:12px 20px;border-top:1px solid var(--border)">Mostrando 8 de 63 veículos. Máquina sem RENAVAM não entra: não vai ao SIM.</p></section>
+<section class="painel fim" id="fim" hidden><span data-ic="certo"></span><h2 id="fimt" tabindex="-1">63 destinações de 2027 geradas</h2><p class="fraco">Vão na remessa de janeiro.</p><a class="bt" href="t80-fechamento.html">Ir ao fechamento</a></section>
+</main>
+<dialog id="dlg" aria-labelledby="dt" style="max-width:480px"><h2 id="dt">Gerar 63 destinações de 2027?</h2><div class="corpo"><p>Cada veículo ganha a destinação de 2027 com o hodômetro conferido. Depois de enviado ao TCE, um erro se corrige com novo registro.</p></div><div class="rod"><button class="bt" id="canc">Revisar</button><button class="bt pri" id="sim">Gerar</button></div></dialog>
+<script>
+montar("t15-destinacao");
+const V=[["OSB4C21","Saúde, transporte de pacientes",84910,"85940"],["PNK2D07","Obras, coleta de resíduos",212305,"213880"],["NQV7H18","Educação, transporte escolar",148077,"148077"],["HXA9F55","Agricultura, transporte de servidores",98640,""],["RIE5A80","Assistência Social, transporte de servidores",41222,"41990"],["POT3B64","Administração, transporte de servidores",36918,"36100"],["OCL1J09","Garagem central, ocioso",187450,"187450"],["SAM8E33","Guarda Municipal",22071,"22840"]];
+tb.innerHTML=V.map(([p,s,u,h])=>`<tr><td><span class="placa">${p}</span></td><td>${s}</td><td class="n">${u.toLocaleString("pt-BR")}</td><td class="n"><input inputmode="numeric" maxlength="6" value="${h}" data-u="${u}" aria-label="Hodômetro em 31/12 do ${p}"></td><td></td></tr>`).join("");
+const campos=[...tb.querySelectorAll("input")];
+function pinta(){let falta=0;campos.forEach(i=>{const v=i.value.trim(),e=!/^\d{1,6}$/.test(v)?"Informe o hodômetro":+v<+i.dataset.u?"Menor que a última leitura":"";
+  if(e)falta++;i.setAttribute("aria-invalid",!!e);const tr=i.closest("tr");tr.lastElementChild.innerHTML=`<span class="st ${e?"er":"ok"}">${ic(e?"x":"certo","p")}${e||"Conferido"}</span>`;tr.dataset.ok=e?"":"1"});
+ fx.className="faixa"+(falta?" er":"");fx.innerHTML=ic(falta?"aviso":"certo")+`<div><b>${falta?`${falta} ${falta>1?"veículos precisam":"veículo precisa"} de correção`:"Tudo conferido"}</b><br><span class="peq">${63-falta} de 63 prontos.</span></div>`;filtra();return falta}
+// a linha em que se digita não some ao ficar certa
+function filtra(){tb.querySelectorAll("tr").forEach(tr=>tr.hidden=so.checked&&!!tr.dataset.ok&&!tr.contains(document.activeElement))}
+tb.oninput=pinta;so.onchange=filtra;
+gera.onclick=()=>{if(pinta())campos.find(i=>i.getAttribute("aria-invalid")==="true").focus();else dlg.showModal()};
+canc.onclick=()=>dlg.close();
+sim.onclick=()=>{dlg.close();lista.hidden=fx.hidden=gera.hidden=true;fim.hidden=false;fimt.focus()};
+pinta();
+</script></body></html>

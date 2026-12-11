@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P02 Ler QR e confirmar abastecimento · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+<div class="cab"><div><h1>Ler QR e confirmar abastecimento</h1><p>Digite o código que o motorista mostra, ou leia o QR com a câmera. Cada QR vale para um abastecimento só.</p></div></div>
+<section class="painel" id="p1"><form class="corpo" style="padding-top:20px" id="f" novalidate><div class="grade"><div class="campo s8"><label for="cod">Código da requisição</label><input id="cod" maxlength="14" placeholder="REQ-2026-0152" required></div><div class="s4" style="display:flex;gap:8px;align-items:end"><button class="bt pri" style="flex:1">Conferir</button><button type="button" class="bt" id="cam" data-ic="chave">Câmera</button></div></div></form></section>
+<section class="painel" id="p2" hidden><form class="corpo" style="padding-top:20px" id="g" novalidate><div class="faixa ok" data-ic="certo"><div><b id="rt"></b><br><span class="peq" id="rd"></span></div></div><div class="grade" style="margin-top:18px"><div class="campo s4"><label for="lit">Litros abastecidos</label><input id="lit" inputmode="decimal" required></div><div class="campo s4"><label for="pu">Preço por litro (R$)</label><input id="pu" inputmode="decimal" required></div><div class="campo s4"><label for="tot">Total</label><input id="tot" disabled></div></div><div class="acoes" style="justify-content:flex-end;margin-top:22px"><button class="bt pri">Confirmar abastecimento</button></div></form></section>
+<section class="painel" id="p3" hidden><div class="fim"><span data-ic="certo"></span><h2 id="ft" tabindex="-1">Abastecimento confirmado</h2><p class="fraco" id="fd"></p><button class="bt des" id="out">Ler outro QR</button></div></section>
+
+</main><script>
+
+portal("Portal do posto · Posto Serra Verde",[["Ler QR","p02-ler-qr",1],["Histórico","p03-historico"]]);
+const Q={"REQ-2026-0152":["OSB4C21","Diesel S10",60,"2026-12-10","v"],"REQ-2026-0150":["PNK2D07","Diesel S10",150,"2026-12-09","u"],"REQ-2026-0146":["RIE5A80","Gasolina comum",30,"2026-12-02","x"]};let q;
+const num=v=>+String(v).replace(",",".");
+function icons(){document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))})}icons();
+const R={cod:v=>!Q[v.toUpperCase()]?"Código não encontrado. Confira com o motorista.":Q[v.toUpperCase()][4]==="u"?"Este QR já foi usado.":Q[v.toUpperCase()][4]==="x"?"Esta requisição foi cancelada.":""};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};cam.onclick=()=>{cod.value="REQ-2026-0152";confere(cod,R)};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;q=Q[cod.value.toUpperCase()];p1.hidden=true;p2.hidden=false;rt.textContent=`${cod.value.toUpperCase()} válida`;rd.textContent=`${q[0]}, ${q[1]}, até ${q[2]} L. Validade ${q[3].split("-").reverse().join("/")}.`;icons()};
+const G={lit:v=>!/^\d+([.,]\d{1,2})?$/.test(v)||num(v)<=0?"Informe os litros, como 58,4.":num(v)>q[2]?`A requisição autoriza só ${q[2]} L.`:"",pu:v=>/^\d+,\d{1,3}$/.test(v)&&num(v)>0?"":"Use o formato 6,59."};
+g.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,G);const l=num(lit.value),p=num(pu.value);tot.value=l>0&&p>0?"R$ "+(l*p).toLocaleString("pt-BR",{minimumFractionDigits:2}):""};
+g.onsubmit=e=>{e.preventDefault();if(!valida(g,G))return;p2.hidden=true;p3.hidden=false;fd.textContent=`${q[0]}: ${lit.value} L, ${tot.value}. O QR não vale mais. O motorista confirma no app.`;ft.focus()};
+out.onclick=()=>{p3.hidden=true;p1.hidden=false;f.reset();g.reset()};
+
+</script></body></html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T44 Requisições de abastecimento · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+</head><body><main>
+
+<div class="cab"><div><h1>Requisições de abastecimento</h1><p>Emitida, confirmada pelo posto ou cancelada. O QR vale para um abastecimento só.</p></div><a class="bt des" href="t43-requisicao.html" data-ic="mais">Nova requisição</a></div>
+<section class="painel"><header><h2>Requisições</h2><span class="peq fraco" id="ok" role="status"></span></header>
+<div class="filtros"><div class="abas" role="group" aria-label="Situação" id="abas"></div></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Requisições"><table><thead><tr><th>Código</th><th>Veículo</th><th class="n">Litros</th><th>Posto</th><th>Validade</th><th>Situação</th><th><span class="so-leitor">Ação</span></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="vazio" id="vz" hidden><b>Nenhuma requisição aqui</b><span class="fraco">Mude a situação para ver outras.</span></div></section>
+<dialog id="dl" aria-labelledby="dlt"><form id="dlf" novalidate><h2 id="dlt">Cancelar requisição</h2><div class="corpo grade"><p class="s12" id="dm"></p><div class="campo s12"><label for="jus">Motivo</label><textarea id="jus" rows="3" maxlength="200" required></textarea></div></div><div class="rod"><button type="button" class="bt" data-fecha="dl">Cancelar</button><button class="bt pri">Cancelar requisição</button></div></form></dialog>
+</main><script>
+
+montar("t44-requisicoes");const {E,BR,ST}=FR;
+const Q=[["REQ-2026-0152","OSB4C21",60,"Posto Serra Verde","2026-12-10","e"],["REQ-2026-0151","HXA9F55",50,"Posto Serra Verde","2026-12-11","e"],["REQ-2026-0150","PNK2D07",150,"Posto Serra Verde","2026-12-09","c"],["REQ-2026-0149","NQV7H18",200,"Posto Serra Verde","2026-12-08","c"],["REQ-2026-0146","RIE5A80",30,"Posto Serra Verde","2026-12-02","x","Veículo foi para a oficina."]];
+const NM={e:"Emitida",c:"Confirmada pelo posto",x:"Cancelada"};let aba="";
+const sit=q=>q[5]==="e"?ST("av","aviso","Emitida"):q[5]==="c"?ST("ok","certo","Confirmada pelo posto"):ST("er","x","Cancelada");
+function pinta(){const r=Q.map((q,i)=>[q,i]).filter(([q])=>!aba||q[5]===aba);
+ tb.innerHTML=r.map(([q,i])=>`<tr><td><b>${q[0]}</b></td><td><span class="placa">${q[1]}</span></td><td class="n">${q[2]}</td><td>${q[3]}</td><td>${BR(q[4])}</td><td>${sit(q)}${q[6]?`<br><span class="fraco peq">${E(q[6])}</span>`:""}</td><td><button class="bt min" data-d="${i}" aria-label="Documento ${q[0]}">Documento</button> ${q[5]==="e"?`<button class="bt min" data-i="${i}">Cancelar</button>`:q[5]==="c"?`<a class="bt min" href="${url("t48-abastecimento")}">Ver abastecimento</a>`:""}</td></tr>`).join("");
+ vz.hidden=!!r.length;abas.innerHTML=[["","Todas"],["e","Emitidas"],["c","Confirmadas"],["x","Canceladas"]].map(([k,n])=>`<button class="aba" data-k="${k}" aria-pressed="${aba===k}">${n} (${k?Q.filter(q=>q[5]===k).length:Q.length})</button>`).join("")}
+pinta();abas.onclick=e=>{const b=e.target.closest("[data-k]");if(b){aba=b.dataset.k;pinta()}};
+let at=0;tb.onclick=e=>{const v=e.target.closest("[data-d]");if(v){const q=Q[+v.dataset.d];verDoc(q[0]+".pdf",{titulo:`Requisição de abastecimento ${q[0]}`,sub:NM[q[5]],secoes:[["Autorização",[["Veículo",q[1]],["Litros no máximo",q[2]+" L"],["Posto",q[3]],["Vale até",BR(q[4])]]]],hist:[["Emissão","Marta Alves emitiu a requisição."],...(q[5]==="c"?[["Posto","QR lido e abastecimento confirmado."]]:q[5]==="x"?[["Cancelamento",q[6]]]:[])],assinaturas:["Marta Alves, assinado com a senha do FROTTA"]});return}
+const b=e.target.closest("[data-i]");if(!b)return;at=+b.dataset.i;dm.textContent=`${Q[at][0]}, ${Q[at][1]}.`;dlf.reset();dl.showModal()};
+const R={jus:v=>v.length>=10?"":"Escreva pelo menos 10 letras."};dlf.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+dlf.onsubmit=e=>{e.preventDefault();if(!valida(dlf,R))return;Q[at][5]="x";Q[at][6]=jus.value;pinta();ok.textContent="Requisição cancelada. O QR deixou de valer.";dl.close()};
+document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.fecha).close());
+</script></body></html>

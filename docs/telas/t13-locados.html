@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T13 Veículos locados · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>
+.uso{display:grid;gap:4px;min-width:150px}.uso i{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--serie2) var(--w),var(--surface-2) var(--w))}.uso.er i{background:var(--erro)}.uso.er b{color:var(--erro)}
+</style></head><body><main>
+<div class="cab"><div><h1>Veículos locados</h1><p>Contratos de locação (SIM 990) e km rodado no mês contra a franquia, para conferir a fatura.</p></div><button class="bt des" id="novo" data-ic="mais">Novo contrato</button></div>
+<div class="faixa er" data-ic="aviso"><div><b>NQV7H18 passou da franquia em novembro</b><br><span class="peq">310 km acima dos 2.500 contratados. Confira a fatura da Transnorte antes de pagar.</span></div></div>
+<section class="painel"><header><h2>Contratos ativos</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Contratos"><table><thead><tr><th>Placa</th><th>Contrato</th><th>Locador</th><th class="n">Custo</th><th>Inclui</th><th>Km em novembro</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate><h2 id="dt">Novo contrato de locação</h2><div class="corpo grade">
+ <div class="campo s12"><label for="vei">Veículo locado sem contrato</label><select id="vei" required><option value="">Escolha</option><option>SBL5D90</option></select><span class="dica">Antes, cadastre o veículo com vínculo Locado.</span></div>
+ <div class="campo s4"><label for="num">Número do contrato</label><input id="num" maxlength="15" required><span class="dica">Igual ao da contabilidade.</span></div>
+ <div class="campo s4"><label for="data">Data do contrato</label><input id="data" type="date" required></div>
+ <div class="campo s4"><label for="cpf">CPF do gestor que assinou</label><input id="cpf" inputmode="numeric" required></div>
+ <div class="campo s4"><label for="tdoc">Documento do locador</label><select id="tdoc"><option>CNPJ</option><option>CPF</option></select></div>
+ <div class="campo s8"><label for="doc">Número</label><input id="doc" inputmode="numeric" required></div>
+ <div class="campo s12"><label for="nome">Nome do locador</label><input id="nome" maxlength="60" required></div>
+ <div class="campo s4"><label for="forma">Cobrança</label><select id="forma"><option>por mês</option><option>por km</option><option>por quinzena</option><option>por semana</option><option>por dia</option><option>por hora</option></select></div>
+ <div class="campo s4"><label for="custo">Custo unitário (R$)</label><input id="custo" inputmode="decimal" required></div>
+ <div class="campo s4"><label for="fr">Franquia de km por mês</label><input id="fr" inputmode="numeric"><span class="dica">Vazio se não houver.</span></div>
+ <label class="op s4"><input type="checkbox" value="manutenção">Inclui manutenção</label><label class="op s4"><input type="checkbox" value="motorista">Inclui motorista</label><label class="op s4"><input type="checkbox" value="combustível">Inclui combustível</label>
+</div><div class="rod"><button type="button" class="bt" id="canc">Cancelar</button><button class="bt pri">Salvar contrato</button></div></form></dialog>
+<script>
+montar("t13-locados");
+const mil=x=>x.toLocaleString("pt-BR");
+const uso=(r,f)=>f?`<div class="uso${r>f?" er":""}"><span><b>${mil(r)}</b> de ${mil(f)} km${r>f?" (passou)":""}</span><i style="--w:${Math.min(100,r/f*100)}%"></i></div>`:`${mil(r)} km <span class="fraco peq">sem franquia</span>`;
+const linha=(p,c,d,l,v,inc,r,f)=>`<tr><td><span class="placa">${p}</span></td><td>${c}<br><span class="fraco peq">${d}</span></td><td>${l}</td><td class="n">${v}</td><td>${inc||'<span class="fraco">Só o veículo</span>'}</td><td>${uso(r,f)}</td></tr>`;
+tb.innerHTML=linha("NQV7H18","021/2026","de 15/01/2026","Transnorte Locações Ltda","R$ 9.800,00 por mês","manutenção, motorista",2810,2500)+linha("QWE4F10","007/2026","de 02/01/2026","Serra Rent Ltda","R$ 2.450,00 por mês","manutenção",1920,3000)+linha("RTY2H33","033/2026","de 10/03/2026","Antônio Pereira Lima","R$ 3,20 por km","motorista, combustível",1180,0);
+const R={cpf:v=>v.replace(/\D/g,"").length===11?"":"O CPF tem 11 números.",doc:v=>v.replace(/\D/g,"").length===(tdoc.value==="CPF"?11:14)?"":`O ${tdoc.value} tem ${tdoc.value==="CPF"?11:14} números.`,custo:v=>/^[\d.]+(,\d{1,2})?$/.test(v)?"":"Use o formato 1.234,56."};
+novo.onclick=()=>dlg.showModal();canc.onclick=()=>dlg.close();
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;
+ tb.insertAdjacentHTML("beforeend",linha("SBL5D90","","","","","",0,+fr.value));
+ // texto digitado entra por textContent, nunca como HTML
+ const d=tb.lastElementChild.children;d[1].textContent=num.value;d[2].textContent=nome.value;d[3].textContent=`R$ ${custo.value} ${forma.value}`;d[4].textContent=[...f.querySelectorAll("[type=checkbox]:checked")].map(c=>c.value).join(", ")||"Só o veículo";
+ ok.textContent="Contrato salvo.";vei.querySelector("option:last-child").remove();novo.disabled=true;f.reset();dlg.close()};
+</script></body></html>

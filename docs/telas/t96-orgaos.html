@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T96 Órgãos e unidades · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>.org td{background:var(--surface-2);font-weight:600}.sub-u td:nth-child(2){padding-left:32px}</style></head><body><main>
+<div class="cab"><div><h1>Órgãos e unidades</h1><p>Secretarias e unidades orçamentárias, com os mesmos códigos do SIM. O sistema busca a lista oficial na API pública do TCE-CE.</p></div><div class="acoes"><button class="bt" id="imp" data-ic="desce">Importar do TCE-CE</button><button class="bt des" id="novo" data-ic="mais">Nova unidade</button></div></div>
+<div class="faixa ok" data-ic="certo" id="fx" hidden><div><b id="fxt"></b><br><span class="peq">Conferimos com a lista do TCE-CE de hoje. Nada foi apagado.</span></div></div>
+<section class="painel"><header><h2>Estrutura da entidade</h2><span class="peq fraco" id="ok" role="status"></span></header><div class="rolar" tabindex="0" role="region" aria-label="Órgãos e unidades"><table><thead><tr><th>Código</th><th>Nome</th><th class="n">Veículos</th><th>Origem</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate><h2 id="dt">Nova unidade</h2><div class="corpo grade">
+ <div class="campo s12"><label for="org">Órgão</label><select id="org" required></select></div>
+ <div class="campo s4"><label for="cod">Código</label><input id="cod" inputmode="numeric" required><span class="dica">Quatro números.</span></div>
+ <div class="campo s8"><label for="nome">Nome da unidade</label><input id="nome" maxlength="60" required></div>
+</div><div class="rod"><button type="button" class="bt" id="canc">Cancelar</button><button class="bt pri">Salvar unidade</button></div></form></dialog>
+<script>
+montar("t94-administracao");
+const D=[["10","Secretaria de Saúde",[["1001","Hospital Municipal",6],["1002","Atenção Básica",4]]],["12","Secretaria de Educação",[["1201","Ensino Fundamental",3],["1202","Transporte Escolar",9]]],["08","Secretaria de Obras",[["0801","Limpeza Urbana",5],["0802","Oficina Municipal",2]]],["04","Secretaria de Administração",[["0401","Gabinete",2],["0402","Garagem Central",3]]]];
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function pinta(){tb.innerHTML=D.map(([c,nm,us])=>`<tr class="org"><td>${c}</td><td>${nm}</td><td class="n">${us.reduce((a,u)=>a+u[2],0)}</td><td>TCE-CE</td></tr>`+us.map(u=>`<tr class="sub-u"><td>${u[0]}</td><td>${esc(u[1])}</td><td class="n">${u[2]}</td><td>${u[3]?"Cadastrada aqui":"TCE-CE"}</td></tr>`).join("")).join("");
+ org.innerHTML='<option value="">Escolha</option>'+D.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join("")}
+pinta();
+imp.onclick=()=>{if(D[0][2].some(u=>u[0]==="1003"))return fxt.textContent="A lista já está igual à do TCE-CE.",fx.hidden=false;D[0][2].push(["1003","Vigilância Sanitária",0]);D[2][2].push(["0803","Parque de Máquinas",0]);pinta();fxt.textContent="2 unidades novas vieram do TCE-CE.";fx.hidden=false};
+novo.onclick=()=>dlg.showModal();canc.onclick=()=>dlg.close();
+const R={cod:v=>!/^\d{4}$/.test(v)?"Use quatro números.":D.some(d=>d[2].some(u=>u[0]===v))?"Já existe uma unidade com este código.":""};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R)};
+f.onsubmit=e=>{e.preventDefault();if(!valida(f,R))return;D.find(d=>d[0]===org.value)[2].push([cod.value,nome.value,0,1]);pinta();ok.textContent="Unidade salva.";f.reset();dlg.close()};
+</script></body></html>

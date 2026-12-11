@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T100 Trilha de auditoria · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>.filtros{display:flex;gap:12px;align-items:center;padding:14px 16px 14px 20px;flex-wrap:wrap;border-bottom:1px solid var(--border)}.filtros .busca{border:1px solid var(--border-forte);border-radius:10px;max-width:300px}.vazio{padding:48px 20px;text-align:center;display:grid;gap:8px;justify-items:center}@media(max-width:560px){.filtros .busca{margin-left:0!important;max-width:none}}.dif td:nth-child(2){color:var(--erro)}.dif td:nth-child(3){color:var(--sucesso)}</style></head><body><main>
+<div class="cab"><div><h1>Trilha de auditoria</h1><p>Quem fez o quê, quando e de onde. Só leitura: ninguém, nem o administrador, edita ou apaga um registro.</p></div></div>
+<section class="painel"><header><h2>Registros</h2><span class="peq fraco" id="cnt" role="status"></span></header>
+<div class="filtros"><div class="campo" style="min-width:200px"><label for="acao" class="so-leitor">Ação</label><select id="acao"><option value="">Todas as ações</option><option>Criou</option><option>Alterou</option><option>Entrou</option><option>Gerou arquivo</option></select></div>
+<div class="busca"><span data-ic="lupa"></span><input id="q" type="search" placeholder="Usuário ou item" aria-label="Buscar por usuário ou item"></div></div>
+<div class="rolar" tabindex="0" role="region" aria-label="Registros de auditoria"><table><thead><tr><th>Data e hora</th><th>Usuário</th><th>Ação</th><th>Item</th><th>Endereço IP</th><th><span class="so-leitor">Detalhe</span></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="vazio" id="vz" hidden><b>Nenhum registro com esse filtro</b><span class="fraco">Mude a ação ou limpe a busca.</span></div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><form method="dialog"><h2 id="dt">O que mudou</h2><div class="corpo"><p class="fraco peq" id="dm"></p><div class="rolar" tabindex="0" role="region" aria-label="Antes e depois"><table class="dif"><thead><tr><th>Campo</th><th>Antes</th><th>Depois</th></tr></thead><tbody id="df"></tbody></table></div></div><div class="rod"><button class="bt">Fechar</button></div></form></dialog>
+<script>
+montar("t94-administracao");
+const L=[["09/12/2026 08:41","Marta Alves","Alterou","Veículo OSB4C21: medidor","200.12.34.5",[["Medidor (km)","84.120","84.910"]]],["09/12/2026 08:12","Marta Alves","Entrou","Sessão iniciada","200.12.34.5",[]],["08/12/2026 17:03","Paulo Nunes","Alterou","OS 0231: conferência da nota","200.12.34.9",[["Situação","Aguardando conferência","Conferida"],["Nota fiscal","—","NF 8841"]]],["08/12/2026 15:20","Raimundo Lopes","Criou","Abastecimento NQV7H18","200.12.34.7",[["Litros","—","48,2"],["Preço (R$/L)","—","6,59"]]],["07/12/2026 10:45","Marta Alves","Gerou arquivo","Remessa de outubro de 2026","200.12.34.5",[]],["05/12/2026 09:30","Cláudia Rocha","Alterou","Regra: intervalo entre abastecimentos","200.12.35.2",[["Horas","12","8"]]],["04/12/2026 14:00","Marta Alves","Criou","Usuário José Almeida","200.12.34.5",[["Perfil","—","Guarda da garagem"],["Secretaria","—","Administração"]]]];
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function pinta(){const t=q.value.trim().toLowerCase(),r=L.map((l,i)=>[l,i]).filter(([l])=>(!acao.value||l[2]===acao.value)&&(!t||(l[1]+" "+l[3]).toLowerCase().includes(t)));
+ tb.innerHTML=r.map(([l,i])=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td><td>${esc(l[3])}</td><td>${l[4]}</td><td>${l[5].length?`<button class="bt min" data-i="${i}">Ver mudança</button>`:""}</td></tr>`).join("");
+ vz.hidden=!!r.length;cnt.textContent=r.length+(r.length===1?" registro":" registros")}
+pinta();acao.onchange=q.oninput=pinta;
+tb.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;const l=L[b.dataset.i];dm.textContent=`${l[1]} em ${l[0]}, ${l[3]}.`;df.innerHTML=l[5].map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td></tr>`).join("");dlg.showModal()};
+</script></body></html>

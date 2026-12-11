@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M09 Meu cadastro · FROTTA</title>
+<link rel="stylesheet" href="base.css"><script src="moldura.js"></script>
+<style>main>section{display:grid;gap:12px}.cart{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:16px;display:grid;gap:8px}.cart b{font-weight:600}.lista{list-style:none;padding:0;display:grid;gap:10px}</style></head><body><main>
+
+<section><div class="cart"><b>José Ribeiro</b><span class="fraco">Motorista, Saúde</span></div>
+<div class="cart"><b>CNH categoria D</b><span>Vence em 14/03/2027</span><span class="st ok" data-ic="certo">Em dia</span></div>
+<div class="cart"><b>Cursos</b><span>Transporte de passageiros (válido até 08/2027)</span><span>Primeiros socorros (válido até 02/2027)</span></div>
+<form id="f" novalidate class="grande cart"><b>Termo de responsabilidade</b><span class="fraco peq">Você se responsabiliza pelo veículo, pelas multas do seu período e pelo uso só em serviço.</span><div class="campo"><label for="nome">Digite seu nome para assinar</label><input id="nome" required autocomplete="off"></div><label class="op"><input type="checkbox" id="ciente">Li e concordo com o termo</label><p class="peq" style="color:var(--erro)" id="e-ciente" role="alert"></p><button class="bt pri">Assinar termo</button></form>
+<div class="cart" id="fim" hidden><span class="st ok" data-ic="certo">Termo assinado</span><span class="fraco peq">Assinado em 09/12/2026 às 08:15. Código DOC-2026-0877. O gestor pode conferir no portal.</span></div></section>
+</main><script>
+
+app("Meu cadastro","eu");const e2=document.getElementById("e-ciente");
+const R={nome:v=>v.trim().toLowerCase()==="josé ribeiro"?"":"Digite seu nome completo, igual ao cadastro: José Ribeiro."};
+f.oninput=e=>{if(e.target.closest(".com-erro"))confere(e.target,R);e2.textContent=""};
+f.onsubmit=e=>{e.preventDefault();let ok=valida(f,R);if(!ciente.checked){e2.textContent="Marque que leu e concorda.";ok=false}if(!ok)return;f.hidden=true;fim.hidden=false;document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))})};
+document.querySelectorAll("[data-ic]").forEach(x=>{if(!x.querySelector("svg"))x.insertAdjacentHTML("afterbegin",ic(x.dataset.ic,"p"))});
+</script></body></html>
