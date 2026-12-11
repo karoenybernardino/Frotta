@@ -1,1 +1,52 @@
 @import "tailwindcss";
+
+/* Tokens do DESIGN_SYSTEM.md (seção 03), com os valores aprovados em docs/telas/base.css.
+   Componentes usam só os semânticos. Contraste conferido em src/lib/contraste.test.ts. */
+:root {
+  --petroleo: #002941; --petroleo-escuro: #001B2B; --petroleo-medio: #0F4C66; --ambar: #F2A93B;
+  --bg: #F5F7FA; --surface: #FFFFFF; --surface-2: #E8EEF4; --text: #002941; --text-muted: #475F6B;
+  --border: #D8E0E8; --border-forte: #7A939C; --accent: #F2A93B; --accent-text: #9A5B0C; --accent-contraste: #002941;
+  --sucesso: #1E7A4E; --erro: #B4322A; --info: #2B6CB0;
+  --sucesso-fundo: #E6F3EC; --erro-fundo: #FBEBE9; --aviso-fundo: #FDF3E1;
+  --principal: #002941; --principal-texto: #FFFFFF; --principal-borda: #002941;
+  --serie: #F2A93B; --serie2: #0F4C66; --dica: #002941;
+  --fundo: radial-gradient(75% 85% at 8% 0%, #C9DCEC, transparent 72%), radial-gradient(60% 55% at 68% 108%, rgba(242,169,59,.22), transparent 70%), radial-gradient(60% 70% at 100% 20%, #E6EDF6, transparent 75%), #F5F7FA;
+  color-scheme: light;
+}
+[data-tema="escuro"] {
+  --bg: #00111C; --surface: #04172A; --surface-2: #0B2A40; --text: #FFFFFF; --text-muted: #A9C2CE;
+  --border: #12344A; --border-forte: #6A93A8; --accent: #F2A93B; --accent-text: #F2A93B;
+  --sucesso: #6BD3A0; --erro: #FF9A91; --info: #8FC0F5;
+  --sucesso-fundo: rgba(107,211,160,.12); --erro-fundo: rgba(255,154,145,.12); --aviso-fundo: rgba(242,169,59,.12);
+  --principal: #0F4C66; --principal-texto: #FFFFFF; --principal-borda: #2C6A86;
+  --serie: #F2A93B; --serie2: #3F85A3; --dica: #1B3A50;
+  --fundo: radial-gradient(75% 90% at 8% 0%, #0F5470, transparent 72%), radial-gradient(60% 55% at 68% 110%, rgba(242,169,59,.26), transparent 70%), radial-gradient(80% 80% at 85% 25%, #022440, transparent 75%), #00111C;
+  color-scheme: dark;
+}
+
+/* Liga os tokens às classes do Tailwind (bg-surface, text-muted, border-forte...). */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-border-forte: var(--border-forte);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-contraste: var(--accent-contraste);
+  --color-sucesso: var(--sucesso);
+  --color-erro: var(--erro);
+  --color-info: var(--info);
+  --color-principal: var(--principal);
+  --color-principal-texto: var(--principal-texto);
+  --font-sans: var(--font-sora), system-ui, sans-serif;
+  --font-titulo: var(--font-barlow), var(--font-sora), sans-serif;
+}
+
+html { background: var(--bg); }
+body { min-height: 100vh; color: var(--text); font: 400 14px/20px var(--font-sans); }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--fundo); }
+h1, h2 { font-family: var(--font-titulo); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
