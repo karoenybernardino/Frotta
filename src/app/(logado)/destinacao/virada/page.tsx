@@ -3,6 +3,7 @@ import Link from "next/link";
 import { exigirPapel } from "@/lib/acesso/sessao";
 import { hoje } from "@/lib/entidade/regras";
 import { virarExercicio } from "@/lib/frota/acoes-destinacao";
+import { um } from "@/lib/frota/comum";
 import { FINALIDADES } from "@/lib/sim/dominios";
 import { clienteSessao } from "@/lib/supabase/servidor";
 import { Cabecalho, LINK_NORMAL } from "@/ui/Cabecalho";
@@ -18,7 +19,7 @@ type Linha = {
   finalidade: string;
   veiculos: { placa: string | null; modelo: string; odometro: number; leituras: { data: string; odometro: number }[] };
   unidades_orcamentarias: { nome: string };
-  baixas: { id: string } | null;
+  baixas: { id: string }[];
 };
 
 export default async function Virada() {
@@ -33,7 +34,7 @@ export default async function Virada() {
   const linhas = data as unknown as Linha[];
   const viradas = new Set(linhas.filter((d) => d.exercicio === ano).map((d) => d.veiculo_id));
   const faltam = linhas
-    .filter((d) => d.exercicio === ano - 1 && !d.baixas && !viradas.has(d.veiculo_id))
+    .filter((d) => d.exercicio === ano - 1 && !um(d.baixas) && !viradas.has(d.veiculo_id))
     .sort((a, b) => (a.veiculos.placa ?? "").localeCompare(b.veiculos.placa ?? ""));
 
   return (

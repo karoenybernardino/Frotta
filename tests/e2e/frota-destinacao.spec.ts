@@ -66,6 +66,10 @@ test.describe("destinação, baixa e virada", () => {
     await semViolacoes(page);
     await page.getByRole("button", { name: "Dar baixa" }).click();
     await expect(page.getByText("Mudança de unidade, 90 km.")).toBeVisible();
+    const termo = page.url();
+    await page.getByRole("link", { name: "Ver veículo" }).click();
+    await expect(page.getByText(/Baixa em .*Mudança de unidade/)).toBeVisible();
+    await page.goto(termo);
 
     await page.getByRole("button", { name: "Gerar PDF" }).last().click();
     await expect(aviso(page, "PDF gerado.")).toBeVisible();

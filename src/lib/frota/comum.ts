@@ -38,3 +38,6 @@ export const inteiro = (max: number, erro: string) =>
 export const br = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
 
 export const primeiroErro = (e: { issues: { message: string }[] }) => ({ erro: e.issues[0]!.message });
+
+/** Relação de "no máximo um": o PostgREST manda lista quando a chave estrangeira é composta. */
+export const um = <T>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);

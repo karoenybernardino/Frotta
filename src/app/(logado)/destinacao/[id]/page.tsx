@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { exigirSessao } from "@/lib/acesso/sessao";
-import { br } from "@/lib/frota/comum";
+import { br, um } from "@/lib/frota/comum";
 import { FINALIDADES, MOTIVOS_BAIXA } from "@/lib/sim/dominios";
 import { clienteSessao } from "@/lib/supabase/servidor";
 import { Anexos } from "@/ui/Anexos";
@@ -27,7 +27,7 @@ export default async function Destinacao({ params }: { params: Promise<{ id: str
   if (!d) notFound();
   const v = d.veiculos as { placa: string | null; marca: string; modelo: string };
   const u = d.unidades_orcamentarias as { codigo: string; nome: string; orgaos: { codigo: string; nome: string } };
-  const b = d.baixas as { id: string; data: string; motivo: string; odometro: number } | null;
+  const b = um(d.baixas as { id: string; data: string; motivo: string; odometro: number }[]);
   const gestor = pessoa.papeis.includes("gestor_geral");
 
   return (
