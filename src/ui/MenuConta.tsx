@@ -24,7 +24,7 @@ const iniciais = (nome: string) => {
   return `${partes[0]?.[0] ?? ""}${partes.length > 1 ? partes.at(-1)![0] : ""}`.toUpperCase();
 };
 
-export function MenuConta({ usuario, entidade }: { usuario: Usuario; entidade: string }) {
+export function MenuConta({ usuario, entidade, sair }: { usuario: Usuario; entidade: string; sair?: () => Promise<void> }) {
   const escuro = useSyncExternalStore(assinarTema, lerTema, () => "escuro") !== "claro";
 
   return (
@@ -71,11 +71,20 @@ export function MenuConta({ usuario, entidade }: { usuario: Usuario; entidade: s
           </li>
         </ul>
         <hr className="mx-1 my-1.5 border-border" />
-        {/* shortcut: sem sessão, Sair só volta à página inicial; vira ação de servidor quando o login existir. */}
-        <Link href="/" className={`${ITEM} text-erro hover:bg-surface-2`}>
-          <Icone nome="sair" />
-          Sair
-        </Link>
+        {sair ? (
+          <form action={sair}>
+            <button type="submit" className={`${ITEM} cursor-pointer text-erro hover:bg-surface-2`}>
+              <Icone nome="sair" />
+              Sair
+            </button>
+          </form>
+        ) : (
+          // Sem sessão (demonstração), Sair só volta à página inicial.
+          <Link href="/" className={`${ITEM} text-erro hover:bg-surface-2`}>
+            <Icone nome="sair" />
+            Sair
+          </Link>
+        )}
       </div>
     </div>
   );

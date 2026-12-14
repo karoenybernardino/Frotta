@@ -2,7 +2,7 @@
 
 ## Etapa atual
 
-Etapa 2, acesso e auditoria (`docs/plano-de-desenvolvimento.md`, seção 4). Branch `etapa-2`.
+Etapa 2, acesso e auditoria (`docs/plano-de-desenvolvimento.md`, seção 4). Branch `etapa-2b`.
 
 ## Regras fixas (plano de desenvolvimento, seção 9)
 

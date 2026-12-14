@@ -6,7 +6,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/demonstracao" }));
 
 const montar = () =>
   render(
-    <Moldura usuario={{ nome: "Marta Alves", cargo: "Gestão de frota" }} entidade={{ nome: "Prefeitura de Teste", brasao: "/demo/brasao.svg" }}>
+    <Moldura inicio="/demonstracao" usuario={{ nome: "Marta Alves", cargo: "Gestão de frota" }} entidade={{ nome: "Prefeitura de Teste", brasao: "/demo/brasao.svg" }}>
       <h1>Conteúdo</h1>
     </Moldura>,
   );

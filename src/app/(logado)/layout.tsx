@@ -1,0 +1,22 @@
+import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
+import { sair } from "@/lib/acesso/acoes";
+import { exigirSessao } from "@/lib/acesso/sessao";
+import { clienteSessao } from "@/lib/supabase/servidor";
+import { Moldura } from "@/ui/Moldura";
+
+export default async function LayoutLogado({ children }: { children: ReactNode }) {
+  const pessoa = await exigirSessao();
+  let entidade = "Equipe FROTTA";
+  if (pessoa.entidadeId) {
+    const { data } = await (await clienteSessao())!.from("entidades").select("nome").eq("id", pessoa.entidadeId).maybeSingle();
+    // Entidade suspensa não devolve a linha.
+    if (!data) redirect("/entrar");
+    entidade = data.nome;
+  }
+  return (
+    <Moldura usuario={{ nome: pessoa.nome, cargo: pessoa.tabela === "equipe" ? "Equipe FROTTA" : "Gestão de frota" }} entidade={{ nome: entidade }} sair={sair}>
+      {children}
+    </Moldura>
+  );
+}
