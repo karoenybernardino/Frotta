@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { exigirSessao } from "@/lib/acesso/sessao";
-import { br } from "@/lib/frota/comum";
+import { br, um } from "@/lib/frota/comum";
 import { MEDIDORES } from "@/lib/frota/veiculo";
 import { COMBUSTIVEIS, FINALIDADES, MOTIVOS_BAIXA, SITUACOES, TIPOS_DOC, TIPOS_VEICULO, VINCULACOES } from "@/lib/sim/dominios";
 import { clienteSessao } from "@/lib/supabase/servidor";
@@ -48,7 +48,7 @@ type Destinacao = {
   finalidade: string;
   exercicio: number;
   unidades_orcamentarias: { codigo: string; nome: string; orgaos: { codigo: string; nome: string } };
-  baixas: { data: string; motivo: string; odometro: number } | null;
+  baixas: { data: string; motivo: string; odometro: number }[];
 };
 
 export default async function Veiculo({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ aba?: string }> }) {
@@ -168,10 +168,10 @@ async function LinhaDoTempo({ id }: { id: string }) {
               <p>
                 Desde {br(d.data_inclusao)}, {FINALIDADES[d.finalidade as keyof typeof FINALIDADES]}, {d.odometro.toLocaleString("pt-BR")} km.
               </p>
-              {d.baixas && (
+              {um(d.baixas) && (
                 <p className="text-muted">
-                  Baixa em {br(d.baixas.data)}: {MOTIVOS_BAIXA[d.baixas.motivo as keyof typeof MOTIVOS_BAIXA]},{" "}
-                  {d.baixas.odometro.toLocaleString("pt-BR")} km.
+                  Baixa em {br(um(d.baixas)!.data)}: {MOTIVOS_BAIXA[um(d.baixas)!.motivo as keyof typeof MOTIVOS_BAIXA]},{" "}
+                  {um(d.baixas)!.odometro.toLocaleString("pt-BR")} km.
                 </p>
               )}
             </li>
