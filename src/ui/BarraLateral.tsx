@@ -72,7 +72,7 @@ function Linha({ entrada, caminho }: { entrada: Entrada; caminho: string | null 
 }
 
 // Computador: sempre aberta, 264 px. Até 960 px vira gaveta (popover nativo, aberta pelo botão do topo).
-export function BarraLateral({ inicio }: { inicio: string }) {
+export function BarraLateral({ inicio, menu = MENU }: { inicio: string; menu?: Entrada[] }) {
   const caminho = usePathname();
   const barra = useRef<HTMLElement>(null);
 
@@ -101,7 +101,7 @@ export function BarraLateral({ inicio }: { inicio: string }) {
       </Link>
       <nav aria-label="Menu principal" className="pt-2">
         <ul className="grid gap-[clamp(2px,.5vh,8px)]">
-          {MENU.map((e) => (e.href === "/inicio" ? { ...e, href: inicio } : e)).map((entrada) => (
+          {menu.map((e) => (e.href === "/inicio" ? { ...e, href: inicio } : e)).map((entrada) => (
             <Linha key={entrada.nome} entrada={entrada} caminho={caminho} />
           ))}
         </ul>

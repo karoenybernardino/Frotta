@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { BarraLateral, ID_BARRA } from "./BarraLateral";
 import { Icone, type NomeIcone } from "./Icone";
+import type { Entrada } from "./menu";
 import { MenuConta, type Usuario } from "./MenuConta";
 
 export type Avisos = { caixa?: number; alertas?: number; suporte?: number };
@@ -17,6 +18,7 @@ export function Moldura({
   entidade,
   avisos = {},
   inicio = "/inicio",
+  menu,
   administracao,
   sair,
   children,
@@ -25,6 +27,7 @@ export function Moldura({
   entidade: { nome: string; brasao?: string };
   avisos?: Avisos;
   inicio?: string;
+  menu?: Entrada[];
   administracao?: boolean;
   sair?: () => Promise<void>;
   children: ReactNode;
@@ -34,7 +37,7 @@ export function Moldura({
       <a href="#conteudo" className="sr-only rounded-[10px] bg-surface px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-40">
         Pular para o conteúdo
       </a>
-      <BarraLateral inicio={inicio} />
+      <BarraLateral inicio={inicio} menu={menu} />
 
       {/* Computador: marca da entidade e conta soltas no alto. Celular: barra de cima fixa. */}
       <header className="z-20 flex items-center gap-3 max-[961px]:cores-logo max-[961px]:sticky max-[961px]:top-0 max-[961px]:border-b max-[961px]:border-border max-[961px]:bg-surface max-[961px]:px-4 max-[961px]:py-2.5 max-[961px]:text-text max-[420px]:gap-1 max-[420px]:px-2.5 min-[961px]:absolute min-[961px]:top-2.5 min-[961px]:right-6 min-[961px]:left-[288px] print:hidden">

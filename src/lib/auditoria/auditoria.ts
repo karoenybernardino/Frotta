@@ -23,6 +23,10 @@ export const ACOES = {
   "login.falha": "Falha ao entrar",
   "senha.trocada": "Trocou a senha",
   "mfa.ativado": "Ativou o segundo fator",
+  "suporte.consulta": "Consultou pelo suporte",
+  "acesso.redefinido": "Gerou novo acesso",
+  "cpf.consultado": "Consultou o CPF",
+  "entidade.situacao": "Mudou a situação",
 } as const;
 
 type Acao = keyof typeof ACOES;
@@ -61,6 +65,18 @@ const CAMPOS: Record<string, string> = {
   modo_entrega: "Modo de entrega",
   modulo: "Módulo",
   motivo: "Motivo",
+  numero: "Número do contrato",
+  processo: "Licitação ou dispensa",
+  inicio: "Início",
+  fim: "Fim",
+  valor_mensal: "Valor por mês",
+  endereco: "Endereço",
+  habitantes: "Habitantes",
+  expira_em: "Vale até",
+  encerrada_em: "Encerrada em",
+  autorizado_por: "Autorizada por",
+  segundo_fator_apagado: "Segundo fator apagado",
+  ve_clientes: "Vê dados de clientes",
   codigo_sim: "Código no SIM",
   responsavel_cargo: "Cargo do responsável",
   portaria_numero: "Portaria",
@@ -103,6 +119,7 @@ function texto(campo: string, valor: unknown, nomes: Map<string, string>): strin
   if (valor === null || valor === undefined) return campo === "unidade_id" ? "Todas" : "—";
   if (typeof valor === "boolean") return valor ? "Sim" : "Não";
   if (typeof valor !== "string") return JSON.stringify(valor);
+  if (campo.endsWith("_em")) return dataHora(valor);
   return nomes.get(valor) ?? VALORES[campo]?.[valor] ?? valor;
 }
 
@@ -125,6 +142,7 @@ export function idsParaNomes(registros: Registro[]) {
   const unidades = new Set<string>();
   for (const r of registros) {
     if (r.usuario_id) usuarios.add(r.usuario_id);
+    if (texto1(r.depois?.autorizado_por)) usuarios.add(texto1(r.depois?.autorizado_por));
     if (r.alvo_tabela === "usuarios" && r.alvo_id) usuarios.add(r.alvo_id);
     for (const dados of [r.antes, r.depois]) {
       if (texto1(dados?.usuario_id)) usuarios.add(texto1(dados?.usuario_id));
@@ -145,7 +163,7 @@ export function item(r: Registro, nomes: Map<string, string>) {
   const com = (rotulo: string, nome: string | undefined) => (nome ? `${rotulo} ${nome}` : rotulo);
   switch (r.alvo_tabela) {
     case null:
-      return "Acesso ao sistema";
+      return r.acao === "suporte.consulta" ? "Dados da entidade" : "Acesso ao sistema";
     case "usuarios":
       return com("Usuário", nomes.get(r.alvo_id ?? ""));
     case "vinculos":
@@ -158,6 +176,10 @@ export function item(r: Registro, nomes: Map<string, string>) {
       return com("Módulo", VALORES.modulo?.[texto1(dados.modulo)]);
     case "equipe":
       return "Equipe FROTTA";
+    case "entidade_contratos":
+      return "Contrato";
+    case "autorizacoes_suporte":
+      return "Autorização de suporte";
     case "entidade_dados":
       return "Responsável pelo envio";
     case "entidade_timbrado":

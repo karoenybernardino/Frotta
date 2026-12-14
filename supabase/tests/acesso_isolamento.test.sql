@@ -10,6 +10,7 @@ select * from no_plan();
 create temp view tabelas_testadas as
   select unnest(array['municipios', 'entidades', 'unidades', 'usuarios', 'vinculos',
                       'equipe', 'entidade_modulos', 'auditoria', 'tentativas_login',
+                      'entidade_contratos', 'autorizacoes_suporte',
                       -- 2e: isolamento em documentos.test.sql
                       'entidade_dados', 'entidade_timbrado', 'anexos', 'protocolos', 'documentos']) as nome;
 select is_empty(

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { criarConta, gravarSenhaProvisoria } from "@/lib/acesso/contas";
 import { MENSAGEM_INDISPONIVEL } from "@/lib/acesso/regras";
 import { exigirPapel } from "@/lib/acesso/sessao";
 import { clienteServico, clienteSessao } from "@/lib/supabase/servidor";
@@ -28,14 +29,10 @@ export async function criarUsuario(_: Estado, formData: FormData): Promise<Estad
   if (!servico) return { erro: MENSAGEM_INDISPONIVEL };
 
   const senha = gerarSenha();
-  const { data, error } = await servico.auth.admin.createUser({
-    email: `${crypto.randomUUID()}@login.frotta.invalid`,
-    password: senha,
-    email_confirm: true,
-  });
-  if (error) return FALHOU;
+  const id = await criarConta(servico, senha);
+  if (!id) return FALHOU;
   const { data: codigo, error: erroCadastro } = await supabase.rpc("criar_usuario", {
-    p_id: data.user.id,
+    p_id: id,
     p_nome: dados.data.nome,
     p_cpf: dados.data.cpf,
     p_papel: dados.data.papel,
@@ -43,7 +40,7 @@ export async function criarUsuario(_: Estado, formData: FormData): Promise<Estad
   });
   if (erroCadastro) {
     // A conta ficou sem cadastro: sai, para não sobrar login solto.
-    await servico.auth.admin.deleteUser(data.user.id);
+    await servico.auth.admin.deleteUser(id);
     return FALHOU;
   }
   revalidatePath("/administracao/usuarios");
@@ -87,17 +84,8 @@ export async function novoAcesso(_: Estado, formData: FormData): Promise<Estado>
   // O banco confere a permissão, exige a troca e derruba as sessões antes de mudar a senha.
   const { error } = await supabase.rpc("redefinir_acesso", { p_usuario: id });
   if (error) return FALHOU;
-  if (formData.get("zerarFator")) {
-    const { data, error: erroLista } = await servico.auth.admin.mfa.listFactors({ userId: id });
-    if (erroLista) return FALHOU;
-    for (const f of data.factors) {
-      const { error: erroFator } = await servico.auth.admin.mfa.deleteFactor({ id: f.id, userId: id });
-      if (erroFator) return FALHOU;
-    }
-  }
   const senha = gerarSenha();
-  const { error: erroSenha } = await servico.auth.admin.updateUserById(id, { password: senha });
-  if (erroSenha) return FALHOU;
+  if (!(await gravarSenhaProvisoria(servico, id, senha, !!formData.get("zerarFator")))) return FALHOU;
   return { ok: `Senha provisória: ${senha}\nAnote agora: ela não aparece de novo.` };
 }
 

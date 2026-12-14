@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { sair } from "@/lib/acesso/acoes";
 import { exigirSessao } from "@/lib/acesso/sessao";
 import { clienteSessao } from "@/lib/supabase/servidor";
+import { MENU_EQUIPE } from "@/ui/menu";
 import { Moldura } from "@/ui/Moldura";
 
 export default async function LayoutLogado({ children }: { children: ReactNode }) {
@@ -21,7 +22,7 @@ export default async function LayoutLogado({ children }: { children: ReactNode }
     if (imagem.data?.[0]) brasao = `/anexos/${imagem.data[0].id}`;
   }
   return (
-    <Moldura usuario={{ nome: pessoa.nome, cargo: pessoa.tabela === "equipe" ? "Equipe FROTTA" : "Gestão de frota" }} entidade={{ nome: entidade, brasao }} administracao={pessoa.papeis.some((papel) => papel === "administrador" || papel === "controle_interno")} sair={sair}>
+    <Moldura usuario={{ nome: pessoa.nome, cargo: pessoa.tabela === "equipe" ? "Equipe FROTTA" : "Gestão de frota" }} entidade={{ nome: entidade, brasao }} {...(pessoa.tabela === "equipe" && { menu: MENU_EQUIPE, inicio: "/equipe/clientes" })} administracao={pessoa.papeis.some((papel) => papel === "administrador" || papel === "controle_interno")} sair={sair}>
       {children}
     </Moldura>
   );
