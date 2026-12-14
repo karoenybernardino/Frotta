@@ -50,6 +50,11 @@ export default async function Cessao({ params }: { params: Promise<{ id: string 
           {br(c.inicio)} a {br(c.fim_previsto)}
         </span>
         <Situacao {...situacaoVigencia(c.fim_previsto, hoje())} />
+        {gestor && (
+          <Link href={`/veiculos/${c.veiculo_id}/baixa`} className={LINK_NORMAL}>
+            Dar baixa
+          </Link>
+        )}
       </Painel>
       {gestor && (
         <Painel aria-labelledby="t-dados" className="grid gap-4 p-5">

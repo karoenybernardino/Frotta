@@ -6,7 +6,7 @@ import { Formulario } from "./Formulario";
 import { Painel } from "./Painel";
 
 // Documentos emitidos de um cadastro, no papel timbrado.
-export async function Documentos({ dono, donoId, podeGerar }: { dono: DonoFicha; donoId: string; podeGerar: boolean }) {
+export async function Documentos({ dono, donoId, podeGerar, titulo = "Documentos" }: { dono: DonoFicha; donoId: string; podeGerar: boolean; titulo?: string }) {
   const { data, error } = await (await clienteSessao())!
     .from("documentos")
     .select("id, protocolo, versao, codigo, criado_em")
@@ -18,9 +18,9 @@ export async function Documentos({ dono, donoId, podeGerar }: { dono: DonoFicha;
     .limit(10);
 
   return (
-    <Painel aria-labelledby="t-documentos" className="grid gap-4 p-5">
-      <h2 id="t-documentos" className="text-lg">
-        Documentos
+    <Painel aria-labelledby={`t-documentos-${dono}`} className="grid gap-4 p-5">
+      <h2 id={`t-documentos-${dono}`} className="text-lg">
+        {titulo}
       </h2>
       {podeGerar && (
         <div className="max-w-[280px]">

@@ -36,6 +36,10 @@ export const CATEGORIAS = {
     termo: { rotulo: "Termo de cessão", tipos: QUALQUER, limite: 10 * MB },
     outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
   },
+  destinacao: {
+    termo: { rotulo: "Termo assinado", tipos: QUALQUER, limite: 10 * MB },
+    outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
+  },
 } as const;
 
 export type Dono = keyof typeof CATEGORIAS;
