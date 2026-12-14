@@ -1,24 +1,18 @@
 import { expect, test } from "@playwright/test";
-import { aviso, criarEntidade, entrar, semBanco, semViolacoes } from "./apoio";
+import { aviso, criarEntidade, criarMaquina, entrar, semBanco, semViolacoes } from "./apoio";
 
 test.describe("locados e cedidos", () => {
   test.skip(semBanco, "sem Supabase local nesta máquina");
   let codigos: Record<string, string>;
 
   test.beforeAll(async () => {
-    const e = await criarEntidade("LOC", ["gestor_geral"]);
-    codigos = e.codigos;
-    // Máquinas sem RENAVAM bastam para contrato e termo.
-    const base = { entidade_id: e.entidade, marca: "Marca", ano_fabricacao: 2025, ano_modelo: 2025, combustivel: "D", tipo_veiculo: "Z", data_entrada: "2026-01-02" };
-    const { error } = await e.banco.from("veiculos").insert([
-      { ...base, modelo: "Alugado", vinculacao: "L" },
-      { ...base, modelo: "Emprestado", vinculacao: "C" },
-    ]);
-    expect(error).toBeNull();
+    ({ codigos } = await criarEntidade("LOC", ["gestor_geral"]));
   });
 
   test("contrato com franquia estourada e termo de cessão", async ({ page }) => {
     await entrar(page, codigos.gestor_geral!);
+    await criarMaquina(page, "Alugado", "L");
+    await criarMaquina(page, "Emprestado", "C");
     await page.goto("/locados");
     await page.getByRole("link", { name: "Sem placa · Marca Alugado" }).click();
     await page.getByLabel("Número do contrato").fill("021/2026");
