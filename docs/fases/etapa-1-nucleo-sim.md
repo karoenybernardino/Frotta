@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Situação (11/12/2026):** Tasks 1 a 6 com código e testes. Abertos: Task 1, Step 5 (conferir o CSV contra as páginas 332 a 351 do PDF, por uma pessoa) e o teste da amostra no PGI (`docs/piloto/teste-no-pgi.md`), que espera um município. Diferenças do plano: `ErroSim.tabela` é opcional, porque um nome de arquivo desconhecido não diz a tabela; erro de entrega fora do padrão usa o código `ENTREGA`; Zod não entrou, porque esta etapa não valida formulário.
+**Situação (11/12/2026):** Tasks 1 a 6 com código e testes. Abertos: Task 1, Step 5 (conferir o CSV contra as páginas 332 a 351 do PDF, por uma pessoa) e o teste da amostra no PGI (`docs/piloto/teste-no-pgi.md`), que não trava etapa (decisão de 14/12/2026) e é feito antes do primeiro envio real. Diferenças do plano: `ErroSim.tabela` é opcional, porque um nome de arquivo desconhecido não diz a tabela; erro de entrega fora do padrão usa o código `ENTREGA`; Zod não entrou, porque esta etapa não valida formulário.
 
 **Goal:** gerar, validar e conferir os arquivos `.VCL` das tabelas 989 a 995 em código puro, pronto para a amostra ir ao PGI.
 
@@ -198,4 +198,4 @@ expect(formatarCampo(odometro, "45210")).toEqual({ ok: true, texto: "45210" });
 
 - [ ] `npx vitest run src/lib/sim` verde no CI, com os 7 golden.
 - [ ] Layout conferido por uma pessoa contra o PDF (Task 1, Step 5).
-- [ ] Amostra entregue a um município; resultado do PGI anotado em `docs/piloto/teste-no-pgi.md`. **Se ainda não houver município, a etapa fecha com esse item aberto e visível, e a Etapa 3 espera por ele.**
+- [ ] Amostra entregue a um município; resultado do PGI anotado em `docs/piloto/teste-no-pgi.md`. **Se ainda não houver município, a etapa fecha com esse item aberto e visível; ele é feito antes do primeiro envio real (decisão de 14/12/2026).**
