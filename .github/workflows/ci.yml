@@ -65,6 +65,19 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # Falha se não houver teste: o Playwright aceita pasta vazia em silêncio.
       - run: test -n "$(find tests/e2e -name '*.spec.ts')" || { echo "::error::Nenhum teste em tests/e2e"; exit 1; }
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 3.0.0
+      # Login precisa do banco e do Auth. Chaves locais, descartadas com o runner.
+      - run: supabase start -x realtime,storage-api,imgproxy,studio,postgres-meta,edge-runtime,logflare,vector,mailpit,supavisor
+      - run: |
+          eval "$(supabase status -o env)"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "LOGIN_HASH_SEGREDO=$(openssl rand -hex 32)"
+          } >> "$GITHUB_ENV"
       - run: npm run test:e2e
       - if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

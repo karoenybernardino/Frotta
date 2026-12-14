@@ -72,7 +72,7 @@ function Linha({ entrada, caminho }: { entrada: Entrada; caminho: string | null 
 }
 
 // Computador: sempre aberta, 264 px. Até 960 px vira gaveta (popover nativo, aberta pelo botão do topo).
-export function BarraLateral() {
+export function BarraLateral({ inicio }: { inicio: string }) {
   const caminho = usePathname();
   const barra = useRef<HTMLElement>(null);
 
@@ -96,12 +96,12 @@ export function BarraLateral() {
       }}
       className="cores-logo fixed inset-y-0 right-auto left-0 z-30 m-0 h-full w-[280px] flex-col overflow-y-auto border-r border-border bg-surface px-3 pt-4 pb-3 text-text [scrollbar-width:none] backdrop:bg-[var(--veu)] open:flex min-[961px]:flex min-[961px]:w-[264px] print:hidden!"
     >
-      <Link href="/demonstracao" aria-label="FROTTA, início" className="block border-b border-border pb-3.5 pl-2">
+      <Link href={inicio} aria-label="FROTTA, início" className="block border-b border-border pb-3.5 pl-2">
         <img src="/marca/frotta-logo-negativo.svg" alt="" width={112} height={19} />
       </Link>
       <nav aria-label="Menu principal" className="pt-2">
         <ul className="grid gap-[clamp(2px,.5vh,8px)]">
-          {MENU.map((entrada) => (
+          {MENU.map((e) => (e.href === "/inicio" ? { ...e, href: inicio } : e)).map((entrada) => (
             <Linha key={entrada.nome} entrada={entrada} caminho={caminho} />
           ))}
         </ul>

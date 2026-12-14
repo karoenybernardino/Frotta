@@ -8,7 +8,7 @@ const telas = (...nomes: string[]): ItemMenu[] => nomes.map((nome) => ({ nome })
 
 // Ordem e nomes do quadro aprovado (docs/telas/moldura.js).
 export const MENU: Entrada[] = [
-  { icone: "inicio", nome: "Início", href: "/demonstracao" },
+  { icone: "inicio", nome: "Início", href: "/inicio" },
   { icone: "certo", nome: "Assinaturas" },
   { icone: "frota", nome: "Frota", itens: telas("Veículos", "Locados", "Cedidos", "Destinação e baixa", "Transferências", "Ociosos e antieconômicos", "Baixa e leilão") },
   { icone: "condutor", nome: "Condutores", itens: telas("Lista de condutores", "Score de motoristas") },
