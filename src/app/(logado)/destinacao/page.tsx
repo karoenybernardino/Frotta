@@ -3,7 +3,7 @@ import Link from "next/link";
 import { exigirSessao } from "@/lib/acesso/sessao";
 import { hoje } from "@/lib/entidade/regras";
 import { destinar } from "@/lib/frota/acoes-destinacao";
-import { br } from "@/lib/frota/comum";
+import { br, um } from "@/lib/frota/comum";
 import { unidadesDoAno } from "@/lib/frota/opcoes";
 import { FINALIDADES } from "@/lib/sim/dominios";
 import { clienteSessao } from "@/lib/supabase/servidor";
@@ -26,7 +26,7 @@ type Linha = {
   exercicio: number;
   veiculos: { placa: string | null; marca: string; modelo: string };
   unidades_orcamentarias: { nome: string };
-  baixas: { id: string } | null;
+  baixas: { id: string }[];
 };
 
 export default async function Destinacoes() {
@@ -50,7 +50,7 @@ export default async function Destinacoes() {
   // Ativa: sem baixa e do ano mais novo do veículo.
   const maisNovo = new Map<string, number>();
   for (const d of todas) maisNovo.set(d.veiculo_id, Math.max(d.exercicio, maisNovo.get(d.veiculo_id) ?? 0));
-  const ativas = todas.filter((d) => !d.baixas && d.exercicio === maisNovo.get(d.veiculo_id));
+  const ativas = todas.filter((d) => !um(d.baixas) && d.exercicio === maisNovo.get(d.veiculo_id));
   const gestor = pessoa.papeis.includes("gestor_geral");
 
   return (

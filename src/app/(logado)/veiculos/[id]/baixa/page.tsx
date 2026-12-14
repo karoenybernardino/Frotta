@@ -5,7 +5,7 @@ import { z } from "zod";
 import { exigirPapel } from "@/lib/acesso/sessao";
 import { hoje } from "@/lib/entidade/regras";
 import { darBaixa } from "@/lib/frota/acoes-destinacao";
-import { br } from "@/lib/frota/comum";
+import { br, um } from "@/lib/frota/comum";
 import { esquemaBaixa, motivosDe } from "@/lib/frota/destinacao";
 import { unidadesDoAno } from "@/lib/frota/opcoes";
 import { FINALIDADES, MOTIVOS_BAIXA, VINCULACOES } from "@/lib/sim/dominios";
@@ -26,7 +26,7 @@ type Destinacao = {
   odometro: number;
   exercicio: number;
   unidades_orcamentarias: { nome: string };
-  baixas: { id: string } | null;
+  baixas: { id: string }[];
 };
 
 export default async function Baixa({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
@@ -48,7 +48,7 @@ export default async function Baixa({ params, searchParams }: { params: Promise<
   const v = veiculo.data;
   if (!v) notFound();
   const linhas = destinacoes.data as unknown as Destinacao[];
-  const ativas = linhas.filter((d) => !d.baixas && d.exercicio === linhas[0]?.exercicio);
+  const ativas = linhas.filter((d) => !um(d.baixas) && d.exercicio === linhas[0]?.exercicio);
   const d = ativas.find((a) => a.id === pedido.destinacao) ?? ativas[0];
 
   const cabecalho = (
