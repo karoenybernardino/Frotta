@@ -39,3 +39,13 @@ describe.each(Object.entries(modos))("modo %s", (_, t) => {
     expect(contraste(t["accent"]!, t["accent-contraste"]!)).toBeGreaterThanOrEqual(3);
   });
 });
+
+// Âmbar como texto não vai no item marcado (2,8:1): lá o texto é branco e o âmbar fica só no ícone.
+test.each([
+  ["text", "petroleo"], ["text", "petroleo-medio"], ["text-muted", "petroleo"], ["erro", "petroleo"], ["erro", "petroleo-medio"], ["accent-text", "petroleo"],
+])("barra lateral: %s sobre %s tem pelo menos 4,5:1", (x, fundo) => {
+  const logo = tokens("@utility cores-logo");
+  // --accent-text é var(--ambar) na barra: o leitor de tokens só pega HEX.
+  const cor = x === "accent-text" ? claro["ambar"]! : logo[x]!;
+  expect(contraste(cor, claro[fundo]!)).toBeGreaterThanOrEqual(4.5);
+});

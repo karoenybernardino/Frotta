@@ -24,6 +24,14 @@
   color-scheme: dark;
 }
 
+/* Barra lateral, topo do celular e menu da conta: cores da logo nos dois modos (docs/telas/base.css). */
+@utility cores-logo {
+  --surface: var(--petroleo); --surface-2: var(--petroleo-medio); --text: #FFFFFF; --text-muted: #B5C9D8;
+  --border: #1C4A63; --border-forte: #6A93A8; --accent-text: var(--ambar); --erro: #FF9A91;
+}
+:root { --veu: rgba(0,12,20,.55); --sombra: rgba(0,17,28,.6); }
+html:has(#barra-lateral:popover-open) { overflow: hidden; }
+
 /* Liga os tokens às classes do Tailwind (bg-surface, text-muted, border-forte...). */
 @theme inline {
   --color-bg: var(--bg);

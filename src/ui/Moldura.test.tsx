@@ -1,0 +1,39 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
+import { Moldura } from "./Moldura";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/demonstracao" }));
+
+const montar = () =>
+  render(
+    <Moldura usuario={{ nome: "Marta Alves", cargo: "Gestão de frota" }} entidade={{ nome: "Prefeitura de Teste", brasao: "/demo/brasao.svg" }}>
+      <h1>Conteúdo</h1>
+    </Moldura>,
+  );
+
+test("só as telas que existem têm link; o resto aparece como em breve, sem link", () => {
+  montar();
+  const menu = screen.getByRole("navigation", { name: "Menu principal", hidden: true });
+  const links = within(menu).getAllByRole("link", { hidden: true });
+  expect(links.map((a) => a.getAttribute("href"))).toEqual(["/demonstracao"]);
+  expect(links[0]!.getAttribute("aria-current")).toBe("page");
+  expect(menu.textContent).toContain("Veículos (em breve)");
+});
+
+test("o menu da conta mostra quem entrou, leva o Sair para a página inicial e tem as iniciais", () => {
+  montar();
+  const conta = screen.getByRole("navigation", { name: "Conta e avisos" });
+  expect(within(conta).getByRole("button", { name: /Marta Alves/ }).textContent).toContain("MA");
+  expect(within(conta).getByRole("link", { name: "Sair", hidden: true }).getAttribute("href")).toBe("/");
+});
+
+test("o botão de tema do menu troca entre escuro e claro e grava a escolha", () => {
+  document.documentElement.setAttribute("data-tema", "escuro");
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  montar();
+  fireEvent.click(screen.getByRole("button", { name: "Modo claro", hidden: true }));
+  expect(document.documentElement.getAttribute("data-tema")).toBe("claro");
+  expect(localStorage.getItem("frotta-tema")).toBe("claro");
+  expect(screen.getByRole("button", { name: "Modo escuro", hidden: true })).toBeDefined();
+  vi.unstubAllGlobals();
+});
