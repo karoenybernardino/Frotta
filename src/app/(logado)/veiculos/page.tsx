@@ -50,9 +50,14 @@ export default async function Veiculos({ searchParams }: { searchParams: Promise
     <>
       <Cabecalho titulo="Veículos" texto={`${lista.count ?? 0} na lista. Os dados de cada um são os do CRLV.`}>
         {pessoa.papeis.includes("gestor_geral") && (
-          <Link href="/veiculos/novo" className={LINK_PRINCIPAL}>
-            Novo veículo
-          </Link>
+          <>
+            <Link href="/veiculos/importar" className={LINK_NORMAL}>
+              Importar planilha
+            </Link>
+            <Link href="/veiculos/novo" className={LINK_PRINCIPAL}>
+              Novo veículo
+            </Link>
+          </>
         )}
       </Cabecalho>
 
