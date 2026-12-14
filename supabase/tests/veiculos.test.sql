@@ -39,17 +39,20 @@ values (public.tst_id('e1'), public.tst_id('0a'), 2026, '10', 'Saúde Fictícia'
 insert into public.unidades_orcamentarias (id, entidade_id, orgao_id, codigo, nome, unidade_id)
 values (public.tst_id('f1'), public.tst_id('0a'), public.tst_id('e1'), '1001', 'Hospital Fictício', public.tst_id('d1'));
 
-create function public.tst_veiculo(p_id text, p_entidade text, p_renavam text, p_placa text) returns void language sql as $$
+create function public.tst_veiculo(p_entidade text, p_renavam text, p_placa text) returns void language sql as $$
   insert into public.veiculos (entidade_id, renavam, placa, chassi, marca, modelo, cor, ano_fabricacao, ano_modelo,
     combustivel, tipo_veiculo, doc_proprietario, nome_proprietario, cidade_emplacamento, uf_emplacamento, vinculacao, data_entrada)
   values (public.tst_id(p_entidade), p_renavam, p_placa, '9BWZZZ377VT004251', 'Marca', 'Modelo', 'Branca', 2025, 2025,
     'D', 'C', '00000000000191', 'Município Fictício', 'Cidade', 'CE', 'P', '2026-01-10');
 $$;
-grant execute on function public.tst_veiculo(text, text, text, text) to authenticated;
+grant execute on function public.tst_veiculo(text, text, text) to authenticated;
 
 set local role authenticated;
 select public.tst_entrar('a2');
-select lives_ok($$select public.tst_veiculo('90', '0a', '00000000001', 'AAA1A11')$$, 'gestor cadastra');
+select lives_ok($$select public.tst_veiculo('0a', '00000000001', 'AAA1A11')$$, 'gestor cadastra');
+reset role;
+update public.veiculos set id = public.tst_id('90') where placa = 'AAA1A11';
+set local role authenticated;
 select results_eq($$select municipio_codigo from public.veiculos where placa = 'AAA1A11'$$, array['994'], 'município vem da entidade');
 select results_eq($$select situacao, ultima_leitura from public.veiculos_situacao where placa = 'AAA1A11'$$,
   $$values (null::text, 0)$$, 'sem destinação não tem situação');
@@ -59,7 +62,7 @@ select throws_ok($$insert into public.veiculos (entidade_id, renavam, marca, mod
   values (public.tst_id('0a'), '00000000009', 'M', 'M', 2020, 2020, 'D', 'Z', 'P', '2026-01-10')$$, '23514', null, 'com RENAVAM, placa e CRLV são obrigatórios');
 
 select public.tst_entrar('b2');
-select throws_ok($$select public.tst_veiculo('91', '0b', '00000000001', 'BBB1B11')$$, '23505', null, 'RENAVAM repetido no município');
+select throws_ok($$select public.tst_veiculo('0b', '00000000001', 'BBB1B11')$$, '23505', null, 'RENAVAM repetido no município');
 select is_empty('select 1 from public.veiculos', 'a Câmara não vê a frota da Prefeitura');
 select is_empty('select 1 from public.veiculos_situacao', 'nem pela visão');
 select throws_ok($$insert into public.leituras (entidade_id, veiculo_id, data, odometro)
@@ -74,7 +77,7 @@ set local role authenticated;
 select public.tst_entrar('a3');
 select results_eq('select placa, situacao, ultima_leitura from public.veiculos_situacao', $$values ('AAA1A11', '1', 100)$$,
   'responsável vê o veículo da sua secretaria');
-select throws_ok($$select public.tst_veiculo('92', '0a', '00000000002', 'AAA2A22')$$, '42501', null, 'responsável não cadastra');
+select throws_ok($$select public.tst_veiculo('0a', '00000000002', 'AAA2A22')$$, '42501', null, 'responsável não cadastra');
 select throws_ok($$insert into public.destinacoes (entidade_id, veiculo_id, uo_id, exercicio, data_inclusao, odometro, finalidade, referencia)
   values (public.tst_id('0a'), public.tst_id('90'), public.tst_id('f1'), 2026, '2026-02-01', 1, '1', 202602)$$, '42501', null, 'destinação não entra direto');
 
