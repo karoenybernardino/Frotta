@@ -106,6 +106,26 @@ test.describe("com banco", () => {
     await page.getByLabel("Número de 6 dígitos").fill(totp(segredo));
     await page.getByRole("button", { name: "Confirmar" }).click();
     await criarSenha(page);
+
+    // O administrador cadastra alguém, e a pessoa entra com a senha provisória.
+    await page.goto("/administracao/usuarios/novo");
+    await page.getByLabel("Nome", { exact: true }).fill("Pessoa Nova");
+    await page.getByLabel("CPF", { exact: true }).fill("111.111.111-11");
+    await page.getByLabel("Perfil").selectOption("responsavel_transporte");
+    await page.getByLabel("Unidade").selectOption({ label: "Saúde" });
+    await page.getByRole("button", { name: "Criar usuário" }).click();
+    const aviso = await page.getByRole("status").innerText();
+    const codigo = aviso.match(/Código de acesso: (\S+)/)![1]!;
+    const senha = aviso.match(/Senha provisória: (\S+)/)![1]!;
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    for (const caminho of ["/administracao", "/administracao/usuarios", "/administracao/unidades"]) {
+      await page.goto(caminho);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    }
+    await page.context().clearCookies();
+    await entrar(page, codigo, senha);
+    await expect(page).toHaveURL(/\/nova-senha$/);
   });
 
   test("senha errada cinco vezes trava o código, com a mesma mensagem", async ({ page }) => {
