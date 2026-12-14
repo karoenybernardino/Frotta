@@ -2,7 +2,7 @@ import "server-only";
 // Texto de cada ficha em PDF. Cada parte da frota acrescenta o seu tipo de dono.
 import { precosEmTexto, TIPOS_FORNECEDOR } from "@/lib/frota/apoio";
 import { br } from "@/lib/frota/comum";
-import { COMBUSTIVEIS, FORMAS_COBRANCA, SITUACOES, TIPOS_DOC, TIPOS_VEICULO, VINCULACOES } from "@/lib/sim/dominios";
+import { COMBUSTIVEIS, FINALIDADES, FORMAS_COBRANCA, MOTIVOS_BAIXA, SITUACOES, TIPOS_DOC, TIPOS_VEICULO, VINCULACOES } from "@/lib/sim/dominios";
 import type { clienteSessao } from "@/lib/supabase/servidor";
 
 type Banco = NonNullable<Awaited<ReturnType<typeof clienteSessao>>>;
@@ -82,5 +82,44 @@ async function cessao(supabase: Banco, id: string): Promise<Ficha> {
   };
 }
 
-export const FICHAS = { fornecedor, veiculo, locacao, cessao };
+type Destinado = { placa: string | null; marca: string; modelo: string };
+
+async function destinacao(supabase: Banco, id: string): Promise<Ficha> {
+  const { data: d } = await supabase
+    .from("destinacoes")
+    .select("*, veiculos(placa, marca, modelo), unidades_orcamentarias(codigo, nome, orgaos(codigo, nome))")
+    .eq("id", id)
+    .maybeSingle();
+  if (!d) return null;
+  const v = d.veiculos as Destinado;
+  const u = d.unidades_orcamentarias as { codigo: string; nome: string; orgaos: { codigo: string; nome: string } };
+  return {
+    titulo: `Termo de destinação de ${v.placa ?? v.modelo}`,
+    paragrafos: [
+      `O veículo ${v.marca} ${v.modelo}, placa ${v.placa ?? "sem placa"}, fica destinado à unidade ${u.orgaos.codigo}.${u.codigo} ${u.nome}, do órgão ${u.orgaos.nome}.`,
+      `Data de inclusão: ${br(d.data_inclusao)}. Exercício: ${d.exercicio}. Hodômetro: ${d.odometro.toLocaleString("pt-BR")} km.`,
+      `Finalidade: ${FINALIDADES[d.finalidade as keyof typeof FINALIDADES]}.`,
+    ],
+  };
+}
+
+async function baixa(supabase: Banco, id: string): Promise<Ficha> {
+  const { data: b } = await supabase
+    .from("baixas")
+    .select("*, veiculos(placa, marca, modelo), destinacoes(data_inclusao, unidades_orcamentarias(nome))")
+    .eq("id", id)
+    .maybeSingle();
+  if (!b) return null;
+  const v = b.veiculos as Destinado;
+  const d = b.destinacoes as { data_inclusao: string; unidades_orcamentarias: { nome: string } };
+  return {
+    titulo: `Termo de baixa de ${v.placa ?? v.modelo}`,
+    paragrafos: [
+      `O veículo ${v.marca} ${v.modelo}, placa ${v.placa ?? "sem placa"}, deixa a destinação na unidade ${d.unidades_orcamentarias.nome}, iniciada em ${br(d.data_inclusao)}.`,
+      `Data da baixa: ${br(b.data)}. Motivo: ${MOTIVOS_BAIXA[b.motivo as keyof typeof MOTIVOS_BAIXA]}. Hodômetro: ${b.odometro.toLocaleString("pt-BR")} km.`,
+    ],
+  };
+}
+
+export const FICHAS = { fornecedor, veiculo, locacao, cessao, destinacao, baixa };
 export type DonoFicha = keyof typeof FICHAS;

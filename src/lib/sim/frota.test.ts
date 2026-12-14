@@ -60,6 +60,13 @@ describe("frota para o SIM", () => {
     expect(r.erros).toEqual([]);
   });
 
+  it("a virada de janeiro reenvia só a 992", () => {
+    const virada = destinacao("d1b", "v1", { exercicio: 2027, odometro: 900, referencia: 202701 });
+    const r = conferirFrota({ ...frota, destinacoes: [...frota.destinacoes, virada] }, "202701", "P");
+    expect(r.erros).toEqual([]);
+    expect(r.resumo.map((x) => [x.tabela, x.registros])).toEqual([["992", 1]]);
+  });
+
   it("veículo novo sem destinação aparece como erro dele", () => {
     const r = conferirFrota({ ...frota, destinacoes: frota.destinacoes.slice(1) }, "202603", "P");
     expect(r.errosPorVeiculo.get("v1")?.map((e) => e.codigo)).toEqual(["DESTINACAO_OBRIGATORIA"]);
