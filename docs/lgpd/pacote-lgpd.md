@@ -22,6 +22,8 @@ Dados pessoais que o sistema trata, para quê, e quem vê.
 |---|---|---|---|---|---|
 | Nome, CPF, matrícula | Servidor, motorista | Condutores, lançamentos (campos 19 e 20 do SIM: servidor responsável) | Identificar quem lançou e quem dirigiu | Gestor, responsável, controle interno | CPF mascarado para quem não precisa ver |
 | CNH (número, categoria, validade) | Motorista | Condutores | Conferir habilitação | Gestor, responsável | Anexo da CNH em armazenamento privado |
+| Nome, CPF, e-mail, telefone e portaria do responsável pelo envio | Prefeito ou Presidente | Dados da entidade | Exigência do SIM e do envio | Administrador, controle interno | Fora da trilha de auditoria (só quem mudou e quando) |
+| Arquivos anexados (portaria, ofício de referência, timbrado) | Pode citar servidores | Anexos | Comprovar o cadastro | Administrador e controle interno; brasão e timbrado, a entidade toda | Armazenamento privado (decisão 0004). Nada é apagado: remover marca o anexo |
 | E-mail e telefone | Usuário | Cadastro, alertas | Login e avisos | 2 | WhatsApp só se o município ativar |
 | Localização do abastecimento (GPS) | Motorista | Abastecimento (etapa 8c) | Provar que o veículo estava no posto | Gestor, fiscal, controle interno | Coleta **pontual**; sem rastreamento contínuo |
 | Fotos (hodômetro, bomba, painel) | Pode mostrar pessoas ao fundo | Abastecimento, vistoria | Prova do lançamento | Gestor, fiscal, controle interno | Orientar o motorista a não fotografar pessoas |
@@ -73,7 +75,7 @@ Toda entrada nova exige uma decisão em `docs/decisoes/`.
 
 | Fornecedor | Finalidade | Dados | Região | Etapa | Situação |
 |---|---|---|---|---|---|
-| Supabase | Banco, login, arquivos | Todos os dados do sistema | São Paulo (`sa-east-1`) | 2 | **Revisar DPA e transferência internacional** |
+| Supabase | Banco, login, arquivos (Storage, decisão 0004) | Todos os dados do sistema | São Paulo (`sa-east-1`) | 2 | **Revisar DPA e transferência internacional** |
 | Vercel | Hospedagem e funções | Dados em trânsito, logs técnicos | São Paulo (`gru1`) para funções; **onde ficam os logs: não verificado** | 0 | **Revisar DPA** |
 | E-mail transacional (a escolher) | Recuperação de senha e avisos | E-mail e texto curto | A verificar | 2 | A escolher |
 | Provedor de WhatsApp (a escolher) | Alertas opcionais | Telefone e texto do alerta | A verificar | 9c | A escolher |

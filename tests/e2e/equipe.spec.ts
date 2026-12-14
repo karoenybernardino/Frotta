@@ -39,7 +39,11 @@ test.describe("equipe com banco", () => {
     expect(error).toBeNull();
   });
 
-  const semViolacoes = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  // Espera as transições de cor acabarem: no meio delas o axe mede um tom que ninguém lê.
+  const semViolacoes = async (page: Page) => {
+    await page.evaluate(() => Promise.all(document.getAnimations().map((animacao) => animacao.finished)));
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  };
 
   const entrar = async (page: Page, caminho: string, codigo: string, senha: string) => {
     await page.goto(caminho);
