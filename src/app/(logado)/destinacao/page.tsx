@@ -34,14 +34,17 @@ export default async function Destinacoes() {
   const supabase = (await clienteSessao())!;
   const dia = hoje();
   const ano = Number(dia.slice(0, 4));
-  const [destinacoes, veiculos, unidades] = await Promise.all([
+  const [destinacoes, veiculos, desteAno, doAnterior] = await Promise.all([
     supabase
       .from("destinacoes")
       .select("id, veiculo_id, data_inclusao, odometro, finalidade, exercicio, veiculos(placa, marca, modelo), unidades_orcamentarias(nome), baixas(id)")
       .order("data_inclusao", { ascending: false }),
     supabase.from("veiculos").select("id, placa, marca, modelo").order("placa"),
     unidadesDoAno(supabase, ano),
+    // Quem entrou em dezembro e só é lançado agora vai no ano anterior.
+    unidadesDoAno(supabase, ano - 1),
   ]);
+  const unidades = [...desteAno.map((u) => [u.id, `${u.nome} (${ano})`] as const), ...doAnterior.map((u) => [u.id, `${u.nome} (${ano - 1})`] as const)];
   if (destinacoes.error || veiculos.error) throw new Error("Não foi possível carregar as destinações.");
   const todas = destinacoes.data as unknown as Linha[];
   // Ativa: sem baixa e do ano mais novo do veículo.
@@ -127,7 +130,7 @@ export default async function Destinacoes() {
                   <Opcoes lista={veiculos.data.map((v) => [v.id, `${v.placa ?? "Sem placa"} · ${v.marca} ${v.modelo}`] as const)} />
                 </Escolha>
                 <Escolha rotulo="Órgão e unidade orçamentária" name="uo_id" required defaultValue="">
-                  <Opcoes lista={unidades.map((u) => [u.id, u.nome] as const)} />
+                  <Opcoes lista={unidades} />
                 </Escolha>
                 <Campo rotulo="Data de inclusão" name="data" type="date" required max={dia} />
                 <Escolha rotulo="Finalidade" name="finalidade" required defaultValue="">

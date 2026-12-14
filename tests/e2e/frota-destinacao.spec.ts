@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { aviso, criarEntidade, entrar, semBanco, semViolacoes } from "./apoio";
+import { aviso, criarEntidade, criarMaquina, entrar, semBanco, semViolacoes } from "./apoio";
 
 const ANO = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Fortaleza", year: "numeric" }).format(new Date()));
 
@@ -8,62 +8,53 @@ test.describe("destinação, baixa e virada", () => {
   let codigos: Record<string, string>;
 
   test.beforeAll(async () => {
-    const e = await criarEntidade("DES", ["gestor_geral"]);
-    codigos = e.codigos;
-    const base = { entidade_id: e.entidade, marca: "Marca", ano_fabricacao: 2024, ano_modelo: 2024, combustivel: "D", tipo_veiculo: "Z" };
-    // Um veículo para destinar e baixar; outro já destinado no ano passado, para a virada.
-    const veiculos = await e.banco
-      .from("veiculos")
-      .insert([
-        { ...base, modelo: "Novo", vinculacao: "P", data_entrada: `${ANO}-01-02` },
-        { ...base, modelo: "Antigo", vinculacao: "P", data_entrada: `${ANO - 1}-01-02` },
-      ])
-      .select("id, modelo");
-    expect(veiculos.error).toBeNull();
-    for (const ano of [ANO - 1, ANO]) {
-      const orgao = await e.banco.from("orgaos").insert({ entidade_id: e.entidade, exercicio: ano, codigo: "10", nome: "Saúde Fictícia" }).select("id").single();
-      expect(orgao.error).toBeNull();
-      const uos = await e.banco
-        .from("unidades_orcamentarias")
-        .insert([
-          { entidade_id: e.entidade, orgao_id: orgao.data!.id, codigo: "1001", nome: "Hospital Fictício" },
-          { entidade_id: e.entidade, orgao_id: orgao.data!.id, codigo: "1002", nome: "Posto Fictício" },
-        ])
-        .select("id, codigo");
-      expect(uos.error).toBeNull();
-      if (ano === ANO - 1) {
-        const d = await e.banco.from("destinacoes").insert({
-          entidade_id: e.entidade,
-          veiculo_id: veiculos.data!.find((v) => v.modelo === "Antigo")!.id,
-          uo_id: uos.data!.find((u) => u.codigo === "1001")!.id,
-          exercicio: ano,
-          data_inclusao: `${ano}-02-01`,
-          odometro: 10,
-          finalidade: "2",
-          referencia: ano * 100 + 2,
-          ja_no_sim: true,
-        });
-        expect(d.error).toBeNull();
-      }
-    }
+    ({ codigos } = await criarEntidade("DES", ["administrador", "gestor_geral"]));
   });
 
-  test("destina, baixa com nova destinação, gera o termo e vira o ano", async ({ page }) => {
+  test("destina, vira o ano, baixa com nova destinação e gera o termo", async ({ page, browser }) => {
+    test.setTimeout(120_000);
+    const outro = await browser.newContext();
+    const admin = await outro.newPage();
+    await entrar(admin, codigos.administrador!);
+    for (const ano of [ANO - 1, ANO]) {
+      await admin.goto(`/administracao/orgaos?ano=${ano}`);
+      await admin.getByLabel("Código do órgão").fill("10");
+      await admin.getByLabel("Nome do órgão").fill("Saúde Fictícia");
+      await admin.getByRole("button", { name: "Salvar órgão" }).click();
+      await expect(aviso(admin, "Órgão salvo.")).toBeVisible();
+      for (const [codigo, nome] of [["1001", "Hospital Fictício"], ["1002", "Posto Fictício"]] as const) {
+        await admin.getByLabel("Órgão", { exact: true }).selectOption({ label: "10 · Saúde Fictícia" });
+        await admin.getByLabel("Código da unidade").fill(codigo);
+        await admin.getByLabel("Nome da unidade").fill(nome);
+        await admin.getByRole("button", { name: "Salvar unidade" }).click();
+        await expect(admin.getByRole("cell", { name: nome })).toBeVisible();
+      }
+    }
+    await outro.close();
+
     await entrar(page, codigos.gestor_geral!);
+    await criarMaquina(page, "Novo", "P");
+    await criarMaquina(page, "Antigo", "P");
+
+    const destinar = async (modelo: string, unidade: string, data: string, km: string) => {
+      await page.goto("/destinacao");
+      await page.getByLabel("Veículo", { exact: true }).selectOption({ label: `Sem placa · Marca ${modelo}` });
+      await page.getByLabel("Órgão e unidade orçamentária").selectOption({ label: unidade });
+      await page.getByLabel("Data de inclusão").fill(data);
+      await page.getByLabel("Finalidade", { exact: true }).selectOption("2");
+      await page.getByLabel("Hodômetro na inclusão (km)").fill(km);
+      await page.getByRole("button", { name: "Salvar destinação" }).click();
+      await expect(aviso(page, "Destinação salva.")).toBeVisible();
+    };
+    await destinar("Antigo", `10.1001 Hospital Fictício (${ANO - 1})`, `${ANO - 1}-02-01`, "10");
+
     await page.goto("/destinacao/virada");
     await page.getByLabel("Hodômetro de Antigo em 31/12").fill("500");
     await page.getByRole("button", { name: `Gerar destinações de ${ANO}` }).click();
     await expect(aviso(page, "1 destinações geradas.")).toBeVisible();
     await semViolacoes(page);
 
-    await page.goto("/destinacao");
-    await page.getByLabel("Veículo").selectOption({ label: "Sem placa · Marca Novo" });
-    await page.getByLabel("Órgão e unidade orçamentária").selectOption({ label: "10.1001 Hospital Fictício" });
-    await page.getByLabel("Data de inclusão").fill(`${ANO}-01-05`);
-    await page.getByLabel("Finalidade", { exact: true }).selectOption("2");
-    await page.getByLabel("Hodômetro na inclusão (km)").fill("10");
-    await page.getByRole("button", { name: "Salvar destinação" }).click();
-    await expect(aviso(page, "Destinação salva.")).toBeVisible();
+    await destinar("Novo", `10.1001 Hospital Fictício (${ANO})`, `${ANO}-01-05`, "10");
     await semViolacoes(page);
 
     await page.getByRole("row", { name: /Marca Novo/ }).getByRole("link", { name: "Dar baixa" }).click();
