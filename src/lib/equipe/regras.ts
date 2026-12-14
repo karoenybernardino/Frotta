@@ -108,6 +108,12 @@ const papel = z.enum(Object.keys(PAPEIS_EQUIPE) as [PapelEquipe, ...PapelEquipe[
 const marcado = z.literal("on").optional().transform(Boolean);
 export const esquemaPessoaEquipe = z.object({ nome: pessoa, papel, ve_clientes: marcado });
 export const esquemaPapelEquipe = z.object({ id: z.guid(), papel, ve_clientes: marcado });
+// Senha provisória para o administrador do cliente: o motivo vai para a trilha que ele lê.
+export const esquemaNovoAcesso = z.object({
+  id: z.guid(),
+  motivo: texto(3, 300, "Escreva o motivo do novo acesso."),
+  zerarFator: marcado,
+});
 
 export const esquemaSuporte = z.object({
   motivo: texto(3, 300, "Escreva por que a equipe precisa entrar."),

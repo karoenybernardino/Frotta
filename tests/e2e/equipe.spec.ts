@@ -143,9 +143,20 @@ test.describe("equipe com banco", () => {
     await expect(cliente.getByRole("cell", { name: "Equipe FROTTA" }).first()).toBeVisible();
     await outro.close();
 
+    // Novo acesso do administrador do cliente: só com motivo.
+    await page.goto(`${ficha}?aba=acesso`);
+    await page.getByText(`Novo acesso para ${nomeAdmin}`).click();
+    await page.getByLabel("Motivo do novo acesso").fill("ab");
+    await page.getByRole("button", { name: "Gerar senha provisória" }).click();
+    await expect(page.getByText("Escreva o motivo do novo acesso.")).toBeVisible();
+    await page.getByLabel("Motivo do novo acesso").fill("senha esquecida");
+    await page.getByRole("button", { name: "Gerar senha provisória" }).click();
+    await expect(page.getByRole("status")).toContainText("Senha provisória:");
+
     // Registros e CSV.
     await page.goto("/equipe/registros");
     await expect(page.getByRole("region", { name: "Registros" })).toContainText(nomeCliente);
+    await expect(page.getByRole("region", { name: "Registros" })).toContainText("Motivo: senha esquecida");
     await semViolacoes(page);
     const [arquivo] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Baixar CSV" }).click()]);
     expect(await readFile(await arquivo.path(), "utf8")).toContain(nomeCliente);

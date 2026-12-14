@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { exigirEquipe } from "@/lib/acesso/sessao";
 import { dataHora } from "@/lib/auditoria/auditoria";
 import { PAPEIS, esquemaId, type Papel } from "@/lib/cadastro/regras";
-import { criarAdminCliente, mudarSituacaoCliente, redefinirAdminCliente, salvarCliente, salvarModulos } from "@/lib/equipe/acoes";
+import { criarAdminCliente, mudarSituacaoCliente, salvarCliente, salvarModulos } from "@/lib/equipe/acoes";
 import { MODULOS, SITUACOES, TIPOS_ENTIDADE, pode, type Modulo, type PapelEquipe, type Situacao } from "@/lib/equipe/regras";
 import { buscarRegistros } from "@/lib/equipe/registros";
 import { clienteSessao } from "@/lib/supabase/servidor";
@@ -13,6 +13,7 @@ import { Campo } from "@/ui/Campo";
 import { Formulario } from "@/ui/Formulario";
 import { Painel } from "@/ui/Painel";
 import { CamposCliente, CamposModulos, type DadosCliente } from "../CamposCliente";
+import { NovoAcesso } from "./NovoAcesso";
 
 export const metadata: Metadata = { title: "Cliente · FROTTA" };
 
@@ -167,15 +168,7 @@ async function Acesso({ entidade, papel, ve, abrir }: Props & { abrir: boolean }
                 <details>
                   <summary className="min-h-6 cursor-pointer text-[13px] underline underline-offset-4">Novo acesso para {a.nome}</summary>
                   <div className="pt-3">
-                    <Formulario acao={redefinirAdminCliente} botao="Gerar senha provisória" variante="normal">
-                      <input type="hidden" name="id" value={a.id} />
-                      {papel === "administrador" && (
-                        <label className="flex min-h-11 items-center gap-2 text-[13px]">
-                          <input type="checkbox" name="zerarFator" className="size-4" />
-                          Apagar também o segundo fator (celular perdido)
-                        </label>
-                      )}
-                    </Formulario>
+                    <NovoAcesso id={a.id} podeZerarFator={papel === "administrador"} />
                   </div>
                 </details>
               )}

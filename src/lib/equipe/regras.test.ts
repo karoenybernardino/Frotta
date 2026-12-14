@@ -5,6 +5,7 @@ import {
   esquemaCliente,
   esquemaFiltrosRegistros,
   esquemaModulos,
+  esquemaNovoAcesso,
   esquemaPessoaEquipe,
   pode,
   tipoDoRegistro,
@@ -75,6 +76,16 @@ describe("quem vê dado de cliente", () => {
     expect(veClientes("financeiro", true)).toBe(true);
     expect(esquemaPessoaEquipe.parse({ nome: "Pessoa", papel: "suporte" }).ve_clientes).toBe(false);
     expect(esquemaPessoaEquipe.parse({ nome: "Pessoa", papel: "suporte", ve_clientes: "on" }).ve_clientes).toBe(true);
+  });
+});
+
+describe("novo acesso do administrador do cliente", () => {
+  it("exige o motivo por escrito", () => {
+    const id = crypto.randomUUID();
+    expect(esquemaNovoAcesso.safeParse({ id }).success).toBe(false);
+    expect(esquemaNovoAcesso.safeParse({ id, motivo: "  " }).success).toBe(false);
+    expect(esquemaNovoAcesso.safeParse({ id, motivo: "a".repeat(301) }).success).toBe(false);
+    expect(esquemaNovoAcesso.parse({ id, motivo: " senha esquecida " })).toEqual({ id, motivo: "senha esquecida", zerarFator: false });
   });
 });
 

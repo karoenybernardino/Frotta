@@ -12,6 +12,7 @@ import {
   esquemaCliente,
   esquemaDadosCliente,
   esquemaModulos,
+  esquemaNovoAcesso,
   esquemaPapelEquipe,
   esquemaPessoaEquipe,
   esquemaSituacaoCliente,
@@ -130,11 +131,10 @@ async function novaSenha(
 
 export async function redefinirAdminCliente(_: Estado, formData: FormData): Promise<Estado> {
   const { supabase } = await comoEquipe("clientes");
-  const dados = esquemaId.safeParse(Object.fromEntries(formData));
-  if (!dados.success) return FALHOU;
-  const { id } = dados.data;
-  const zerar = !!formData.get("zerarFator");
-  return novaSenha(supabase, "redefinir_admin_cliente", { p_usuario: id, p_zerar_fator: zerar }, id, zerar);
+  const dados = esquemaNovoAcesso.safeParse(Object.fromEntries(formData));
+  if (!dados.success) return invalido(dados.error);
+  const { id, motivo, zerarFator } = dados.data;
+  return novaSenha(supabase, "redefinir_admin_cliente", { p_usuario: id, p_motivo: motivo, p_zerar_fator: zerarFator }, id, zerarFator);
 }
 
 export async function convidarPessoa(_: Estado, formData: FormData): Promise<Estado> {

@@ -298,7 +298,7 @@ end
 $$;
 
 -- Antes de gravar a senha provisória de um administrador de cliente.
-create function public.redefinir_admin_cliente(p_usuario uuid, p_zerar_fator boolean default false) returns void
+create function public.redefinir_admin_cliente(p_usuario uuid, p_motivo text, p_zerar_fator boolean default false) returns void
 language plpgsql volatile security definer set search_path = '' as $$
 declare v_entidade uuid;
 begin
@@ -316,11 +316,15 @@ begin
   if v_entidade is null then
     raise exception 'sem permissão' using errcode = '42501';
   end if;
+  -- O cliente lê o motivo na trilha dele.
+  if length(btrim(coalesce(p_motivo, ''))) not between 3 and 300 then
+    raise exception 'motivo obrigatório' using errcode = '22023';
+  end if;
   update public.usuarios set troca_senha_obrigatoria = true where id = p_usuario;
   delete from auth.sessions where user_id = p_usuario;
   insert into public.auditoria (entidade_id, usuario_id, acao, alvo_tabela, alvo_id, depois)
   values (v_entidade, auth.uid(), 'acesso.redefinido', 'usuarios', p_usuario::text,
-    jsonb_build_object('segundo_fator_apagado', p_zerar_fator));
+    jsonb_build_object('motivo', btrim(p_motivo), 'segundo_fator_apagado', p_zerar_fator));
 end
 $$;
 
@@ -381,14 +385,14 @@ revoke execute on function public.autorizar_suporte(text, int), public.encerrar_
   public.registrar_acesso_suporte(uuid), public.criar_admin_cliente(uuid, uuid, text),
   public.criar_cliente(uuid, jsonb), public.definir_modulos(uuid, public.modulo[], text),
   public.mudar_situacao_entidade(uuid, public.situacao_entidade, text), public.administradores_do_cliente(uuid),
-  public.usuarios_por_cliente(), public.redefinir_admin_cliente(uuid, boolean),
+  public.usuarios_por_cliente(), public.redefinir_admin_cliente(uuid, text, boolean),
   public.redefinir_acesso_equipe(uuid), public.situacao_equipe(), public.criar_primeiro_admin_equipe(uuid, text)
   from public, anon, authenticated;
 grant execute on function public.autorizar_suporte(text, int), public.encerrar_suporte(uuid),
   public.registrar_acesso_suporte(uuid), public.criar_admin_cliente(uuid, uuid, text),
   public.criar_cliente(uuid, jsonb), public.definir_modulos(uuid, public.modulo[], text),
   public.mudar_situacao_entidade(uuid, public.situacao_entidade, text), public.administradores_do_cliente(uuid),
-  public.usuarios_por_cliente(), public.redefinir_admin_cliente(uuid, boolean),
+  public.usuarios_por_cliente(), public.redefinir_admin_cliente(uuid, text, boolean),
   public.redefinir_acesso_equipe(uuid), public.situacao_equipe() to authenticated;
 grant execute on function public.criar_primeiro_admin_equipe(uuid, text) to service_role;
 

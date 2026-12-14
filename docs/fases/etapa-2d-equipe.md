@@ -19,6 +19,7 @@
 - Primeiro administrador da equipe: script no computador de quem publica, com a chave de serviço. Só funciona enquanto não há administrador ativo.
 - Papéis seguem a tabela do quadro E08. Suspender e reativar cliente: só administrador. Ativar quem está em implantação: administrador ou implantação.
 - **Quem vê dado de cliente é marcado pessoa a pessoa** em Nossa equipe (decisão de 14/12/2026); o administrador da equipe sempre vê. Sem a marca, não vê os administradores, não dá novo acesso a eles e não usa a autorização de suporte.
+- **Novo acesso do administrador do cliente pede motivo por escrito** (decisão do usuário, 14/12/2026): a equipe continua gerando a senha provisória sem autorização de suporte, e o motivo (3 a 300 letras, conferido no formulário, no servidor e no banco) entra na trilha que o cliente lê.
 - Sem autorização, a equipe vê o cadastro da entidade, o contrato, os módulos, a contagem de usuários e, quem for marcado, **só os administradores** (nome e código), para dar e devolver o acesso.
 - Administrador de cliente só pode ser criado pela equipe quando a entidade não tem nenhum ativo.
 - A equipe nunca apaga o segundo fator de um cliente, a não ser o papel administrador (celular perdido). Fica na trilha do cliente.

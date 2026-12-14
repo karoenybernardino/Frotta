@@ -27,7 +27,7 @@ from unnest(array['public.autorizar_suporte(text, int)', 'public.encerrar_suport
   'public.registrar_acesso_suporte(uuid)', 'public.criar_cliente(uuid, jsonb)',
   'public.criar_admin_cliente(uuid, uuid, text)', 'public.definir_modulos(uuid, public.modulo[], text)',
   'public.mudar_situacao_entidade(uuid, public.situacao_entidade, text)',
-  'public.administradores_do_cliente(uuid)', 'public.redefinir_admin_cliente(uuid, boolean)',
+  'public.administradores_do_cliente(uuid)', 'public.redefinir_admin_cliente(uuid, text, boolean)',
   'public.redefinir_acesso_equipe(uuid)', 'public.criar_primeiro_admin_equipe(uuid, text)']) f;
 select ok(not has_function_privilege('authenticated', 'public.criar_primeiro_admin_equipe(uuid, text)', 'execute'),
   'primeiro administrador da equipe só pelo servidor');
@@ -110,7 +110,7 @@ select public.tst_entrar('e3');
 select throws_ok($$select public.administradores_do_cliente((select id from cliente))$$,
   '42501', null, 'sem ser marcado, não vê os administradores');
 select public.tst_entrar('e2');
-select throws_ok($$select public.redefinir_admin_cliente(public.tst_id('f1'))$$,
+select throws_ok($$select public.redefinir_admin_cliente(public.tst_id('f1'), 'senha esquecida')$$,
   '42501', null, 'sem ser marcado, não redefine administrador');
 select public.tst_entrar('e1');
 select lives_ok($$update public.equipe set ve_clientes = true
@@ -185,13 +185,17 @@ select isnt_empty($$select 1 from public.auditoria where acao = 'entidade.situac
 select is_empty($$select 1 from public.auditoria where usuario_id = public.tst_id('f1')$$, 'não lê o que o cliente fez');
 
 -- Novo acesso do administrador do cliente.
-select throws_ok($$select public.redefinir_admin_cliente(public.tst_id('f1'))$$, '42501', null, 'suporte não redefine');
+select throws_ok($$select public.redefinir_admin_cliente(public.tst_id('f1'), 'senha esquecida')$$, '42501', null, 'suporte não redefine');
 select public.tst_entrar('e2');
-select throws_ok($$select public.redefinir_admin_cliente(public.tst_id('f1'), true)$$,
+select throws_ok($$select public.redefinir_admin_cliente(public.tst_id('f1'), 'senha esquecida', true)$$,
   '42501', null, 'implantação não apaga segundo fator');
-select throws_ok($$select public.redefinir_admin_cliente(public.tst_id('a2'))$$,
+select throws_ok($$select public.redefinir_admin_cliente(public.tst_id('a2'), 'senha esquecida')$$,
   '42501', null, 'só redefine administrador');
-select lives_ok($$select public.redefinir_admin_cliente(public.tst_id('f1'))$$, 'redefine o administrador');
+select throws_ok($$select public.redefinir_admin_cliente(public.tst_id('f1'), '  ')$$,
+  '22023', null, 'sem motivo não gera senha');
+select throws_ok($$select public.redefinir_admin_cliente(public.tst_id('f1'), null)$$,
+  '22023', null, 'motivo nulo não passa');
+select lives_ok($$select public.redefinir_admin_cliente(public.tst_id('f1'), 'senha esquecida')$$, 'redefine o administrador');
 reset role;
 select ok((select troca_senha_obrigatoria from public.usuarios where id = public.tst_id('f1')), 'exige troca de senha');
 select is_empty($$select 1 from auth.sessions where user_id = public.tst_id('f1')$$, 'derruba as sessões');
@@ -204,6 +208,8 @@ update public.usuarios set troca_senha_obrigatoria = false where id = public.tst
 insert into auth.sessions (id, user_id) values (public.tst_id('f1'), public.tst_id('f1'));
 set local role authenticated;
 select public.tst_entrar('f1');
+select isnt_empty($$select 1 from public.auditoria
+  where acao = 'acesso.redefinido' and depois ->> 'motivo' = 'senha esquecida'$$, 'o cliente lê o motivo');
 select public.autorizar_suporte('Mais uma ajuda', 1);
 select public.tst_entrar('e3');
 select isnt_empty('select 1 from public.usuarios', 'marcado, lê');
