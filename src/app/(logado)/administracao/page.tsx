@@ -9,6 +9,7 @@ export const metadata: Metadata = { title: "Administração · FROTTA" };
 const TELAS = [
   ["/administracao/usuarios", "Usuários e perfis", "Quem acessa e o que cada perfil pode fazer.", false],
   ["/administracao/unidades", "Unidades", "Secretarias, setores e garagens.", false],
+  ["/administracao/suporte", "Autorização de suporte", "Deixe a equipe FROTTA ver seus dados por um prazo.", true],
   ["/administracao/auditoria", "Trilha de auditoria", "Quem fez o quê, quando e o que mudou.", true],
 ] as const;
 

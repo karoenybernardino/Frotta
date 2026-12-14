@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { pode, type Acao, type PapelEquipe } from "@/lib/equipe/regras";
 import { clienteSessao } from "@/lib/supabase/servidor";
 import { proximaTela } from "./regras";
 
@@ -16,6 +17,7 @@ export type Pessoa = {
   aal2: boolean;
   troca: boolean;
   papeis: string[];
+  papelEquipe?: PapelEquipe;
 };
 
 // A linha só volta se a pessoa está ativa e a sessão ainda existe no banco (RLS).
@@ -48,11 +50,11 @@ export const pessoaAtual = cache(async (): Promise<Pessoa | null> => {
   }
   const { data: e } = await supabase
     .from("equipe")
-    .select("nome, ativo, troca_senha_obrigatoria")
+    .select("nome, papel, ativo, troca_senha_obrigatoria")
     .eq("usuario_id", id)
     .maybeSingle();
   if (!e?.ativo) return null;
-  return { id, tabela: "equipe", nome: e.nome, entidadeId: null, exigeFator: true, aal2, troca: e.troca_senha_obrigatoria, papeis: [] };
+  return { id, tabela: "equipe", nome: e.nome, entidadeId: null, exigeFator: true, aal2, troca: e.troca_senha_obrigatoria, papeis: [], papelEquipe: e.papel as PapelEquipe };
 });
 
 export async function exigirPessoa() {
@@ -72,4 +74,12 @@ export async function exigirPapel(...papeis: string[]) {
   const pessoa = await exigirSessao();
   if (!pessoa.entidadeId || !pessoa.papeis.some((p) => papeis.includes(p))) redirect("/inicio");
   return pessoa;
+}
+
+// Área da equipe FROTTA. Sem ação informada, vale qualquer papel. O banco confere de novo.
+export async function exigirEquipe(acao?: Acao) {
+  const pessoa = await exigirSessao();
+  const papel = pessoa.papelEquipe;
+  if (!papel || (acao && !pode(papel, acao))) redirect("/inicio");
+  return { ...pessoa, papelEquipe: papel };
 }

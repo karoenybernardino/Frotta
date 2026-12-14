@@ -22,3 +22,15 @@ export const MENU: Entrada[] = [
   { icone: "sim", nome: "Prestação de contas (SIM)" },
   { icone: "rel", nome: "Relatórios", itens: telas("Central de relatórios", "Relatório de abastecimento", "Pacote de defesa", "Pedido LAI") },
 ];
+
+// Área da equipe FROTTA (docs/telas/equipe.js). O que não tem link é da etapa 8g.
+export const MENU_EQUIPE: Entrada[] = [
+  { icone: "inicio", nome: "Painel" },
+  { icone: "condutor", nome: "Clientes", href: "/equipe/clientes" },
+  { icone: "ajuda", nome: "Suporte ao vivo" },
+  { icone: "rel", nome: "Faturamento" },
+  { icone: "sim", nome: "Envios ao SIM" },
+  { icone: "sino", nome: "Comunicados" },
+  { icone: "engr", nome: "Nossa equipe", href: "/equipe/pessoas" },
+  { icone: "doc", nome: "Registros", href: "/equipe/registros" },
+];

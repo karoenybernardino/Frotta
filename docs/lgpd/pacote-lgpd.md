@@ -27,6 +27,7 @@ Dados pessoais que o sistema trata, para quê, e quem vê.
 | Fotos (hodômetro, bomba, painel) | Pode mostrar pessoas ao fundo | Abastecimento, vistoria | Prova do lançamento | Gestor, fiscal, controle interno | Orientar o motorista a não fotografar pessoas |
 | CPF ou CNPJ de proprietário, locador, cedente | Pessoa física ou empresa | Veículos, locados, cedidos | Exigência do SIM (989 a 991) | Gestor | |
 | IP, aparelho e horário | Usuário | Trilha de auditoria | Segurança e prova | Controle interno, administrador | Retenção mínima de 5 anos |
+| Nome e cargo do gestor e do fiscal do contrato | Agente público | Cadastro do cliente, na área da equipe FROTTA | Contrato com a entidade | Equipe FROTTA, administrador e controle interno | Fora da trilha de auditoria |
 | **Alunos** (nome, escola, rota) | **Criança ou adolescente** | Transporte escolar (etapa 10b) | Rotas e custo por aluno | Secretaria de Educação | **Cuidado especial** (seção 4) |
 | **Pacientes e acompanhantes** | **Saúde: dado sensível** | TFD (etapa 10c) | Viagem de tratamento | Secretaria de Saúde | **Cuidado especial** (seção 4) |
 

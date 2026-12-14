@@ -9,7 +9,8 @@ select * from no_plan();
 -- ---------------------------------------------------------------------------
 create temp view tabelas_testadas as
   select unnest(array['municipios', 'entidades', 'unidades', 'usuarios', 'vinculos',
-                      'equipe', 'entidade_modulos', 'auditoria', 'tentativas_login']) as nome;
+                      'equipe', 'entidade_modulos', 'auditoria', 'tentativas_login',
+                      'entidade_contratos', 'autorizacoes_suporte']) as nome;
 select is_empty(
   $$select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname not in (select nome from tabelas_testadas)$$,
