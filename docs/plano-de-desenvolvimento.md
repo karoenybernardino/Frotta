@@ -57,14 +57,14 @@ Planos executáveis já escritos: [Etapa 0](fases/etapa-0-fundacao.md) e [Etapa 
 
 ## 4. Etapas
 
-**Situação em 11/12/2026:** Etapa 0 concluída (PR #1, no `main`). Etapa 1 (núcleo do SIM) com código e testes prontos na branch `etapa-1`; faltam a conferência do layout contra o PDF e o teste da amostra no PGI de um município.
+**Situação em 14/12/2026:** Etapa 0 concluída (PR #1, no `main`). Etapa 1 (núcleo do SIM) no `main` (PR #8); faltam a conferência do layout contra o PDF e o teste da amostra no PGI. **Decisão de 14/12/2026:** o teste no PGI não trava etapa; é feito antes do primeiro envio real. Etapa 2 na branch `etapa-2`.
 
 Cada etapa é um ou mais planos próprios, escritos quando a anterior fecha (escrever todos agora produz plano velho). Tamanho: P, M ou G, relativo entre elas; sem prazo em dias porque não medi ritmo.
 
 | Etapa | Entrega | Pronta quando | Depende de | Tam. |
 |---|---|---|---|---|
 | **0 Fundação** | Repositório, CI portado, tema claro e escuro, CSP, convenção de RLS | CI barra de propósito: tabela sem RLS, segredo, contraste ruim e zero testes | — | P |
-| **1 Núcleo do SIM** | `src/lib/sim`: layout, gerador, validador e conferidor das 7 tabelas, sem banco e sem tela | Arquivos de referência das 7 tabelas conferem byte a byte; **amostra fictícia entregue a um município para o PGI** | 0 | M |
+| **1 Núcleo do SIM** | `src/lib/sim`: layout, gerador, validador e conferidor das 7 tabelas, sem banco e sem tela | Arquivos de referência das 7 tabelas conferem byte a byte; amostra fictícia pronta para o PGI | 0 | M |
 | **2 Acesso e auditoria** | Entidades, unidades, usuários, papéis, login por código de acesso, segundo fator, auditoria, área da equipe FROTTA, módulos por entidade, documentos com timbrado, anexos e histórico | pgTAP prova que A não lê B, que a auditoria recusa alterar e que módulo desligado recusa lançamento no banco | 0 | G |
 | **3 Frota (989 a 993)** | Órgãos pela API do TCE, fornecedores, veículos, locados, cedidos, destinação, baixa, virada de exercício, importação por planilha | Frota fictícia importada gera 989 a 993 sem erro | 1, 2 | G |
 | **4 Abastecimento (994)** | Lançamento com travas, selo de evidência, importação do cartão | Cada bloqueio testado no limite exato; dois lançamentos simultâneos não furam a trava | 3 | G |
@@ -161,7 +161,7 @@ Alertas de `requisitos.md` que dependem de dado da v1 entram na 4 e na 6; os que
 
 ### 5.3 Papéis e segregação
 
-Vínculo = usuário × entidade × unidade × papel. `unidade_id` vazio significa "todas", permitido só a administrador, gestor geral, controle interno e prefeito. A mesma pessoa pode ter vínculo com a Prefeitura e a Câmara e escolhe a entidade ao entrar.
+Vínculo = usuário × entidade × unidade × papel. `unidade_id` vazio significa "todas", permitido só a administrador, gestor geral, controle interno e prefeito. Cada usuário pertence a uma entidade: a mesma pessoa na Prefeitura e na Câmara tem dois códigos (5.2).
 
 | Papel | Lê | Escreve | Desde |
 |---|---|---|---|
@@ -313,9 +313,8 @@ Sem isto, a etapa seguinte não começa. São seus, não meus.
 |---|---|
 | Etapa 0 | Confirmar nome do repositório; saber se a conta Supabase tem vaga |
 | Etapa 2 | Escolher provedor de e-mail (ou aceitar só senha provisória no início) |
-| Etapa 3 | **Um município parceiro**, mesmo sem contrato, para o teste do PGI da Etapa 1 |
 | Site e gerador no ar (7c) | Revisão jurídica dos textos de DFD, ETP e TR; e-mail e WhatsApp de contato do site |
-| Piloto (7d) | Advogado e anexo de LGPD assinado; DPO; DPA do Supabase e da Vercel; planos pagos; domínio; backup restaurado |
+| Piloto (7d) | Amostra aprovada no PGI antes do primeiro envio real; advogado e anexo de LGPD assinado; DPO; DPA do Supabase e da Vercel; planos pagos; domínio; backup restaurado |
 | 8c | Confirmar Expo; contas Google e Apple; RIPD do GPS |
 | 10b, 10c | Revisão jurídica de crianças e de saúde |
 

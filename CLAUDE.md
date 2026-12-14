@@ -2,7 +2,7 @@
 
 ## Etapa atual
 
-Etapa 1, núcleo do SIM (`docs/fases/etapa-1-nucleo-sim.md`). Branch `etapa-1`.
+Etapa 2, acesso e auditoria (`docs/plano-de-desenvolvimento.md`, seção 4). Branch `etapa-2`.
 
 ## Regras fixas (plano de desenvolvimento, seção 9)
 
