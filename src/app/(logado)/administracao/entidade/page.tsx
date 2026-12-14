@@ -3,6 +3,7 @@ import { exigirPapel } from "@/lib/acesso/sessao";
 import { removerAnexo } from "@/lib/anexos/acoes";
 import { regraDe, tamanhoLegivel } from "@/lib/anexos/regras";
 import { dataHora } from "@/lib/auditoria/auditoria";
+import { emitirTesteTimbrado } from "@/lib/documentos/acoes";
 import { salvarEntidade } from "@/lib/entidade/acoes";
 import { hoje, type Modelo } from "@/lib/entidade/regras";
 import { clienteSessao } from "@/lib/supabase/servidor";
@@ -22,7 +23,7 @@ export default async function DadosDaEntidade() {
   const pessoa = await exigirPapel("administrador");
   const id = pessoa.entidadeId!;
   const supabase = (await clienteSessao())!;
-  const [entidade, dados, timbrado, anexos] = await Promise.all([
+  const [entidade, dados, timbrado, anexos, documentos] = await Promise.all([
     supabase.from("entidades").select("nome, cnpj, tipo, municipios(nome)").eq("id", id).single(),
     supabase.from("entidade_dados").select("*").eq("entidade_id", id).maybeSingle(),
     supabase.from("entidade_timbrado").select("id, modelo, linha2, rodape").eq("entidade_id", id).maybeSingle(),
@@ -31,8 +32,13 @@ export default async function DadosDaEntidade() {
       .select("id, categoria, nome_arquivo, tipo, tamanho, criado_em, removido_em")
       .eq("dono_id", id)
       .order("criado_em", { ascending: false }),
+    supabase
+      .from("documentos")
+      .select("id, protocolo, versao, codigo, caminho, criado_em")
+      .eq("dono_id", id)
+      .order("criado_em", { ascending: false }),
   ]);
-  if (entidade.error || dados.error || timbrado.error || anexos.error) {
+  if (entidade.error || dados.error || timbrado.error || anexos.error || documentos.error) {
     throw new Error("Não foi possível carregar os dados da entidade.");
   }
   const e = entidade.data;
@@ -50,7 +56,7 @@ export default async function DadosDaEntidade() {
       dica={dica}
     />
   );
-  const historico = [id, d?.id, timbrado.data?.id, ...anexos.data.map((a) => a.id)].filter(Boolean) as string[];
+  const historico = [id, d?.id, timbrado.data?.id, ...anexos.data.map((a) => a.id), ...documentos.data.map((x) => x.id)].filter(Boolean) as string[];
 
   return (
     <>
@@ -147,6 +153,32 @@ export default async function DadosDaEntidade() {
             ))}
           </ul>
         )}
+      </Painel>
+
+      <Painel aria-labelledby="t-documentos" className="grid gap-4 p-5">
+        <h2 id="t-documentos" className="text-lg">Documentos</h2>
+        <p className="text-[13px] text-muted">Gere um PDF para conferir o papel timbrado salvo.</p>
+        <div className="max-w-[280px]">
+          <Formulario acao={emitirTesteTimbrado} botao="Gerar PDF de teste" variante="normal">
+            {null}
+          </Formulario>
+        </div>
+        <ul className="grid gap-2">
+          {documentos.data
+            .filter((x) => x.caminho)
+            // shortcut: últimos 10; a lista completa vem com a tela de documentos.
+            .slice(0, 10)
+            .map((x) => (
+              <li key={x.id} className="flex flex-wrap items-center gap-x-3 border-t border-border pt-2 text-[13px]">
+                <a href={`/documentos/${x.id}`} target="_blank" className="text-accent-text underline">
+                  {x.protocolo} · versão {x.versao}
+                </a>
+                <span className="text-muted">
+                  {dataHora(x.criado_em)} · código {x.codigo}
+                </span>
+              </li>
+            ))}
+        </ul>
       </Painel>
 
       <Historico ids={historico} />

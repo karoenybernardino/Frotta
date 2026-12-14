@@ -11,6 +11,8 @@ Anexos e PDFs ficam no balde privado `anexos` do Supabase Storage, numa pasta po
 - Quem vê o registro vê o arquivo (RLS). A entrega passa pelo próprio site (`/anexos/<id>`).
 - Nada é apagado. Só sai o arquivo recusado na conferência, que nunca virou anexo.
 
+O PDF é gerado no servidor com `pdf-lib` (MIT, gratuita, roda só no Node; prevista no plano 5.1 e aprovada em 14/12/2026). Nenhum dado sai para terceiros.
+
 ## Alternativa recusada
 
 Guardar o arquivo no banco (`bytea`): o plano gratuito tem 500 MB de banco e o backup cresceria junto.

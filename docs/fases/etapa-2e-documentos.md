@@ -29,7 +29,7 @@ Fluxo de assinatura (T110 a T112), página pública de conferência do código, 
 1. Migration `20261215200000_documentos.sql` e `supabase/tests/documentos.test.sql` (isolamento, papéis, imutabilidade, protocolo). Acrescentar as tabelas novas em `acesso_isolamento.test.sql`.
 2. `src/lib/anexos/` (tipo pelo conteúdo, limite, ações de enviar e concluir), rota `/anexos/[id]`, `src/ui/EnvioArquivo.tsx`, `src/ui/Historico.tsx`.
 3. `src/lib/entidade/` (esquema Zod e ação) e `/administracao/entidade` (T95), com prévia do timbrado.
-4. `src/lib/documentos/` (PDF no timbrado) e botão "Gerar PDF de teste". **Depende da aprovação da biblioteca `pdf-lib`.**
+4. `src/lib/documentos/` (PDF no timbrado) e botão "Gerar PDF de teste". Biblioteca `pdf-lib` aprovada em 14/12/2026.
 5. CI: subir o Storage no job do Playwright. `docs/lgpd`, decisão 0004, e2e.
 
 ## Pronto quando

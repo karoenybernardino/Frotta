@@ -100,6 +100,14 @@ test.describe("dados da entidade", () => {
     await expect(page.getByRole("link", { name: "oficio-ficticio.pdf" })).toHaveCount(0);
     await expect(page.getByRole("listitem").filter({ hasText: "Alterou · Anexo" }).first()).toBeVisible();
 
+    // O PDF sai no timbrado, com o brasão, e baixa pelo site.
+    await page.getByRole("button", { name: "Gerar PDF de teste" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "PDF gerado." })).toBeVisible();
+    const pdf = await page.getByRole("link", { name: /ENT-\d{4}-000001 · versão 1/ }).getAttribute("href");
+    const baixado = await page.request.get(new URL(pdf!, page.url()).href);
+    expect(baixado.headers()["content-type"]).toBe("application/pdf");
+    expect((await baixado.body()).subarray(0, 5).toString()).toBe("%PDF-");
+
     for (const tema of ["claro", "escuro"]) {
       await page.evaluate((t) => localStorage.setItem("frotta-tema", t), tema);
       await page.reload();
