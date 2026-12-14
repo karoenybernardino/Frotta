@@ -15,7 +15,15 @@ export const CATEGORIAS = {
     modelo: { rotulo: "Documento de referência", tipos: QUALQUER, limite: 10 * MB },
     outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
   },
+  fornecedor: {
+    contrato: { rotulo: "Contrato", tipos: QUALQUER, limite: 10 * MB },
+    aditivo: { rotulo: "Aditivo", tipos: QUALQUER, limite: 10 * MB },
+    certidao: { rotulo: "Certidão", tipos: QUALQUER, limite: 10 * MB },
+    outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
+  },
 } as const;
+
+export type Dono = keyof typeof CATEGORIAS;
 
 export type Regra = { rotulo: string; tipos: readonly string[]; limite: number };
 
@@ -55,7 +63,7 @@ export function conferirConteudo(regra: Regra, bytes: Uint8Array) {
 }
 
 export const esquemaEnvio = z.object({
-  dono: z.enum(["entidade"]),
+  dono: z.enum(Object.keys(CATEGORIAS) as [Dono, ...Dono[]]),
   donoId: z.guid(),
   categoria: z.string().max(40),
   nome: z.string().trim().min(1).max(200),

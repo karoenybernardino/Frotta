@@ -1,0 +1,68 @@
+import "server-only";
+import { createHash, randomUUID } from "node:crypto";
+import { dataHora } from "@/lib/auditoria/auditoria";
+import type { Modelo } from "@/lib/entidade/regras";
+import { clienteSessao } from "@/lib/supabase/servidor";
+import { gerarPdf, type Imagem } from "./pdf";
+
+export type Pedido = { tipo: string; donoTipo: string; donoId: string; titulo: string; paragrafos: string[] };
+
+const FALHOU = { erro: "Não foi possível gerar o PDF. Confira as imagens do timbrado e tente de novo." };
+
+// Um documento no timbrado da entidade: protocolo no banco, PDF, Storage.
+export async function emitir(entidadeId: string, pedido: Pedido): Promise<{ erro: string } | { protocolo: string }> {
+  const supabase = (await clienteSessao())!;
+  const balde = supabase.storage.from("anexos");
+  const [entidade, timbrado, anexos] = await Promise.all([
+    supabase.from("entidades").select("nome").eq("id", entidadeId).single(),
+    supabase.from("entidade_timbrado").select("modelo, linha2, rodape").eq("entidade_id", entidadeId).maybeSingle(),
+    supabase
+      .from("anexos")
+      .select("categoria, tipo, caminho")
+      .eq("dono_tipo", "entidade")
+      .in("categoria", ["brasao", "cabecalho", "rodape"])
+      .is("removido_em", null)
+      .order("criado_em", { ascending: false }),
+  ]);
+  if (entidade.error || timbrado.error || anexos.error) return FALHOU;
+
+  const imagem = async (categoria: string): Promise<Imagem | undefined> => {
+    const anexo = anexos.data.find((a) => a.categoria === categoria);
+    if (!anexo) return undefined;
+    const { data, error } = await balde.download(anexo.caminho);
+    if (error) throw error;
+    return { tipo: anexo.tipo, bytes: new Uint8Array(await data.arrayBuffer()) };
+  };
+
+  try {
+    const [brasao, cabecalho, imagemRodape] = await Promise.all([imagem("brasao"), imagem("cabecalho"), imagem("rodape")]);
+    const emitido = await supabase.rpc("emitir_documento", {
+      p_tipo: pedido.tipo,
+      p_dono_tipo: pedido.donoTipo,
+      p_dono_id: pedido.donoId,
+      p_titulo: pedido.titulo,
+    });
+    if (emitido.error) return FALHOU;
+    const doc = emitido.data as { id: string; protocolo: string; versao: number; codigo: string; criado_em: string };
+    const t = (timbrado.data ?? { modelo: "centro", linha2: "", rodape: "" }) as { modelo: Modelo; linha2: string; rodape: string };
+    const bytes = await gerarPdf({
+      timbrado: { ...t, nome: entidade.data.nome, brasao, cabecalho, imagemRodape },
+      titulo: pedido.titulo,
+      paragrafos: pedido.paragrafos,
+      protocolo: doc.protocolo,
+      versao: doc.versao,
+      codigo: doc.codigo,
+      emitidoEm: dataHora(doc.criado_em),
+    });
+    const caminho = `${entidadeId}/${randomUUID()}`;
+    const envio = await balde.upload(caminho, bytes, { contentType: "application/pdf" });
+    if (envio.error) return FALHOU;
+    const registro = await supabase
+      .from("documentos")
+      .update({ caminho, sha256: createHash("sha256").update(bytes).digest("hex") })
+      .eq("id", doc.id);
+    return registro.error ? FALHOU : { protocolo: doc.protocolo };
+  } catch {
+    return FALHOU;
+  }
+}

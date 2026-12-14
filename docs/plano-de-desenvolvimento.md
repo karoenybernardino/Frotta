@@ -57,7 +57,7 @@ Planos executáveis já escritos: [Etapa 0](fases/etapa-0-fundacao.md) e [Etapa 
 
 ## 4. Etapas
 
-**Situação em 14/12/2026:** Etapa 0 concluída (PR #1, no `main`). Etapa 1 (núcleo do SIM) no `main` (PR #8); faltam a conferência do layout contra o PDF e o teste da amostra no PGI. **Decisão de 14/12/2026:** o teste no PGI não trava etapa; é feito antes do primeiro envio real. Etapa 2 na branch `etapa-2`.
+**Situação em 14/12/2026:** Etapas 0, 1 e 2 no `main` (PRs até a #16). Do núcleo do SIM faltam a conferência do layout contra o PDF e o teste da amostra no PGI, que não trava etapa (decisão de 14/12/2026). Etapa 3 em andamento.
 
 Cada etapa é um ou mais planos próprios, escritos quando a anterior fecha (escrever todos agora produz plano velho). Tamanho: P, M ou G, relativo entre elas; sem prazo em dias porque não medi ritmo.
 

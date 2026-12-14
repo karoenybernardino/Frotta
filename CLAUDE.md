@@ -2,7 +2,7 @@
 
 ## Etapa atual
 
-Etapa 2, acesso e auditoria (`docs/plano-de-desenvolvimento.md`, seção 4). Branch `etapa-2c`.
+Etapa 3, frota (`docs/plano-de-desenvolvimento.md`, seção 4). Partes 3a a 3e, uma branch por parte (`etapa-3a`…).
 
 ## Regras fixas (plano de desenvolvimento, seção 9)
 

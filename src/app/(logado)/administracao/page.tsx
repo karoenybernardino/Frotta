@@ -10,6 +10,8 @@ const TELAS = [
   ["/administracao/entidade", "Dados da entidade", "Cadastro, responsável pelo envio, brasão e papel timbrado.", false],
   ["/administracao/usuarios", "Usuários e perfis", "Quem acessa e o que cada perfil pode fazer.", false],
   ["/administracao/unidades", "Unidades", "Secretarias, setores e garagens.", false],
+  ["/administracao/orgaos", "Órgãos e unidades orçamentárias", "Códigos do SIM, importados do TCE-CE.", false],
+  ["/administracao/regras", "Regras e alertas", "Limites que disparam alerta.", false],
   ["/administracao/suporte", "Autorização de suporte", "Deixe a equipe FROTTA ver seus dados por um prazo.", true],
   ["/administracao/auditoria", "Trilha de auditoria", "Quem fez o quê, quando e o que mudou.", true],
 ] as const;
@@ -34,7 +36,7 @@ export default async function Administracao() {
         ))}
       </ul>
       <Painel className="p-5">
-        <p className="text-muted">Regras e alertas, LGPD e exportação chegam nas próximas etapas.</p>
+        <p className="text-muted">LGPD e exportação chegam nas próximas etapas.</p>
       </Painel>
     </>
   );

@@ -87,6 +87,15 @@ const CAMPOS: Record<string, string> = {
   categoria: "Categoria",
   motivo_remocao: "Motivo da remoção",
   protocolo: "Protocolo",
+  exercicio: "Ano",
+  codigo: "Código",
+  origem: "Origem",
+  tipo_adm: "Administração",
+  precos: "Preços",
+  fim_anterior: "Fim anterior",
+  fim_novo: "Fim novo",
+  justificativa: "Justificativa",
+  limites: "Limites",
   versao: "Versão",
 };
 
@@ -184,6 +193,18 @@ export function item(r: Registro, nomes: Map<string, string>) {
       return "Responsável pelo envio";
     case "entidade_timbrado":
       return "Papel timbrado";
+    case "orgaos":
+      return com("Órgão", texto1(dados.nome));
+    case "unidades_orcamentarias":
+      return com("Unidade orçamentária", texto1(dados.nome));
+    case "fornecedores":
+      return "Fornecedor";
+    case "contratos":
+      return com("Contrato", texto1(dados.numero));
+    case "aditivos":
+      return com("Aditivo", texto1(dados.numero));
+    case "regras_alerta":
+      return "Regras de alerta";
     case "anexos":
       return "Anexo";
     case "documentos":

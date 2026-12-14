@@ -18,7 +18,7 @@ export const MENU: Entrada[] = [
   { icone: "multa", nome: "Multas, licenças e sinistros", itens: telas("Multas", "Licenciamento e seguro", "Sinistros", "Outras despesas") },
   { icone: "tanque", nome: "Combustível próprio", itens: telas("Tanques e saldo", "Entrada por compra", "Saída e transferência", "Ajuste de estoque") },
   { icone: "escola", nome: "Transporte escolar e TFD", itens: telas("Rotas escolares", "Alunos por rota", "Custo por rota", "Viagens TFD") },
-  { icone: "doc", nome: "Fornecedores e contratos" },
+  { icone: "doc", nome: "Fornecedores e contratos", href: "/fornecedores" },
   { icone: "sim", nome: "Prestação de contas (SIM)" },
   { icone: "rel", nome: "Relatórios", itens: telas("Central de relatórios", "Relatório de abastecimento", "Pacote de defesa", "Pedido LAI") },
 ];
