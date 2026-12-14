@@ -79,10 +79,10 @@ test.describe("trilha com banco", () => {
 
     await page.goto("/administracao/auditoria");
     const tabela = page.getByRole("region", { name: "Registros de auditoria" });
-    await page.getByLabel("Ação").selectOption({ label: "Criou" });
+    await page.getByLabel("Ação", { exact: true }).selectOption({ label: "Criou" });
     await page.getByRole("button", { name: "Filtrar" }).click();
     await expect(page).toHaveURL(/acao=insert/);
-    await expect(tabela.getByRole("cell", { name: "Unidade Gabinete" })).toBeVisible();
+    await expect(tabela.getByRole("cell", { name: "Unidade Gabinete", exact: true })).toBeVisible();
 
     await tabela.getByRole("button", { name: /Ver mudança: Unidade Gabinete/ }).click();
     const caixa = page.getByRole("dialog", { name: "O que mudou" });
@@ -91,10 +91,10 @@ test.describe("trilha com banco", () => {
     await page.keyboard.press("Escape");
     await expect(caixa).toBeHidden();
 
-    await page.getByLabel("Ação").selectOption({ label: "Entrou" });
+    await page.getByLabel("Ação", { exact: true }).selectOption({ label: "Entrou" });
     await page.getByLabel("Nome do usuário").fill(controle);
     await page.getByRole("button", { name: "Filtrar" }).click();
-    await expect(tabela.getByRole("cell", { name: `Pessoa ${controle}` })).toBeVisible();
+    await expect(tabela.getByRole("cell", { name: `Pessoa ${controle}`, exact: true })).toBeVisible();
 
     await page.getByLabel("Nome do usuário").fill("ninguém com este nome");
     await page.getByRole("button", { name: "Filtrar" }).click();
