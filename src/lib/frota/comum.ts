@@ -15,13 +15,15 @@ export const numeros = (regra: RegExp, erro: string) =>
 
 export const data = (falta = "Informe a data.") => z.iso.date(falta);
 
+const DECIMAL = { 2: /^\d{1,9}(\.\d{1,2})?$/, 3: /^\d{1,9}(\.\d{1,3})?$/ };
+
 // "1.234,56" ou "1234.56" vira texto decimal; dinheiro nunca passa por number.
 export const decimal = (casas: 2 | 3, erro: string) =>
   z
     .string()
     .trim()
     .transform((v) => (v.includes(",") ? v.replace(/\./g, "").replace(",", ".") : v))
-    .pipe(z.string().regex(new RegExp(`^\\d{1,9}(\\.\\d{1,${casas}})?$`), erro))
+    .pipe(z.string().regex(DECIMAL[casas], erro))
     .refine((v) => Number(v) > 0, erro);
 
 export const inteiro = (max: number, erro: string) =>

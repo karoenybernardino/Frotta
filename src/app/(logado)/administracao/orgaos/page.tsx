@@ -38,6 +38,7 @@ export default async function Orgaos({ searchParams }: { searchParams: Promise<{
   ]);
   if (orgaos.error || secretarias.error) throw new Error("Não foi possível carregar os órgãos.");
   const lista = orgaos.data as Orgao[];
+  const nomeDaSecretaria = new Map(secretarias.data.map((s) => [s.id, s.nome]));
   const opcoes = (
     <>
       <option value="">Nenhuma</option>
@@ -100,8 +101,9 @@ export default async function Orgaos({ searchParams }: { searchParams: Promise<{
                       <td>{u.nome}</td>
                       <td>
                         <details>
-                          <summary className="cursor-pointer" aria-label={`Trocar a secretaria de ${u.nome}`}>
-                            {secretarias.data.find((s) => s.id === u.unidade_id)?.nome ?? "Nenhuma"}
+                          <summary className="cursor-pointer">
+                            {nomeDaSecretaria.get(u.unidade_id ?? "") ?? "Nenhuma"}
+                            <span className="sr-only">, trocar a secretaria de {u.nome}</span>
                           </summary>
                           <Formulario acao={vincularSecretaria} botao="Salvar secretaria" variante="normal">
                             <input type="hidden" name="id" value={u.id} />
