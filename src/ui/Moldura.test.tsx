@@ -37,3 +37,15 @@ test("o botão de tema do menu troca entre escuro e claro e grava a escolha", ()
   expect(screen.getByRole("button", { name: "Modo escuro", hidden: true })).toBeDefined();
   vi.unstubAllGlobals();
 });
+
+test("Meu perfil vira link só com sessão", () => {
+  const { unmount } = montar();
+  expect(screen.queryByRole("link", { name: "Meu perfil", hidden: true })).toBeNull();
+  unmount();
+  render(
+    <Moldura usuario={{ nome: "Marta Alves", cargo: "Gestão de frota" }} entidade={{ nome: "Prefeitura de Teste" }} sair={async () => {}}>
+      <h1>Conteúdo</h1>
+    </Moldura>,
+  );
+  expect(screen.getByRole("link", { name: "Meu perfil", hidden: true }).getAttribute("href")).toBe("/perfil");
+});
