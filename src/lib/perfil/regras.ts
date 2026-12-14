@@ -1,6 +1,7 @@
 // Regras puras de "Meu perfil". Sem banco e sem framework.
 import { z } from "zod";
 import { esquemaNovaSenha } from "@/lib/acesso/regras";
+import { PAPEIS, type Papel } from "@/lib/cadastro/regras";
 
 const DIGITE_ATUAL = "Digite a senha que você usa hoje.";
 
@@ -17,18 +18,10 @@ export const esquemaTrocaSenha = z
     else if (d.senha === d.atual) ctx.addIssue({ code: "custom", message: "A nova senha precisa ser diferente da atual." });
   });
 
-const PAPEIS: Record<string, string> = {
-  administrador: "Administrador",
-  gestor_geral: "Gestor geral da frota",
-  responsavel_transporte: "Responsável pelo transporte",
-  fiscal_contrato: "Fiscal do contrato",
-  controle_interno: "Controle interno",
-};
-
 export function rotuloPerfil(tabela: "usuarios" | "equipe", papeis: string[]) {
   if (tabela === "equipe") return "Equipe FROTTA";
   // Um vínculo por unidade: o mesmo papel pode vir repetido.
-  return [...new Set(papeis)].map((p) => PAPEIS[p] ?? p).join(", ") || "Sem perfil definido";
+  return [...new Set(papeis)].map((p) => PAPEIS[p as Papel] ?? p).join(", ") || "Sem perfil definido";
 }
 
 export function situacaoFator(ligado: boolean, obrigatorio: boolean) {
