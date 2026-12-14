@@ -11,7 +11,6 @@ export type Usuario = { nome: string; cargo: string };
 const ID_CONTA = "menu-conta";
 const ITEM = "flex min-h-10 w-full items-center gap-3 rounded-[9px] px-2.5 text-left text-[13px] leading-[18px] max-[961px]:min-h-11";
 const EM_BREVE: [NomeIcone, string][] = [
-  ["condutor", "Meu perfil"],
   ["ajuda", "Treinamento"],
   ["ajuda", "Ajuda e suporte"],
 ];
@@ -64,6 +63,22 @@ export function MenuConta({
           <small className="block text-xs leading-[18px] text-muted">{entidade}</small>
         </p>
         <ul className="pt-1.5">
+          <li>
+            {sair ? (
+              <Link href="/perfil" className={`${ITEM} text-muted hover:bg-surface-2 hover:text-text`}>
+                <Icone nome="condutor" />
+                Meu perfil
+              </Link>
+            ) : (
+              // Demonstração não tem perfil.
+              <span className={`${ITEM} cursor-default text-muted`} title="Em breve">
+                <Icone nome="condutor" />
+                <span>
+                  Meu perfil<span className="sr-only"> (em breve)</span>
+                </span>
+              </span>
+            )}
+          </li>
           {EM_BREVE.map(([icone, nome]) => (
             <li key={nome} className={`${ITEM} cursor-default text-muted`} title="Em breve">
               <Icone nome={icone} />
