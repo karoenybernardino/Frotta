@@ -15,7 +15,7 @@ test("só as telas que existem têm link; o resto aparece como em breve, sem lin
   montar();
   const menu = screen.getByRole("navigation", { name: "Menu principal", hidden: true });
   const links = within(menu).getAllByRole("link", { hidden: true });
-  expect(links.map((a) => a.getAttribute("href"))).toEqual(["/demonstracao", "/veiculos", "/fornecedores"]);
+  expect(links.map((a) => a.getAttribute("href"))).toEqual(["/demonstracao", "/veiculos", "/locados", "/cedidos", "/fornecedores"]);
   expect(links[0]!.getAttribute("aria-current")).toBe("page");
   expect(menu.textContent).toContain("Transferências (em breve)");
 });

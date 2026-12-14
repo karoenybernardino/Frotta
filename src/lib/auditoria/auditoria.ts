@@ -113,6 +113,13 @@ const CAMPOS: Record<string, string> = {
   data_entrada: "Entrada na frota",
   ja_no_sim: "Já no TCE",
   data_inclusao: "Data de inclusão",
+  data_contrato: "Data do contrato",
+  forma_cobranca: "Forma de cobrança",
+  custo_unitario: "Custo unitário",
+  franquia_km: "Franquia de km",
+  data_termo: "Data do termo",
+  fim_previsto: "Fim previsto",
+  objeto: "Objeto",
   finalidade: "Finalidade",
   versao: "Versão",
 };
@@ -225,6 +232,10 @@ export function item(r: Registro, nomes: Map<string, string>) {
       return "Regras de alerta";
     case "veiculos":
       return com("Veículo", texto1(dados.placa) || texto1(dados.modelo));
+    case "locacoes":
+      return com("Locação", texto1(dados.numero));
+    case "cessoes":
+      return com("Cessão", texto1(dados.numero));
     case "leituras":
       return "Leitura do hodômetro";
     case "destinacoes":
