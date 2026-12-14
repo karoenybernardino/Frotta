@@ -96,6 +96,24 @@ const CAMPOS: Record<string, string> = {
   fim_novo: "Fim novo",
   justificativa: "Justificativa",
   limites: "Limites",
+  renavam: "RENAVAM",
+  placa: "Placa",
+  chassi: "Chassi",
+  marca: "Marca",
+  cor: "Cor",
+  ano_fabricacao: "Ano de fabricação",
+  ano_modelo: "Ano do modelo",
+  combustivel: "Combustível",
+  tipo_veiculo: "Tipo de veículo",
+  vinculacao: "Vínculo",
+  tombo: "Tombo",
+  adesivado: "Adesivado",
+  medidor: "Medidor",
+  odometro: "Hodômetro",
+  data_entrada: "Entrada na frota",
+  ja_no_sim: "Já no TCE",
+  data_inclusao: "Data de inclusão",
+  finalidade: "Finalidade",
   versao: "Versão",
 };
 
@@ -205,6 +223,14 @@ export function item(r: Registro, nomes: Map<string, string>) {
       return com("Aditivo", texto1(dados.numero));
     case "regras_alerta":
       return "Regras de alerta";
+    case "veiculos":
+      return com("Veículo", texto1(dados.placa) || texto1(dados.modelo));
+    case "leituras":
+      return "Leitura do hodômetro";
+    case "destinacoes":
+      return "Destinação";
+    case "baixas":
+      return "Baixa";
     case "anexos":
       return "Anexo";
     case "documentos":

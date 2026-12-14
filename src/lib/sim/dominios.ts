@@ -31,3 +31,6 @@ export const MOTIVOS_BAIXA = {
 export const FORMAS_COBRANCA = {
   "2": "por mês", "1": "por km", "3": "por quinzena", "4": "por semana", "5": "por dia", "6": "por hora",
 } as const;
+
+/** Códigos de uma lista como tupla, para z.enum. */
+export const codigos = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
