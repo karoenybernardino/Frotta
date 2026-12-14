@@ -2,7 +2,7 @@
 
 Sistema de gestão de frota para Prefeituras e Câmaras do Ceará. Gera os arquivos de veículos do SIM (TCE-CE, tabelas 989 a 995) com validação na origem e trilha de auditoria.
 
-**Estado do projeto:** Etapa 0 (fundação) em andamento. Requisitos, escopo, telas e design estão definidos nos documentos abaixo; os quadros das telas ficam em `docs/telas/`.
+**Estado do projeto:** Etapa 0 (fundação) concluída; Etapa 1 (núcleo do SIM) em revisão. Requisitos, escopo, telas e design estão definidos nos documentos abaixo; os quadros das telas ficam em `docs/telas/`.
 
 ## Documentos
 

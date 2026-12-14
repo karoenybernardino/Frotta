@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Situação (11/12/2026):** Tasks 1 a 6 com código e testes. Abertos: Task 1, Step 5 (conferir o CSV contra as páginas 332 a 351 do PDF, por uma pessoa) e o teste da amostra no PGI (`docs/piloto/teste-no-pgi.md`), que espera um município. Diferenças do plano: `ErroSim.tabela` é opcional, porque um nome de arquivo desconhecido não diz a tabela; erro de entrega fora do padrão usa o código `ENTREGA`; Zod não entrou, porque esta etapa não valida formulário.
+
 **Goal:** gerar, validar e conferir os arquivos `.VCL` das tabelas 989 a 995 em código puro, pronto para a amostra ir ao PGI.
 
 **Architecture:** o layout é dado (um objeto por exercício, conferido contra `docs/dados/sim-layout-2026.csv`). O gerador transforma registros em bytes; o conferidor lê os bytes prontos e não importa nada do gerador. Nenhum acesso a banco, rede ou tela.

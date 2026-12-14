@@ -1,0 +1,5 @@
+[
+  {"tipo_documento":"991","codigo_municipio":"152","numero_termo":"TC-01/2026","data_termo":"20260105","renavam":"01234567892","municipio_cedente":"057","inicio_vigencia":"20260105","fim_previsto":"20261231","cpf_cessionario":"12345678909","nome_cessionario":"Maria Exemplo","objeto":"Cessão de veículo para a saúde","referencia":"202601"},
+  {"tipo_documento":"991","codigo_municipio":"152","numero_termo":"TC-02/2026","data_termo":"20260106","renavam":"01234567895","municipio_cedente":"","inicio_vigencia":"20260106","fim_previsto":"20260630","cpf_cessionario":"12345678909","nome_cessionario":"Maria Exemplo","objeto":"Apoio ao transporte escolar","referencia":"202601"},
+  {"tipo_documento":"991","codigo_municipio":"152","numero_termo":"TC-03/2026","data_termo":"20260107","renavam":"01234567896","municipio_cedente":"162","inicio_vigencia":"20260107","fim_previsto":"20270106","cpf_cessionario":"98765432100","nome_cessionario":"Pedro Exemplo","objeto":"Objeto com vírgula, e travessão – fim","referencia":"202601"}
+]

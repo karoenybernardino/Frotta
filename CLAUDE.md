@@ -2,7 +2,7 @@
 
 ## Etapa atual
 
-Etapa 0, fundação (`docs/fases/etapa-0-fundacao.md`). Branch `etapa-0`.
+Etapa 1, núcleo do SIM (`docs/fases/etapa-1-nucleo-sim.md`). Branch `etapa-1`.
 
 ## Regras fixas (plano de desenvolvimento, seção 9)
 

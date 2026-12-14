@@ -1,0 +1,5 @@
+[
+  {"tipo_documento":"992","codigo_municipio":"152","exercicio":"202600","orgao":"01","unidade":"0101","data_inclusao":"20260105","renavam":"01234567890","odometro":"15230","finalidade":"3","referencia":"202601"},
+  {"tipo_documento":"992","codigo_municipio":"152","exercicio":"202600","orgao":"01","unidade":"0102","data_inclusao":"20260106","renavam":"01234567891","odometro":"0","finalidade":"1","referencia":"202601"},
+  {"tipo_documento":"992","codigo_municipio":"152","exercicio":"202600","orgao":"02","unidade":"0201","data_inclusao":"20260107","renavam":"01234567892","odometro":"8000","finalidade":"8","referencia":"202601"}
+]
