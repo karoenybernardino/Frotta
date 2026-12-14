@@ -61,6 +61,17 @@ const CAMPOS: Record<string, string> = {
   modo_entrega: "Modo de entrega",
   modulo: "Módulo",
   motivo: "Motivo",
+  codigo_sim: "Código no SIM",
+  responsavel_cargo: "Cargo do responsável",
+  portaria_numero: "Portaria",
+  portaria_data: "Data da portaria",
+  modelo: "Modelo do timbrado",
+  linha2: "Segunda linha",
+  rodape: "Rodapé",
+  categoria: "Categoria",
+  motivo_remocao: "Motivo da remoção",
+  protocolo: "Protocolo",
+  versao: "Versão",
 };
 
 const VALORES: Record<string, Record<string, string>> = {
@@ -147,6 +158,14 @@ export function item(r: Registro, nomes: Map<string, string>) {
       return com("Módulo", VALORES.modulo?.[texto1(dados.modulo)]);
     case "equipe":
       return "Equipe FROTTA";
+    case "entidade_dados":
+      return "Responsável pelo envio";
+    case "entidade_timbrado":
+      return "Papel timbrado";
+    case "anexos":
+      return "Anexo";
+    case "documentos":
+      return com("Documento", texto1(dados.protocolo));
     default:
       return r.alvo_tabela;
   }

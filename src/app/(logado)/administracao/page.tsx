@@ -7,6 +7,7 @@ export const metadata: Metadata = { title: "Administração · FROTTA" };
 
 // O último campo diz se o controle interno também abre a tela.
 const TELAS = [
+  ["/administracao/entidade", "Dados da entidade", "Cadastro, responsável pelo envio, brasão e papel timbrado.", false],
   ["/administracao/usuarios", "Usuários e perfis", "Quem acessa e o que cada perfil pode fazer.", false],
   ["/administracao/unidades", "Unidades", "Secretarias, setores e garagens.", false],
   ["/administracao/auditoria", "Trilha de auditoria", "Quem fez o quê, quando e o que mudou.", true],
@@ -32,7 +33,7 @@ export default async function Administracao() {
         ))}
       </ul>
       <Painel className="p-5">
-        <p className="text-muted">Dados da entidade, regras e alertas, LGPD e exportação chegam nas próximas etapas.</p>
+        <p className="text-muted">Regras e alertas, LGPD e exportação chegam nas próximas etapas.</p>
       </Painel>
     </>
   );
