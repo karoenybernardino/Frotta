@@ -49,12 +49,19 @@ select throws_ok($$insert into public.fornecedores (entidade_id, tipo, tipo_doc,
 
 select public.tst_entrar('a2');
 select throws_ok($$select public.importar_estrutura(2026, '[]')$$, '42501', null, 'gestor não importa a estrutura');
-select lives_ok($$insert into public.fornecedores (id, entidade_id, tipo, tipo_doc, documento, nome)
-  values (public.tst_id('f1'), public.tst_id('0a'), 'posto', '1', '00000000000191', 'Posto Fictício')$$, 'gestor cadastra fornecedor');
+select lives_ok($$insert into public.fornecedores (entidade_id, tipo, tipo_doc, documento, nome)
+  values (public.tst_id('0a'), 'posto', '1', '00000000000191', 'Posto Fictício')$$, 'gestor cadastra fornecedor');
+-- O app não escolhe id; o teste fixa o dele como dono do banco.
+reset role;
+update public.fornecedores set id = public.tst_id('f1') where documento = '00000000000191';
+set local role authenticated;
 select throws_ok($$insert into public.fornecedores (entidade_id, tipo, tipo_doc, documento, nome)
   values (public.tst_id('0a'), 'posto', '2', '00000000000191', 'Documento errado')$$, '23514', null, 'CPF tem 11 números');
-select lives_ok($$insert into public.contratos (id, entidade_id, fornecedor_id, numero, inicio, fim, precos)
-  values (public.tst_id('c1'), public.tst_id('0a'), public.tst_id('f1'), '014/2026', '2026-03-01', '2027-02-28', '{"D":"6.120"}')$$, 'contrato');
+select lives_ok($$insert into public.contratos (entidade_id, fornecedor_id, numero, inicio, fim, precos)
+  values (public.tst_id('0a'), public.tst_id('f1'), '014/2026', '2026-03-01', '2027-02-28', '{"D":"6.120"}')$$, 'contrato');
+reset role;
+update public.contratos set id = public.tst_id('c1') where numero = '014/2026';
+set local role authenticated;
 select throws_ok($$update public.contratos set fim = '2030-01-01' where id = public.tst_id('c1')$$, '42501', null, 'vigência não muda direto');
 select throws_ok($$select public.registrar_aditivo(public.tst_id('c1'), '01/2026', '2027-02-28', 'Justificativa fictícia longa')$$,
   '23514', null, 'aditivo precisa de data depois da atual');
