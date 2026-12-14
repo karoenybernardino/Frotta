@@ -27,6 +27,15 @@ export const CATEGORIAS = {
     nota_fiscal: { rotulo: "Nota fiscal", tipos: QUALQUER, limite: 10 * MB },
     outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
   },
+  locacao: {
+    contrato: { rotulo: "Contrato", tipos: QUALQUER, limite: 10 * MB },
+    aditivo: { rotulo: "Aditivo", tipos: QUALQUER, limite: 10 * MB },
+    outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
+  },
+  cessao: {
+    termo: { rotulo: "Termo de cessão", tipos: QUALQUER, limite: 10 * MB },
+    outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
+  },
 } as const;
 
 export type Dono = keyof typeof CATEGORIAS;
