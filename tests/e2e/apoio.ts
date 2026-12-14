@@ -72,3 +72,17 @@ export async function semViolacoes(page: Page) {
 }
 
 export const aviso = (page: Page, texto: string) => page.getByRole("status").filter({ hasText: texto });
+
+/** Máquina sem RENAVAM: o cadastro mais curto, para os testes de contrato e destinação. */
+export async function criarMaquina(page: Page, modelo: string, vinculo: "P" | "L" | "C") {
+  await page.goto("/veiculos/novo");
+  await page.getByLabel("Marca", { exact: true }).fill("Marca");
+  await page.getByLabel("Modelo e versão").fill(modelo);
+  await page.getByLabel("Ano de fabricação").fill("2024");
+  await page.getByLabel("Ano do modelo").fill("2024");
+  await page.getByLabel("Vínculo com a entidade").selectOption(vinculo);
+  await page.getByLabel("Entrou na frota em").fill("2026-01-02");
+  await page.getByLabel("Hodômetro no cadastro (km)").fill("0");
+  await page.getByRole("button", { name: "Salvar veículo" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Marca ${modelo}`);
+}
