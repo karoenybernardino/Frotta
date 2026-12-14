@@ -1,0 +1,67 @@
+// Regras puras dos anexos (plano, 5.6). Sem banco.
+import { z } from "zod";
+
+const MB = 1024 * 1024;
+const IMAGENS = ["image/png", "image/jpeg"];
+const QUALQUER = ["application/pdf", ...IMAGENS];
+
+// Por tipo de dono. Cada etapa acrescenta o seu aqui e no banco (app.pode_anexar).
+export const CATEGORIAS = {
+  entidade: {
+    brasao: { rotulo: "Brasão", tipos: IMAGENS, limite: MB },
+    cabecalho: { rotulo: "Imagem do cabeçalho", tipos: IMAGENS, limite: MB },
+    rodape: { rotulo: "Imagem do rodapé", tipos: IMAGENS, limite: MB },
+    portaria: { rotulo: "Portaria de designação", tipos: QUALQUER, limite: 10 * MB },
+    modelo: { rotulo: "Documento de referência", tipos: QUALQUER, limite: 10 * MB },
+    outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
+  },
+} as const;
+
+export type Regra = { rotulo: string; tipos: readonly string[]; limite: number };
+
+export const regraDe = (dono: string, categoria: string): Regra | undefined => {
+  const doDono = Object.hasOwn(CATEGORIAS, dono) ? (CATEGORIAS as Record<string, Record<string, Regra>>)[dono]! : {};
+  return Object.hasOwn(doDono, categoria) ? doDono[categoria] : undefined;
+};
+
+export const tamanhoLegivel = (bytes: number) =>
+  bytes < MB ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / MB).toFixed(1).replace(".", ",")} MB`;
+
+// O tipo vem dos primeiros bytes, nunca do nome nem do que o navegador diz.
+const ASSINATURAS = [
+  ["application/pdf", [0x25, 0x50, 0x44, 0x46, 0x2d]],
+  ["image/png", [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
+  ["image/jpeg", [0xff, 0xd8, 0xff]],
+] as const;
+
+export const tipoDoConteudo = (bytes: Uint8Array) =>
+  ASSINATURAS.find(([, inicio]) => inicio.every((b, i) => bytes[i] === b))?.[0] ?? null;
+
+// Mesma conferência antes de enviar (tamanho) e depois, no servidor (tamanho e conteúdo).
+export function erroDeTamanho(regra: Regra, tamanho: number) {
+  if (tamanho === 0) return "O arquivo está vazio.";
+  if (tamanho > regra.limite) return `Arquivo grande demais. Use até ${tamanhoLegivel(regra.limite)}.`;
+  return null;
+}
+
+export function conferirConteudo(regra: Regra, bytes: Uint8Array) {
+  const tamanho = erroDeTamanho(regra, bytes.length);
+  if (tamanho) return { erro: tamanho };
+  const tipo = tipoDoConteudo(bytes);
+  if (!tipo || !regra.tipos.includes(tipo)) {
+    return { erro: regra.tipos.includes("application/pdf") ? "Envie um PDF, PNG ou JPG." : "Envie uma imagem PNG ou JPG." };
+  }
+  return { tipo };
+}
+
+export const esquemaEnvio = z.object({
+  dono: z.enum(["entidade"]),
+  donoId: z.guid(),
+  categoria: z.string().max(40),
+  nome: z.string().trim().min(1).max(200),
+});
+
+export const esquemaRemocao = z.object({
+  id: z.guid(),
+  motivo: z.string().trim().min(3, "Diga o motivo da remoção.").max(500),
+});

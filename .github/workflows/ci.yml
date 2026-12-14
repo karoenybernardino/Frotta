@@ -68,8 +68,8 @@ jobs:
       - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         with:
           version: 3.0.0
-      # Login precisa do banco e do Auth. Chaves locais, descartadas com o runner.
-      - run: supabase start -x realtime,storage-api,imgproxy,studio,postgres-meta,edge-runtime,logflare,vector,mailpit,supavisor
+      # Login precisa do banco e do Auth; anexos, do Storage. Chaves locais, descartadas com o runner.
+      - run: supabase start -x realtime,imgproxy,studio,postgres-meta,edge-runtime,logflare,vector,mailpit,supavisor
       - run: |
           eval "$(supabase status -o env)"
           {
