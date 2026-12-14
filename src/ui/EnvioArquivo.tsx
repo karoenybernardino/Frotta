@@ -31,12 +31,14 @@ function mandar(url: string, arquivo: File, andou: (texto: string) => void) {
 
 export function EnvioArquivo({
   rotulo,
+  dono = "entidade",
   donoId,
   categoria,
   atual,
   dica,
 }: {
   rotulo: string;
+  dono?: string;
   donoId: string;
   categoria: string;
   atual?: Atual;
@@ -46,7 +48,7 @@ export function EnvioArquivo({
   const router = useRouter();
   const [fase, setFase] = useState<Fase>({ nome: "parado" });
   const [arrastando, setArrastando] = useState(false);
-  const regra = regraDe("entidade", categoria)!;
+  const regra = regraDe(dono, categoria)!;
 
   async function enviar(arquivo: File) {
     const falhou = (erro: string, repetir = true) => setFase({ nome: "falhou", erro, arquivo: repetir ? arquivo : undefined });
@@ -54,7 +56,7 @@ export function EnvioArquivo({
     if (tamanho) return falhou(tamanho, false);
     if (!regra.tipos.includes(arquivo.type)) return falhou("Este tipo de arquivo não é aceito.", false);
     setFase({ nome: "enviando", texto: "Preparando…" });
-    const pedido = { dono: "entidade", donoId, categoria, nome: arquivo.name };
+    const pedido = { dono, donoId, categoria, nome: arquivo.name };
     try {
       const destino = await prepararEnvio(pedido, arquivo.size);
       if (!("url" in destino)) return falhou(destino.erro!);
