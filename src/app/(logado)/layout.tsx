@@ -15,7 +15,7 @@ export default async function LayoutLogado({ children }: { children: ReactNode }
     entidade = data.nome;
   }
   return (
-    <Moldura usuario={{ nome: pessoa.nome, cargo: pessoa.tabela === "equipe" ? "Equipe FROTTA" : "Gestão de frota" }} entidade={{ nome: entidade }} sair={sair}>
+    <Moldura usuario={{ nome: pessoa.nome, cargo: pessoa.tabela === "equipe" ? "Equipe FROTTA" : "Gestão de frota" }} entidade={{ nome: entidade }} administracao={pessoa.papeis.includes("administrador")} sair={sair}>
       {children}
     </Moldura>
   );

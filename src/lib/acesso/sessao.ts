@@ -15,6 +15,7 @@ export type Pessoa = {
   exigeFator: boolean;
   aal2: boolean;
   troca: boolean;
+  papeis: string[];
 };
 
 // A linha só volta se a pessoa está ativa e a sessão ainda existe no banco (RLS).
@@ -42,6 +43,7 @@ export const pessoaAtual = cache(async (): Promise<Pessoa | null> => {
       exigeFator: !vinculos || vinculos.some((v) => PAPEIS_COM_FATOR.includes(v.papel)),
       aal2,
       troca: u.troca_senha_obrigatoria,
+      papeis: vinculos?.map((v) => v.papel) ?? [],
     };
   }
   const { data: e } = await supabase
@@ -50,7 +52,7 @@ export const pessoaAtual = cache(async (): Promise<Pessoa | null> => {
     .eq("usuario_id", id)
     .maybeSingle();
   if (!e?.ativo) return null;
-  return { id, tabela: "equipe", nome: e.nome, entidadeId: null, exigeFator: true, aal2, troca: e.troca_senha_obrigatoria };
+  return { id, tabela: "equipe", nome: e.nome, entidadeId: null, exigeFator: true, aal2, troca: e.troca_senha_obrigatoria, papeis: [] };
 });
 
 export async function exigirPessoa() {
@@ -62,5 +64,12 @@ export async function exigirSessao() {
   const pessoa = await exigirPessoa();
   const tela = proximaTela(pessoa);
   if (tela !== "/inicio") redirect(tela);
+  return pessoa;
+}
+
+// Telas e ações restritas a perfis da entidade. O RLS confere de novo no banco.
+export async function exigirPapel(...papeis: string[]) {
+  const pessoa = await exigirSessao();
+  if (!pessoa.entidadeId || !pessoa.papeis.some((p) => papeis.includes(p))) redirect("/inicio");
   return pessoa;
 }

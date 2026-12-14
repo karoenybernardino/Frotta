@@ -13,7 +13,6 @@ const ITEM = "flex min-h-10 w-full items-center gap-3 rounded-[9px] px-2.5 text-
 const EM_BREVE: [NomeIcone, string][] = [
   ["condutor", "Meu perfil"],
   ["ajuda", "Treinamento"],
-  ["engr", "Administração"],
   ["ajuda", "Ajuda e suporte"],
 ];
 
@@ -24,7 +23,18 @@ const iniciais = (nome: string) => {
   return `${partes[0]?.[0] ?? ""}${partes.length > 1 ? partes.at(-1)![0] : ""}`.toUpperCase();
 };
 
-export function MenuConta({ usuario, entidade, sair }: { usuario: Usuario; entidade: string; sair?: () => Promise<void> }) {
+// administracao: true mostra o link, false esconde; sem valor (demonstração), "em breve".
+export function MenuConta({
+  usuario,
+  entidade,
+  administracao,
+  sair,
+}: {
+  usuario: Usuario;
+  entidade: string;
+  administracao?: boolean;
+  sair?: () => Promise<void>;
+}) {
   const escuro = useSyncExternalStore(assinarTema, lerTema, () => "escuro") !== "claro";
 
   return (
@@ -63,6 +73,23 @@ export function MenuConta({ usuario, entidade, sair }: { usuario: Usuario; entid
               </span>
             </li>
           ))}
+          {administracao !== false && (
+            <li>
+              {administracao ? (
+                <Link href="/administracao" className={`${ITEM} text-muted hover:bg-surface-2 hover:text-text`}>
+                  <Icone nome="engr" />
+                  Administração
+                </Link>
+              ) : (
+                <span className={`${ITEM} cursor-default text-muted`} title="Em breve">
+                  <Icone nome="engr" />
+                  <span>
+                    Administração<span className="sr-only"> (em breve)</span>
+                  </span>
+                </span>
+              )}
+            </li>
+          )}
           <li>
             <button type="button" className={`${ITEM} cursor-pointer text-muted hover:bg-surface-2 hover:text-text`} onClick={() => escolherTema(escuro ? "claro" : "escuro")}>
               <Icone nome={escuro ? "sol" : "lua"} />
