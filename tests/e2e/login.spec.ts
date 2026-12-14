@@ -118,7 +118,7 @@ test.describe("com banco", () => {
     const codigo = aviso.match(/Código de acesso: (\S+)/)![1]!;
     const senha = aviso.match(/Senha provisória: (\S+)/)![1]!;
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    for (const caminho of ["/administracao", "/administracao/usuarios", "/administracao/unidades"]) {
+    for (const caminho of ["/administracao", "/administracao/usuarios", "/administracao/unidades", "/administracao/auditoria"]) {
       await page.goto(caminho);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

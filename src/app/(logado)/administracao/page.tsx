@@ -5,21 +5,24 @@ import { Painel } from "@/ui/Painel";
 
 export const metadata: Metadata = { title: "Administração · FROTTA" };
 
+// O último campo diz se o controle interno também abre a tela.
 const TELAS = [
-  ["/administracao/usuarios", "Usuários e perfis", "Quem acessa e o que cada perfil pode fazer."],
-  ["/administracao/unidades", "Unidades", "Secretarias, setores e garagens."],
+  ["/administracao/usuarios", "Usuários e perfis", "Quem acessa e o que cada perfil pode fazer.", false],
+  ["/administracao/unidades", "Unidades", "Secretarias, setores e garagens.", false],
+  ["/administracao/auditoria", "Trilha de auditoria", "Quem fez o quê, quando e o que mudou.", true],
 ] as const;
 
 export default async function Administracao() {
-  await exigirPapel("administrador");
+  const pessoa = await exigirPapel("administrador", "controle_interno");
+  const administrador = pessoa.papeis.includes("administrador");
   return (
     <>
       <header className="grid gap-1">
         <h1 className="text-[32px] leading-10 max-[561px]:text-[26px] max-[561px]:leading-8">Administração</h1>
-        <p className="text-muted">Configurações da entidade. Só o administrador vê esta tela.</p>
+        <p className="text-muted">Configurações e registros da entidade.</p>
       </header>
       <ul className="grid gap-4 min-[700px]:grid-cols-2">
-        {TELAS.map(([href, nome, texto]) => (
+        {TELAS.filter((tela) => administrador || tela[3]).map(([href, nome, texto]) => (
           <li key={href}>
             <Link href={href} className="grid h-full gap-1 rounded-[14px] border border-border bg-surface p-5 hover:border-border-forte">
               <strong className="text-base">{nome}</strong>
