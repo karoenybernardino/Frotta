@@ -1,0 +1,24 @@
+import type { NomeIcone } from "./Icone";
+
+// Sem `href`, a tela ainda não existe: o item aparece como "em breve", sem link.
+export type ItemMenu = { nome: string; href?: string };
+export type Entrada = ItemMenu & { icone: NomeIcone; itens?: ItemMenu[] };
+
+const telas = (...nomes: string[]): ItemMenu[] => nomes.map((nome) => ({ nome }));
+
+// Ordem e nomes do quadro aprovado (docs/telas/moldura.js).
+export const MENU: Entrada[] = [
+  { icone: "inicio", nome: "Início", href: "/demonstracao" },
+  { icone: "certo", nome: "Assinaturas" },
+  { icone: "frota", nome: "Frota", itens: telas("Veículos", "Locados", "Cedidos", "Destinação e baixa", "Transferências", "Ociosos e antieconômicos", "Baixa e leilão") },
+  { icone: "condutor", nome: "Condutores", itens: telas("Lista de condutores", "Score de motoristas") },
+  { icone: "uso", nome: "Uso dos veículos", itens: telas("Solicitações", "Escala", "Mapa diário", "Garagem", "Reservas") },
+  { icone: "bomba", nome: "Abastecimento", itens: telas("Lançamentos", "Requisições", "Notas fiscais", "Cotas", "Preço pago × ANP") },
+  { icone: "chave", nome: "Manutenção", itens: telas("Ordens de serviço", "Solicitações", "Cotações", "Planos preventivos", "Pneus", "Veículo substituto", "Estoque de peças") },
+  { icone: "multa", nome: "Multas, licenças e sinistros", itens: telas("Multas", "Licenciamento e seguro", "Sinistros", "Outras despesas") },
+  { icone: "tanque", nome: "Combustível próprio", itens: telas("Tanques e saldo", "Entrada por compra", "Saída e transferência", "Ajuste de estoque") },
+  { icone: "escola", nome: "Transporte escolar e TFD", itens: telas("Rotas escolares", "Alunos por rota", "Custo por rota", "Viagens TFD") },
+  { icone: "doc", nome: "Fornecedores e contratos" },
+  { icone: "sim", nome: "Prestação de contas (SIM)" },
+  { icone: "rel", nome: "Relatórios", itens: telas("Central de relatórios", "Relatório de abastecimento", "Pacote de defesa", "Pedido LAI") },
+];
