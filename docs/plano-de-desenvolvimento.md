@@ -161,7 +161,7 @@ Alertas de `requisitos.md` que dependem de dado da v1 entram na 4 e na 6; os que
 
 ### 5.3 Papéis e segregação
 
-Vínculo = usuário × entidade × unidade × papel. `unidade_id` vazio significa "todas", permitido só a administrador, gestor geral, controle interno e prefeito. A mesma pessoa pode ter vínculo com a Prefeitura e a Câmara e escolhe a entidade ao entrar.
+Vínculo = usuário × entidade × unidade × papel. `unidade_id` vazio significa "todas", permitido só a administrador, gestor geral, controle interno e prefeito. Cada usuário pertence a uma entidade: a mesma pessoa na Prefeitura e na Câmara tem dois códigos (5.2).
 
 | Papel | Lê | Escreve | Desde |
 |---|---|---|---|
