@@ -41,7 +41,7 @@ export function Formulario({
     >
       {children}
       {estado?.erro && (
-        <p role="alert" className="text-[13px] leading-5 font-semibold text-erro">
+        <p role="alert" className="text-[13px] leading-5 font-semibold break-words whitespace-pre-line text-erro">
           {estado.erro}
         </p>
       )}

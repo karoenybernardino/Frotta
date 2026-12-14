@@ -82,6 +82,7 @@ Toda entrada nova exige uma decisão em `docs/decisoes/`.
 | Serviço de endereço e mapa (a escolher) | Comparar GPS com o endereço do posto | Coordenadas e endereço do posto | A verificar | 8c | A escolher |
 | Monitoramento de erros (a escolher) | Falhas em produção | Configurar **sem** dado pessoal | A verificar | 7 | A escolher |
 | Expo / EAS | Compilar o app | Nenhum dado de cliente (só o código) | — | 8c | Confirmar |
+| TCE-CE (API de dados abertos) | Importar órgãos e unidades (decisão 0005). Não é suboperador: só consulta a dado público | Vai o código do município e o ano; nenhum dado pessoal | Brasil | 3a | Aceito |
 | GitHub | Código e CI | Nenhum dado pessoal (só dados fictícios) | EUA | 0 | Dados fictícios apenas |
 
 **Fontes públicas (não são suboperadores):** API de dados abertos do SIM do TCE-CE e levantamento de preços da ANP. O sistema só lê; não envia dado de cliente.

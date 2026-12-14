@@ -13,7 +13,7 @@
 | Já no TCE | Coluna `ja_no_sim` (S ou N): o que já foi enviado não sai de novo |
 | Regras | As mesmas do formulário (mesmo esquema Zod) |
 | Gravação | Tudo ou nada, por uma função do banco (`importar_frota`), uma chamada só |
-| Limites | 1.000 linhas, 1 MB |
+| Limites | 1.000 linhas, 900 KB (cabe no corpo de uma ação de servidor) |
 
 ## Tarefas
 
