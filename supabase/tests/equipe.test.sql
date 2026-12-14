@@ -60,6 +60,8 @@ update public.equipe set troca_senha_obrigatoria = false;
 set local role authenticated;
 
 select public.tst_entrar('e2');
+select is_empty($$update public.equipe set ve_clientes = true returning usuario_id$$,
+  'implantação não dá acesso aos dados de clientes');
 select throws_ok($$insert into public.equipe (usuario_id, codigo_acesso, nome, papel)
   values (public.tst_id('e5'), 'FRT-0000', 'xx', 'administrador')$$, '42501', null, 'implantação não gerencia a equipe');
 select is_empty($$update public.equipe set ativo = false returning usuario_id$$, 'implantação não bloqueia a equipe');
@@ -104,6 +106,15 @@ select throws_ok($$select public.mudar_situacao_entidade((select id from cliente
 -- ---------------------------------------------------------------------------
 -- Sem autorização, a equipe não lê dado de cliente
 -- ---------------------------------------------------------------------------
+select public.tst_entrar('e3');
+select throws_ok($$select public.administradores_do_cliente((select id from cliente))$$,
+  '42501', null, 'sem ser marcado, não vê os administradores');
+select public.tst_entrar('e2');
+select throws_ok($$select public.redefinir_admin_cliente(public.tst_id('f1'))$$,
+  '42501', null, 'sem ser marcado, não redefine administrador');
+select public.tst_entrar('e1');
+select lives_ok($$update public.equipe set ve_clientes = true
+  where usuario_id in (public.tst_id('e2'), public.tst_id('e3'))$$, 'administrador escolhe quem vê');
 select public.tst_entrar('e3');
 select is_empty('select 1 from public.usuarios', 'sem autorização não lê usuários');
 select is_empty('select 1 from public.vinculos', 'sem autorização não lê perfis');
@@ -187,6 +198,19 @@ select is_empty($$select 1 from auth.sessions where user_id = public.tst_id('f1'
 
 -- Equipe: novo acesso e bloqueio.
 set local role authenticated;
+-- Desmarcado, o suporte perde a leitura mesmo com autorização válida.
+reset role;
+update public.usuarios set troca_senha_obrigatoria = false where id = public.tst_id('f1');
+insert into auth.sessions (id, user_id) values (public.tst_id('f1'), public.tst_id('f1'));
+set local role authenticated;
+select public.tst_entrar('f1');
+select public.autorizar_suporte('Mais uma ajuda', 1);
+select public.tst_entrar('e3');
+select isnt_empty('select 1 from public.usuarios', 'marcado, lê');
+select public.tst_entrar('e1');
+update public.equipe set ve_clientes = false where usuario_id = public.tst_id('e3');
+select public.tst_entrar('e3');
+select is_empty('select 1 from public.usuarios', 'desmarcado, deixa de ler');
 select public.tst_entrar('e1');
 select throws_ok($$select public.redefinir_acesso_equipe(public.tst_id('e1'))$$, '42501', null, 'não redefine a si mesmo');
 select lives_ok($$update public.equipe set ativo = false where usuario_id = public.tst_id('e3')$$, 'bloqueia pessoa da equipe');

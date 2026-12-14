@@ -1,7 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { pode, type Acao, type PapelEquipe } from "@/lib/equipe/regras";
+import { pode, veClientes, type Acao, type PapelEquipe } from "@/lib/equipe/regras";
 import { clienteSessao } from "@/lib/supabase/servidor";
 import { proximaTela } from "./regras";
 
@@ -18,6 +18,7 @@ export type Pessoa = {
   troca: boolean;
   papeis: string[];
   papelEquipe?: PapelEquipe;
+  veClientes?: boolean;
 };
 
 // A linha só volta se a pessoa está ativa e a sessão ainda existe no banco (RLS).
@@ -50,11 +51,11 @@ export const pessoaAtual = cache(async (): Promise<Pessoa | null> => {
   }
   const { data: e } = await supabase
     .from("equipe")
-    .select("nome, papel, ativo, troca_senha_obrigatoria")
+    .select("nome, papel, ve_clientes, ativo, troca_senha_obrigatoria")
     .eq("usuario_id", id)
     .maybeSingle();
   if (!e?.ativo) return null;
-  return { id, tabela: "equipe", nome: e.nome, entidadeId: null, exigeFator: true, aal2, troca: e.troca_senha_obrigatoria, papeis: [], papelEquipe: e.papel as PapelEquipe };
+  return { id, tabela: "equipe", nome: e.nome, entidadeId: null, exigeFator: true, aal2, troca: e.troca_senha_obrigatoria, papeis: [], papelEquipe: e.papel as PapelEquipe, veClientes: veClientes(e.papel as PapelEquipe, e.ve_clientes) };
 });
 
 export async function exigirPessoa() {
@@ -81,5 +82,5 @@ export async function exigirEquipe(acao?: Acao) {
   const pessoa = await exigirSessao();
   const papel = pessoa.papelEquipe;
   if (!papel || (acao && !pode(papel, acao))) redirect("/inicio");
-  return { ...pessoa, papelEquipe: papel };
+  return { ...pessoa, papelEquipe: papel, veClientes: !!pessoa.veClientes };
 }

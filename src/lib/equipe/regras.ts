@@ -24,13 +24,15 @@ export const TIPOS_ENTIDADE = { P: "Prefeitura", C: "Câmara" } as const;
 
 export const PRAZOS_SUPORTE = { "1": "1 hora", "4": "4 horas", "24": "1 dia" } as const;
 
+// Dado de cliente não vem do papel: é marcado por pessoa. O administrador sempre vê.
+export const veClientes = (papel: PapelEquipe, marcado: boolean) => papel === "administrador" || marcado;
+
 // Tabela "O que cada papel pode" (E08). O banco confere de novo.
 export const PERMISSOES = [
   ["clientes", "Cadastrar cliente", ["administrador", "implantacao"]],
   ["modulos", "Ligar e desligar módulos", ["administrador", "implantacao"]],
   ["suspender", "Suspender acesso de cliente", ["administrador"]],
   ["responder", "Responder suporte", ["administrador", "implantacao", "suporte"]],
-  ["ambiente", "Ver o ambiente do cliente, com autorização", ["administrador", "implantacao", "suporte"]],
   ["faturamento", "Faturamento", ["administrador", "financeiro"]],
   ["equipe", "Gerenciar a equipe", ["administrador"]],
 ] as const satisfies readonly (readonly [string, string, readonly PapelEquipe[]])[];
@@ -102,8 +104,10 @@ export const esquemaSituacaoCliente = z.object({ id: z.guid(), situacao: z.enum(
 export const esquemaAdminCliente = z.object({ id: z.guid(), nome: pessoa });
 
 const papel = z.enum(Object.keys(PAPEIS_EQUIPE) as [PapelEquipe, ...PapelEquipe[]], "Escolha o papel.");
-export const esquemaPessoaEquipe = z.object({ nome: pessoa, papel });
-export const esquemaPapelEquipe = z.object({ id: z.guid(), papel });
+// Caixa de marcar: ausente no formulário quer dizer desmarcada.
+const marcado = z.literal("on").optional().transform(Boolean);
+export const esquemaPessoaEquipe = z.object({ nome: pessoa, papel, ve_clientes: marcado });
+export const esquemaPapelEquipe = z.object({ id: z.guid(), papel, ve_clientes: marcado });
 
 export const esquemaSuporte = z.object({
   motivo: texto(3, 300, "Escreva por que a equipe precisa entrar."),

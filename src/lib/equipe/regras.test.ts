@@ -5,8 +5,10 @@ import {
   esquemaCliente,
   esquemaFiltrosRegistros,
   esquemaModulos,
+  esquemaPessoaEquipe,
   pode,
   tipoDoRegistro,
+  veClientes,
 } from "./regras";
 
 const cliente = {
@@ -61,10 +63,18 @@ describe("papéis da equipe (quadro E08)", () => {
     expect(pode("implantacao", "clientes")).toBe(true);
     expect(pode("implantacao", "suspender")).toBe(false);
     expect(pode("suporte", "modulos")).toBe(false);
-    expect(pode("suporte", "ambiente")).toBe(true);
-    expect(pode("financeiro", "ambiente")).toBe(false);
     expect(pode("administrador", "equipe")).toBe(true);
     expect(pode("implantacao", "equipe")).toBe(false);
+  });
+});
+
+describe("quem vê dado de cliente", () => {
+  it("é marcado por pessoa; o administrador sempre vê", () => {
+    expect(veClientes("administrador", false)).toBe(true);
+    expect(veClientes("suporte", false)).toBe(false);
+    expect(veClientes("financeiro", true)).toBe(true);
+    expect(esquemaPessoaEquipe.parse({ nome: "Pessoa", papel: "suporte" }).ve_clientes).toBe(false);
+    expect(esquemaPessoaEquipe.parse({ nome: "Pessoa", papel: "suporte", ve_clientes: "on" }).ve_clientes).toBe(true);
   });
 });
 

@@ -150,7 +150,7 @@ export async function convidarPessoa(_: Estado, formData: FormData): Promise<Est
   return { ok: `Pessoa incluída.\n${acesso(r.data!.codigo_acesso, r.senha)}` };
 }
 
-async function alterarPessoa(supabase: SupabaseClient, id: string, mudanca: { papel?: string; ativo?: boolean }) {
+async function alterarPessoa(supabase: SupabaseClient, id: string, mudanca: { papel?: string; ve_clientes?: boolean; ativo?: boolean }) {
   const { data, error } = await supabase.from("equipe").update(mudanca).eq("usuario_id", id).select("usuario_id");
   if (error || !data.length) return false;
   revalidatePath("/equipe/pessoas");
@@ -162,7 +162,8 @@ export async function salvarPapel(_: Estado, formData: FormData): Promise<Estado
   const dados = esquemaPapelEquipe.safeParse(Object.fromEntries(formData));
   if (!dados.success) return invalido(dados.error);
   if (dados.data.id === pessoa.id) return PROPRIO;
-  return (await alterarPessoa(supabase, dados.data.id, { papel: dados.data.papel })) ? { ok: "Salvo." } : FALHOU;
+  const { id, ...mudanca } = dados.data;
+  return (await alterarPessoa(supabase, id, mudanca)) ? { ok: "Salvo." } : FALHOU;
 }
 
 export async function mudarSituacaoPessoa(_: Estado, formData: FormData): Promise<Estado> {

@@ -149,8 +149,10 @@ test.describe("equipe com banco", () => {
     // Equipe: incluir pessoa.
     await page.goto("/equipe/pessoas");
     await page.getByLabel("Nome", { exact: true }).fill(`Suporte ${sufixo}`);
+    await page.getByRole("region", { name: "Incluir pessoa" }).getByLabel("Pode ver dados de clientes").check();
     await page.getByRole("button", { name: "Incluir na equipe" }).click();
     await expect(page.getByRole("status")).toContainText(/Código de acesso: FRT-\d{4}/);
+    await expect(page.getByRole("row", { name: new RegExp(`Suporte ${sufixo}`) }).getByRole("cell", { name: "Sim", exact: true })).toBeVisible();
     await semViolacoes(page);
   });
 });

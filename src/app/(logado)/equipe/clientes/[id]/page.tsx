@@ -20,7 +20,7 @@ const ABAS = { dados: "Dados e contrato", acesso: "Acesso e usuários", modulos:
 type Aba = keyof typeof ABAS;
 
 type Entidade = { id: string; nome: string; cnpj: string; tipo: "P" | "C"; sigla: string; situacao: Situacao; municipio_codigo: string };
-type Props = { entidade: Entidade; papel: PapelEquipe };
+type Props = { entidade: Entidade; papel: PapelEquipe; ve: boolean };
 
 export default async function Cliente({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string>> }) {
   const pessoa = await exigirEquipe();
@@ -34,7 +34,7 @@ export default async function Cliente({ params, searchParams }: { params: Promis
   const { data } = await supabase.from("entidades").select("id, nome, cnpj, tipo, sigla, situacao, municipio_codigo").eq("id", id).maybeSingle();
   if (!data) notFound();
   const entidade = data as Entidade;
-  const props = { entidade, papel: pessoa.papelEquipe };
+  const props = { entidade, papel: pessoa.papelEquipe, ve: pessoa.veClientes };
 
   return (
     <>
@@ -51,7 +51,7 @@ export default async function Cliente({ params, searchParams }: { params: Promis
         ))}
       </nav>
       {aba === "dados" && <Dados {...props} />}
-      {aba === "acesso" && <Acesso {...props} ver={busca.ver === "1"} />}
+      {aba === "acesso" && <Acesso {...props} abrir={busca.ver === "1"} />}
       {aba === "modulos" && <Modulos {...props} />}
       {aba === "historico" && <Historico {...props} />}
     </>
@@ -119,10 +119,10 @@ function proximaSituacao(situacao: Situacao, papel: PapelEquipe) {
   return situacao === "ativa" ? ({ valor: "suspensa", botao: "Suspender acesso" } as const) : ({ valor: "ativa", botao: "Reativar acesso" } as const);
 }
 
-async function Acesso({ entidade, papel, ver }: Props & { ver: boolean }) {
+async function Acesso({ entidade, papel, ve, abrir }: Props & { abrir: boolean }) {
   const supabase = (await clienteSessao())!;
   const [admins, autorizacao] = await Promise.all([
-    pode(papel, "ambiente") ? supabase.rpc("administradores_do_cliente", { p_entidade: entidade.id }) : null,
+    ve ? supabase.rpc("administradores_do_cliente", { p_entidade: entidade.id }) : null,
     supabase
       .from("autorizacoes_suporte")
       .select("motivo, expira_em")
@@ -136,7 +136,7 @@ async function Acesso({ entidade, papel, ver }: Props & { ver: boolean }) {
   if (admins?.error || autorizacao.error) throw new Error("Não foi possível carregar o acesso.");
   const lista = (admins?.data ?? []) as { id: string; nome: string; codigo_acesso: string; ativo: boolean; com_fator: boolean }[];
   const proxima = proximaSituacao(entidade.situacao, papel);
-  const liberado = pode(papel, "ambiente") ? autorizacao.data : null;
+  const liberado = ve ? autorizacao.data : null;
 
   return (
     <div className="grid items-start gap-4 min-[900px]:grid-cols-2">
@@ -193,7 +193,9 @@ async function Acesso({ entidade, papel, ver }: Props & { ver: boolean }) {
 
       <Painel aria-labelledby="t-suporte" className="grid gap-3 p-5 min-[900px]:col-span-2">
         <h2 id="t-suporte" className="text-lg">Acesso ao ambiente</h2>
-        {!liberado ? (
+        {!ve ? (
+          <p className="text-muted">Você não está marcado para ver dados de clientes. Quem marca é o administrador da equipe, em Nossa equipe.</p>
+        ) : !liberado ? (
           <p className="text-muted">
             Sem autorização. Os dados desta entidade só aparecem quando o administrador dela autoriza, em Administração, Autorização de suporte.
           </p>
@@ -202,7 +204,7 @@ async function Acesso({ entidade, papel, ver }: Props & { ver: boolean }) {
             <p>
               <strong className="text-sucesso">Autorizado até {dataHora(liberado.expira_em)}.</strong> Motivo: {liberado.motivo}
             </p>
-            {ver ? (
+            {abrir ? (
               <DadosLiberados entidade={entidade.id} />
             ) : (
               <Link href={`/equipe/clientes/${entidade.id}?aba=acesso&ver=1`} prefetch={false} className={`${LINK_NORMAL} justify-self-start`}>

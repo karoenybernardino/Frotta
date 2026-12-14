@@ -39,9 +39,19 @@ create index auditoria_usuario_idx on public.auditoria (usuario_id, criado_em de
 -- ---------------------------------------------------------------------------
 -- Funções de apoio
 -- ---------------------------------------------------------------------------
+-- Quem vê dado de cliente é marcado pessoa a pessoa; o administrador da equipe sempre vê.
+alter table public.equipe add column ve_clientes boolean not null default false;
+
+create function app.ve_clientes() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select app.eh_equipe() and exists (
+    select 1 from public.equipe e
+    where e.usuario_id = auth.uid() and (e.papel = 'administrador' or e.ve_clientes))
+$$;
+
 create function app.suporte_liberado(p_entidade uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select app.eh_equipe('administrador', 'implantacao', 'suporte')
+  select app.ve_clientes()
     and exists (
       select 1 from public.autorizacoes_suporte a
       where a.entidade_id = p_entidade and a.encerrada_em is null and a.expira_em > now()
@@ -92,7 +102,7 @@ create trigger equipe_atribui_codigo before insert on public.equipe
 create function app.protege_propria_equipe() returns trigger
 language plpgsql set search_path = '' as $$
 begin
-  if old.usuario_id = auth.uid() and (new.ativo, new.papel) is distinct from (old.ativo, old.papel) then
+  if old.usuario_id = auth.uid() and (new.ativo, new.papel, new.ve_clientes) is distinct from (old.ativo, old.papel, old.ve_clientes) then
     raise exception 'não é permitido alterar o próprio acesso' using errcode = '42501';
   end if;
   return new;
@@ -265,7 +275,9 @@ create function public.administradores_do_cliente(p_entidade uuid)
 returns table (id uuid, nome text, codigo_acesso text, ativo boolean, com_fator boolean)
 language plpgsql stable security definer set search_path = '' as $$
 begin
-  perform app.exigir_equipe('administrador', 'implantacao', 'suporte');
+  if not app.ve_clientes() then
+    raise exception 'sem permissão' using errcode = '42501';
+  end if;
   return query
     select u.id, u.nome, u.codigo_acesso, u.ativo,
       exists (select 1 from auth.mfa_factors f where f.user_id = u.id and f.status = 'verified')
@@ -294,6 +306,9 @@ begin
     perform app.exigir_equipe('administrador');
   else
     perform app.exigir_equipe('administrador', 'implantacao');
+  end if;
+  if not app.ve_clientes() then
+    raise exception 'sem permissão' using errcode = '42501';
   end if;
   select u.entidade_id into v_entidade from public.usuarios u
   where u.id = p_usuario and u.ativo and exists (
@@ -359,7 +374,7 @@ $$;
 -- ---------------------------------------------------------------------------
 -- RLS e GRANTs
 -- ---------------------------------------------------------------------------
-grant execute on function app.suporte_liberado(uuid), app.tem_cadastro(uuid),
+grant execute on function app.ve_clientes(), app.suporte_liberado(uuid), app.tem_cadastro(uuid),
   app.exigir_equipe(public.papel_equipe[]), app.gerar_codigo_equipe() to authenticated;
 
 revoke execute on function public.autorizar_suporte(text, int), public.encerrar_suporte(uuid),
@@ -401,7 +416,8 @@ create policy autorizacoes_le on public.autorizacoes_suporte for select to authe
          or (select app.eh_equipe()));
 
 -- equipe: só o administrador da equipe inclui e altera.
-grant insert (usuario_id, codigo_acesso, nome, papel), update (papel, ativo) on public.equipe to authenticated;
+grant insert (usuario_id, codigo_acesso, nome, papel, ve_clientes), update (papel, ativo, ve_clientes)
+  on public.equipe to authenticated;
 create policy equipe_inclui on public.equipe for insert to authenticated
   with check ((select app.eh_equipe('administrador')) and usuario_id <> (select auth.uid())
               and troca_senha_obrigatoria and not app.tem_cadastro(usuario_id));

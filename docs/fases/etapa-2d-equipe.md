@@ -18,10 +18,11 @@
 
 - Primeiro administrador da equipe: script no computador de quem publica, com a chave de serviço. Só funciona enquanto não há administrador ativo.
 - Papéis seguem a tabela do quadro E08. Suspender e reativar cliente: só administrador. Ativar quem está em implantação: administrador ou implantação.
-- Sem autorização, a equipe vê o cadastro da entidade, o contrato, os módulos, a contagem de usuários e **só os administradores** (nome e código), para dar e devolver o acesso.
+- **Quem vê dado de cliente é marcado pessoa a pessoa** em Nossa equipe (decisão de 14/12/2026); o administrador da equipe sempre vê. Sem a marca, não vê os administradores, não dá novo acesso a eles e não usa a autorização de suporte.
+- Sem autorização, a equipe vê o cadastro da entidade, o contrato, os módulos, a contagem de usuários e, quem for marcado, **só os administradores** (nome e código), para dar e devolver o acesso.
 - Administrador de cliente só pode ser criado pela equipe quando a entidade não tem nenhum ativo.
 - A equipe nunca apaga o segundo fator de um cliente, a não ser o papel administrador (celular perdido). Fica na trilha do cliente.
-- Autorização de suporte: só o administrador do cliente dá (1 hora, 4 horas ou 1 dia) e encerra. Vale para administrador, implantação e suporte. Libera leitura de unidades, usuários (sem CPF), perfis e trilha. Cada abertura pela equipe é registrada.
+- Autorização de suporte: só o administrador do cliente dá (1 hora, 4 horas ou 1 dia) e encerra. Vale para quem está marcado. Libera leitura de unidades, usuários (sem CPF), perfis e trilha. Cada abertura pela equipe é registrada.
 - Tabela nova para o contrato e o contato (`entidade_contratos`), sem mexer nas colunas de `entidades`.
 - Só Prefeitura e Câmara (são as que o SIM aceita no banco).
 

@@ -76,6 +76,7 @@ const CAMPOS: Record<string, string> = {
   encerrada_em: "Encerrada em",
   autorizado_por: "Autorizada por",
   segundo_fator_apagado: "Segundo fator apagado",
+  ve_clientes: "Vê dados de clientes",
 };
 
 const VALORES: Record<string, Record<string, string>> = {
