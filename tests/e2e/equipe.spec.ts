@@ -41,7 +41,8 @@ test.describe("equipe com banco", () => {
 
   // Espera as transições de cor acabarem: no meio delas o axe mede um tom que ninguém lê.
   const semViolacoes = async (page: Page) => {
-    await page.evaluate(() => Promise.all(document.getAnimations().map((animacao) => animacao.finished)));
+    // allSettled: animação cancelada (a tela mudou) rejeita, e também já acabou.
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().map((animacao) => animacao.finished)).then(() => {}));
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   };
 
