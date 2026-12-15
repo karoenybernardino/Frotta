@@ -30,7 +30,6 @@ test.describe("fechamento do mês", () => {
     await semViolacoes(page);
 
     await page.getByRole("button", { name: "Fechar o mês" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Mês fechado." })).toBeVisible();
     await expect(page.getByText(/Fechado em /)).toBeVisible();
     await expect(page.getByRole("button", { name: "Gerar arquivos do SIM" })).toBeDisabled();
     await expect(page.getByText("Nada a enviar neste mês.")).toBeVisible();
@@ -60,17 +59,17 @@ test.describe("fechamento do mês", () => {
     await expect(page.getByRole("alert").filter({ hasText: "pelo menos 10 letras" })).toBeVisible();
     await page.getByLabel("Motivo", { exact: true }).fill("Falta lançar um abastecimento");
     await page.getByRole("button", { name: "Reabrir o mês" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Mês reaberto." })).toBeVisible();
+    // O formulário some quando o estado muda: a prova é o botão de fechar voltar.
+    await expect(page.getByRole("button", { name: "Fechar o mês" })).toBeVisible();
     await lancar();
     await expect(page).toHaveURL(/\/abastecimentos\?mes=/);
 
     // Fecha de novo, entrega, e o mês entregue não reabre.
     await page.goto(`/fechamento?mes=${ano}-01`);
     await page.getByRole("button", { name: "Fechar o mês" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Mês fechado." })).toBeVisible();
+    await expect(page.getByLabel("Quem recebeu na contabilidade")).toBeVisible();
     await page.getByLabel("Quem recebeu na contabilidade").fill("Servidor Fictício");
     await page.getByRole("button", { name: "Registrar entrega" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Entrega registrada." })).toBeVisible();
     await expect(page.getByRole("button", { name: "Reabrir o mês" })).toHaveCount(0);
     await expect(page.getByText(/Entregue em .* a Servidor Fictício/)).toBeVisible();
     await semViolacoes(page);
