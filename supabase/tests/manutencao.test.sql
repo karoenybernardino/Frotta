@@ -235,6 +235,7 @@ select lives_ok($$select public.tst_os('c6', 3, 25, 120, '0041')$$, 'abre outra 
 select throws_ok($$select public.tst_abast('c6', 3, 26, 130)$$, 'P0001', null, 'com a outra OS aberta, bloqueia');
 select lives_ok($$select public.cancelar_ordem_servico(public.tst_os_id('0041'), 'aberta por engano no c6')$$, 'cancela a outra OS');
 select lives_ok($$select public.tst_abast('c6', 3, 26, 130)$$, 'OS cancelada não segura o abastecimento');
+select lives_ok($$select public.cancelar_ordem_servico(public.tst_os_id('0040'), 'concluída e depois cancelada')$$, 'ordem concluída também se cancela');
 
 -- ---------------------------------------------------------------------------
 -- Leitura e escrita direta

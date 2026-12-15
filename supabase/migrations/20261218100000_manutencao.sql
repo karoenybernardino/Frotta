@@ -441,7 +441,8 @@ begin
   end if;
   update public.os_veiculos set cancelado_em = now(), cancelado_por = auth.uid(), motivo_cancelamento = trim(p_motivo)
   where os_id = p_os and cancelado_em is null;
-  update public.ordens_servico set situacao = 'cancelada', cancelado_em = now(), cancelado_por = auth.uid(),
+  -- A conclusão some junto: a trilha guarda a data (a situação cancelada não tem data de conclusão).
+  update public.ordens_servico set situacao = 'cancelada', data_conclusao = null, cancelado_em = now(), cancelado_por = auth.uid(),
     motivo_cancelamento = trim(p_motivo)
   where id = p_os;
 end
