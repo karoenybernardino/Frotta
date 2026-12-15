@@ -46,7 +46,7 @@ export async function lancarAbastecimento(_: Estado, formData: FormData): Promis
   const { error } = await supabase.rpc("lancar_abastecimento", {
     p_veiculo: d.veiculo_id,
     p_data: d.data,
-    p_hora: d.hora ?? undefined,
+    p_hora: d.hora as string, // null segue como NULL; omitir o parâmetro não acha a função
     p_odometro: d.odometro,
     p_combustivel: d.combustivel,
     p_unidade: d.unidade_medida,
@@ -57,7 +57,7 @@ export async function lancarAbastecimento(_: Estado, formData: FormData): Promis
     p_fornecedor: d.fornecedor_id,
     p_cpf: d.cpf_responsavel,
     p_nome: d.nome_responsavel,
-    p_empenho: d.empenho,
+    p_empenho: d.empenho as string,
     p_alertas: alertas,
   });
   if (error) return traduzir(error);
