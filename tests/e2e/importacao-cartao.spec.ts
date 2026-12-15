@@ -31,7 +31,7 @@ test.describe("importação do cartão", () => {
     await expect(page.getByText("Placa não cadastrada na frota")).toBeVisible();
     await page.getByRole("button", { name: /Importar 1 linhas/ }).click();
     await expect(page.getByRole("status").filter({ hasText: "1 entraram, 2 travaram." })).toBeVisible();
-    await page.goto("/abastecimentos");
+    await page.goto(`/abastecimentos?mes=${ANO}03`);
     await expect(page.getByRole("link", { name: /Abrir o abastecimento de IMP1D23/ })).toHaveCount(1);
   });
 });
