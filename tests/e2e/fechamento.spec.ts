@@ -72,8 +72,8 @@ test.describe("fechamento do mês", () => {
     await semViolacoes(page);
 
     await page.goto("/fechamento/arquivos");
-    await expect(page.getByRole("link", { name: `janeiro de ${ano}` })).toBeVisible();
-    await expect(page.getByText("Entregue", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: `janeiro de ${ano}` }).first()).toBeVisible();
+    await expect(page.getByText("Entregue", { exact: true }).first()).toBeVisible();
     await semViolacoes(page);
     await page.goto(`/fechamento/erros?mes=${ano}-01`);
     await expect(page.getByText("Nenhum erro neste mês.")).toBeVisible();
