@@ -24,7 +24,9 @@ create temp view tabelas_testadas as
                       -- 4c: isolamento em importacao_cartao.test.sql
                       'mapeamentos_cartao',
                       -- 5a: isolamento em manutencao.test.sql
-                      'ordens_servico', 'os_veiculos']) as nome;
+                      'ordens_servico', 'os_veiculos',
+                      -- 6a: isolamento em fechamento.test.sql
+                      'fechamentos', 'pacotes_sim']) as nome;
 select is_empty(
   $$select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname not in (select nome from tabelas_testadas)$$,
