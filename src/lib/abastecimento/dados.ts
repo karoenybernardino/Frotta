@@ -32,4 +32,20 @@ export async function limitesDaEntidade(supabase: Banco): Promise<Record<string,
   return (data?.limites ?? {}) as Record<string, string>;
 }
 
+/** Categorias de anexo de cada lançamento do mês (AAAAMM), em páginas de 1000. */
+export async function provasDoMes(supabase: Banco, mes: string): Promise<Map<string, string[]>> {
+  const mapa = new Map<string, string[]>();
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await supabase
+      .from("abastecimento_provas")
+      .select("id, provas")
+      .eq("referencia", Number(mes))
+      .order("id")
+      .range(de, de + 999);
+    if (error) throw new Error("Não foi possível ler as provas dos abastecimentos.");
+    for (const p of data) mapa.set(p.id, p.provas);
+    if (data.length < 1000) return mapa;
+  }
+}
+
 export { um };

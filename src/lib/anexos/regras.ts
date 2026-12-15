@@ -40,6 +40,13 @@ export const CATEGORIAS = {
     termo: { rotulo: "Termo assinado", tipos: QUALQUER, limite: 10 * MB },
     outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
   },
+  // As três primeiras são provas do selo de evidência (src/lib/abastecimento/evidencia.ts).
+  abastecimento: {
+    nota_fiscal: { rotulo: "Cupom ou nota fiscal", tipos: QUALQUER, limite: 10 * MB },
+    hodometro: { rotulo: "Foto do hodômetro", tipos: IMAGENS, limite: 10 * MB },
+    bomba: { rotulo: "Foto da bomba", tipos: IMAGENS, limite: 10 * MB },
+    outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
+  },
 } as const;
 
 export type Dono = keyof typeof CATEGORIAS;

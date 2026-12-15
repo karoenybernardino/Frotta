@@ -1,8 +1,8 @@
 import "server-only";
 // Texto de cada ficha em PDF. Cada parte da frota acrescenta o seu tipo de dono.
 import { precosEmTexto, TIPOS_FORNECEDOR } from "@/lib/frota/apoio";
-import { br } from "@/lib/frota/comum";
-import { COMBUSTIVEIS, FINALIDADES, FORMAS_COBRANCA, MOTIVOS_BAIXA, SITUACOES, TIPOS_DOC, TIPOS_VEICULO, VINCULACOES } from "@/lib/sim/dominios";
+import { br, um } from "@/lib/frota/comum";
+import { COMBUSTIVEIS, COMBUSTIVEIS_994, FINALIDADES, FORMAS_COBRANCA, MOTIVOS_BAIXA, PAGAMENTOS, SITUACOES, TIPOS_DOC, TIPOS_VEICULO, UNIDADES_MEDIDA, VINCULACOES } from "@/lib/sim/dominios";
 import type { clienteSessao } from "@/lib/supabase/servidor";
 
 type Banco = NonNullable<Awaited<ReturnType<typeof clienteSessao>>>;
@@ -121,5 +121,28 @@ async function baixa(supabase: Banco, id: string): Promise<Ficha> {
   };
 }
 
-export const FICHAS = { fornecedor, veiculo, locacao, cessao, destinacao, baixa };
+async function abastecimento(supabase: Banco, id: string): Promise<Ficha> {
+  const { data: a } = await supabase
+    .from("abastecimentos")
+    .select("*, quantidade::text, preco_unitario::text, valor_total::text, veiculos(placa, marca, modelo), fornecedores(nome, tipo_doc, documento)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!a) return null;
+  const v = a.veiculos as Destinado;
+  const f = um(a.fornecedores as { nome: string; tipo_doc: string; documento: string } | { nome: string; tipo_doc: string; documento: string }[]);
+  const reais = (n: string) => `R$ ${n.replace(".", ",")}`;
+  return {
+    titulo: `Comprovante de abastecimento de ${v.placa ?? v.modelo}`,
+    paragrafos: [
+      `Veículo: ${v.marca} ${v.modelo}, placa ${v.placa ?? "sem placa"}. Data: ${br(a.data)}${a.hora ? ` às ${String(a.hora).slice(0, 5)}` : ""}. Hodômetro: ${a.odometro.toLocaleString("pt-BR")} km.`,
+      `${COMBUSTIVEIS_994[a.combustivel as keyof typeof COMBUSTIVEIS_994]}: ${a.quantidade.replace(".", ",")} ${UNIDADES_MEDIDA[a.unidade_medida as keyof typeof UNIDADES_MEDIDA]}, a ${reais(a.preco_unitario)}. Valor total: ${reais(a.valor_total)}.`,
+      `Pagamento: ${PAGAMENTOS[a.tipo_pagamento as keyof typeof PAGAMENTOS]}. Fornecedor: ${f?.nome ?? "não informado"}.`,
+      // CPF só com os três dígitos do meio: o documento circula fora do sistema.
+      `Servidor que abasteceu: ${a.nome_responsavel}, CPF ***.${a.cpf_responsavel.slice(3, 6)}.***-**.${a.empenho ? ` Empenho: ${a.empenho}.` : ""}`,
+      ...(a.cancelado_em ? [`Lançamento cancelado: ${a.motivo_cancelamento}.`] : []),
+    ],
+  };
+}
+
+export const FICHAS = { fornecedor, veiculo, locacao, cessao, destinacao, baixa, abastecimento };
 export type DonoFicha = keyof typeof FICHAS;

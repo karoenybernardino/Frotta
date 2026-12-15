@@ -65,6 +65,22 @@ test.describe("abastecimento", () => {
     await lancar("1000");
     await expect(page.getByRole("alert").filter({ hasText: "com este hodômetro" })).toBeVisible();
 
+    // Ficha do lançamento: prova anexada entra no selo; cancelar libera o hodômetro.
+    await page.goto("/abastecimentos");
+    await page.getByRole("link", { name: /^Abrir o abastecimento de Ambulancia Teste/ }).click();
+    await expect(page.getByText("0 de 5 provas")).toBeVisible();
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    await page.getByLabel("Foto da bomba", { exact: true }).setInputFiles({ name: "bomba-ficticia.png", mimeType: "image/png", buffer: png });
+    await expect(page.getByRole("link", { name: "bomba-ficticia.png" })).toBeVisible();
+    await expect(page.getByText("1 de 5 provas")).toBeVisible();
+    await semViolacoes(page);
+    await page.getByText("Lançado errado? Cancele e lance de novo").click();
+    await page.getByLabel("Motivo", { exact: true }).last().fill("Lançado no veículo errado");
+    await page.getByRole("button", { name: "Cancelar este lançamento" }).click();
+    await expect(page.getByText("Cancelado em")).toBeVisible();
+    await lancar("1000");
+    await expect(page).toHaveURL(/\/abastecimentos\?mes=/);
+
     await page.goto("/abastecimentos");
     await semViolacoes(page);
   });
