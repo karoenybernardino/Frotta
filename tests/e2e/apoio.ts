@@ -64,6 +64,7 @@ export async function entrar(page: Page, codigo: string) {
 
 export async function semViolacoes(page: Page) {
   for (const tema of ["claro", "escuro"]) {
+    await page.waitForLoadState("networkidle"); // o envio de anexo ainda atualiza a tela e regrava o tema
     await page.evaluate((t) => localStorage.setItem("frotta-tema", t), tema);
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-tema", tema);
