@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { conferirFrota, montarFrota, type BaixaSim, type DestinacaoSim, type FrotaSim, type VeiculoSim } from "./frota.ts";
+import { conferirFrota, montarFrota, type AbastecimentoSim, type BaixaSim, type DestinacaoSim, type FrotaSim, type VeiculoSim } from "./frota.ts";
 
 const veiculo = (id: string, renavam: string, extra: Partial<VeiculoSim> = {}): VeiculoSim => ({
   id, renavam, placa: "ABC1D23", chassi: "9BWZZZ377VT004251", marca: "Fiat", modelo: "Ducato", cor: "Branca",
@@ -70,5 +70,32 @@ describe("frota para o SIM", () => {
   it("veículo novo sem destinação aparece como erro dele", () => {
     const r = conferirFrota({ ...frota, destinacoes: frota.destinacoes.slice(1) }, "202603", "P");
     expect(r.errosPorVeiculo.get("v1")?.map((e) => e.codigo)).toEqual(["DESTINACAO_OBRIGATORIA"]);
+  });
+
+  const abastecimento = (id: string, data: string, odometro: number, extra: Partial<AbastecimentoSim> = {}): AbastecimentoSim => ({
+    id, veiculo_id: "v1", destinacao_id: "d1", data, odometro, combustivel: "D", unidade_medida: "1", quantidade: "50.000",
+    preco_unitario: "6.12", valor_total: "306.00", tipo_pagamento: "1", tipo_doc_fornecedor: "1", doc_fornecedor: "00000000000191",
+    nome_fornecedor: "Posto Fictício", cpf_responsavel: "52998224725", nome_responsavel: "Servidor Fictício", ja_no_sim: false, ...extra,
+  });
+
+  it("os abastecimentos do mês geram a 994 sem erro, com órgão e unidade da destinação", () => {
+    const f = { ...frota, abastecimentos: [abastecimento("a1", "2026-03-10", 100), abastecimento("a2", "2026-03-20", 400)] };
+    const r = conferirFrota(f, "202603", "P");
+    expect(r.erros).toEqual([]);
+    expect(r.resumo.find((x) => x.tabela === "994")?.registros).toBe(2);
+    expect(r.lote["994"]![0]).toMatchObject({ exercicio: "202600", orgao: "10", unidade: "1001", data_inclusao: "20260303", renavam: "00000000001" });
+  });
+
+  it("o abastecimento do mês seguinte guarda o último hodômetro e a trava vale entre os meses", () => {
+    const antes = abastecimento("a1", "2026-03-10", 500, { ja_no_sim: true });
+    const ok = conferirFrota({ ...frota, abastecimentos: [antes, abastecimento("a2", "2026-04-02", 500)] }, "202604", "P");
+    expect(ok.erros).toEqual([]);
+    const menor = conferirFrota({ ...frota, abastecimentos: [antes, abastecimento("a2", "2026-04-02", 499)] }, "202604", "P");
+    expect(menor.errosPorAbastecimento.get("a2")?.map((e) => e.codigo)).toEqual(["ODOMETRO_MENOR"]);
+  });
+
+  it("total que não bate vira erro do lançamento; cancelado nem entra (quem monta já tira)", () => {
+    const f = { ...frota, abastecimentos: [abastecimento("a1", "2026-03-10", 100, { valor_total: "400.00" })] };
+    expect(conferirFrota(f, "202603", "P").errosPorAbastecimento.get("a1")?.map((e) => e.codigo)).toEqual(["TOTAL"]);
   });
 });
