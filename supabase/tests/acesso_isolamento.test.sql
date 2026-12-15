@@ -27,6 +27,8 @@ create temp view tabelas_testadas as
                       'ordens_servico', 'os_veiculos',
                       -- 6a: isolamento em fechamento.test.sql
                       'fechamentos', 'pacotes_sim',
+                      -- 6b: isolamento em correcao_enviado.test.sql
+                      'correcoes_sim',
                       -- 6c: isolamento em inicio_alertas.test.sql
                       'alertas_tratados']) as nome;
 select is_empty(

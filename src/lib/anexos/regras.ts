@@ -53,6 +53,12 @@ export const CATEGORIAS = {
     orcamento: { rotulo: "Orçamento", tipos: QUALQUER, limite: 10 * MB },
     outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
   },
+  correcao: {
+    requerimento: { rotulo: "Requerimento assinado", tipos: QUALQUER, limite: 10 * MB },
+    protocolo: { rotulo: "Protocolo do TCE", tipos: QUALQUER, limite: 10 * MB },
+    resposta: { rotulo: "Resposta do TCE", tipos: QUALQUER, limite: 10 * MB },
+    outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
+  },
   fechamento: {
     recibo: { rotulo: "Recibo da contabilidade", tipos: QUALQUER, limite: 10 * MB },
     outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
