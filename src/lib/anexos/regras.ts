@@ -47,6 +47,12 @@ export const CATEGORIAS = {
     bomba: { rotulo: "Foto da bomba", tipos: IMAGENS, limite: 10 * MB },
     outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
   },
+  ordem_servico: {
+    nota_fiscal: { rotulo: "Nota fiscal do serviço", tipos: QUALQUER, limite: 10 * MB },
+    empenho: { rotulo: "Nota de empenho", tipos: QUALQUER, limite: 10 * MB },
+    orcamento: { rotulo: "Orçamento", tipos: QUALQUER, limite: 10 * MB },
+    outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
+  },
 } as const;
 
 export type Dono = keyof typeof CATEGORIAS;

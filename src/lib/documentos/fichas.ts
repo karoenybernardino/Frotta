@@ -144,5 +144,36 @@ async function abastecimento(supabase: Banco, id: string): Promise<Ficha> {
   };
 }
 
-export const FICHAS = { fornecedor, veiculo, locacao, cessao, destinacao, baixa, abastecimento };
+async function ordemServico(supabase: Banco, id: string): Promise<Ficha> {
+  const [o, linhas] = await Promise.all([
+    supabase.from("ordens_servico").select("*, fornecedores(nome, tipo_doc, documento)").eq("id", id).maybeSingle(),
+    supabase
+      .from("os_veiculos")
+      .select("odometro, valor_total::text, descricao, veiculos(placa, marca, modelo)")
+      .eq("os_id", id)
+      .is("cancelado_em", null)
+      .order("criado_em"),
+  ]);
+  if (!o.data) return null;
+  const d = o.data;
+  const f = um(d.fornecedores as { nome: string; tipo_doc: string; documento: string } | { nome: string; tipo_doc: string; documento: string }[] | null);
+  const reais = (n: string) => `R$ ${n.replace(".", ",")}`;
+  const veiculos = (linhas.data ?? []) as unknown as { odometro: number; valor_total: string; descricao: string; veiculos: Destinado | Destinado[] }[];
+  return {
+    titulo: `Ordem de serviço ${d.numero}`,
+    paragrafos: [
+      `Data da ordem: ${br(d.data_os)}. Situação: ${d.situacao === "concluida" ? `concluída em ${br(d.data_conclusao)}` : d.situacao === "cancelada" ? "cancelada" : "aberta"}.`,
+      `Oficina: ${f?.nome ?? "não informada"}. Nota de empenho ${d.empenho_numero}, de ${br(d.empenho_data)}.`,
+      ...veiculos.map((l) => {
+        const v = um(l.veiculos)!;
+        return `${v.marca} ${v.modelo}, placa ${v.placa ?? "sem placa"}, hodômetro ${l.odometro.toLocaleString("pt-BR")} km: ${l.descricao} Valor: ${reais(l.valor_total)}.`;
+      }),
+      // CPF só com os três dígitos do meio: o documento circula fora do sistema.
+      `Responsável: ${d.nome_responsavel}, CPF ***.${d.cpf_responsavel.slice(3, 6)}.***-**.`,
+      ...(d.cancelado_em ? [`Ordem cancelada: ${d.motivo_cancelamento}.`] : []),
+    ],
+  };
+}
+
+export const FICHAS = { fornecedor, veiculo, locacao, cessao, destinacao, baixa, abastecimento, ordem_servico: ordemServico };
 export type DonoFicha = keyof typeof FICHAS;
