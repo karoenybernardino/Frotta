@@ -2,6 +2,7 @@ import "server-only";
 // Texto de cada ficha em PDF. Cada parte da frota acrescenta o seu tipo de dono.
 import { precosEmTexto, TIPOS_FORNECEDOR } from "@/lib/frota/apoio";
 import { dataHora } from "@/lib/auditoria/auditoria";
+import { CAMPOS, cpfMascarado, type Campo, type TabelaCorrigivel } from "@/lib/correcao/correcao";
 import { nomeMes } from "@/lib/fechamento/fechamento";
 import { br, um } from "@/lib/frota/comum";
 import { prazoDeEnvio } from "@/lib/sim/prazo";
@@ -199,5 +200,30 @@ async function fechamento(supabase: Banco, id: string): Promise<Ficha> {
   };
 }
 
-export const FICHAS = { fornecedor, veiculo, locacao, cessao, destinacao, baixa, abastecimento, ordem_servico: ordemServico, fechamento };
+async function correcao(supabase: Banco, id: string): Promise<Ficha> {
+  const { data: c } = await supabase.from("correcoes_sim").select("*, veiculos(placa, marca, modelo)").eq("id", id).maybeSingle();
+  if (!c) return null;
+  const v = c.veiculos as Destinado;
+  const tabela = c.tabela as TabelaCorrigivel;
+  const antes = c.antes as Record<string, unknown>;
+  const depois = c.depois as Record<string, unknown>;
+  const mostra = (campo: Campo, valor: unknown) => {
+    const t = String(valor ?? "");
+    return campo.tipo === "cpf" ? cpfMascarado(t) : campo.tipo === "data" ? br(t) : t.replace(".", ",");
+  };
+  const mudancas = CAMPOS[tabela].filter((k) => String(antes[k.nome]) !== String(depois[k.nome]));
+  return {
+    titulo: `Requerimento de correção da tabela ${c.tabela}`,
+    paragrafos: [
+      `Ao Tribunal de Contas do Estado do Ceará. Requeremos a correção de dado já enviado pelo SIM, tabela ${c.tabela}, remessa de ${nomeMes(String(c.referencia))}, veículo ${v.marca} ${v.modelo}, placa ${v.placa ?? "sem placa"}.`,
+      ...mudancas.map((k) => `${k.rotulo}: enviado ${mostra(k, antes[k.nome])}; correto ${mostra(k, depois[k.nome])}.`),
+      `Motivo: ${c.motivo}`,
+      "O lançamento original não foi apagado nem alterado no FROTTA; este requerimento fica ligado a ele. Como a correção entra na remessa depende da orientação do TCE.",
+      ...(c.protocolo_tce ? [`Protocolo no TCE: ${c.protocolo_tce}, em ${br(c.protocolo_data)}.`] : []),
+      "Assinatura do responsável: ______________________________",
+    ],
+  };
+}
+
+export const FICHAS = { fornecedor, veiculo, locacao, cessao, destinacao, baixa, abastecimento, ordem_servico: ordemServico, fechamento, correcao };
 export type DonoFicha = keyof typeof FICHAS;
