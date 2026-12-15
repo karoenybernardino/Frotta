@@ -30,7 +30,7 @@ test.describe("abastecimento", () => {
 
     await page.goto(`/abastecimentos/novo?veiculo=${veiculo}`);
     await page.getByLabel("Hodômetro no painel (km)").fill("999");
-    await expect(page.getByRole("status").filter({ hasText: "impede salvar" })).toBeVisible();
+    await expect(page.getByText("Hodômetro não cresce")).toBeVisible();
     await page.getByLabel("Litros", { exact: true }).fill("50,001");
     await expect(page.getByText("Acima da capacidade do tanque")).toBeVisible();
 
