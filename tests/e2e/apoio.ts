@@ -65,6 +65,8 @@ export async function entrar(page: Page, codigo: string) {
 export async function semViolacoes(page: Page) {
   for (const tema of ["claro", "escuro"]) {
     await page.waitForLoadState("networkidle"); // o envio de anexo ainda atualiza a tela e regrava o tema
+    // O script de início grava o tema antes da página ler: um envio de anexo que ainda atualiza a tela não desfaz a escolha.
+    await page.addInitScript((t) => localStorage.setItem("frotta-tema", t), tema);
     await page.evaluate((t) => localStorage.setItem("frotta-tema", t), tema);
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-tema", tema);
