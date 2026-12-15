@@ -72,9 +72,14 @@ export default async function Abastecimentos({ searchParams }: { searchParams: P
     <>
       <Cabecalho titulo="Abastecimentos" texto={`${MESES[Number(mes.slice(4)) - 1]} de ${mes.slice(0, 4)}. Cada lançamento passa pelas travas antes de ir ao SIM (tabela 994).`}>
         {gestor && (
+          <>
+          <Link href="/abastecimentos/importar" className={LINK_NORMAL}>
+            Importar do cartão
+          </Link>
           <Link href="/abastecimentos/novo" className={LINK_PRINCIPAL}>
             Lançar abastecimento
           </Link>
+          </>
         )}
       </Cabecalho>
 

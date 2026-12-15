@@ -1,0 +1,4 @@
+Data;Hora;Placa;Hodometro;Produto;Litros;Valor Unitario;Valor Total;CPF Condutor;Condutor
+05/03/2026;08:15;ABC1D23;1.000;Diesel S10;40,000;5,99;239,60;52998224725;Servidor Fictício
+06/03/2026;;ABC1D23;1.100;Diesel S10;50,5;5,994;302,70;529.982.247-25;
+06/03/2026;;ZZZ0000;1.100;Diesel;10;5,99;59,90;52998224725;
