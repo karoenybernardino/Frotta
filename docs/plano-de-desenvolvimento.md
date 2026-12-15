@@ -57,7 +57,7 @@ Planos executáveis já escritos: [Etapa 0](fases/etapa-0-fundacao.md) e [Etapa 
 
 ## 4. Etapas
 
-**Situação em 15/12/2026:** Etapas 0 a 3 no `main` (PRs até a #22). Do núcleo do SIM faltam a conferência do layout contra o PDF e o teste da amostra no PGI, que não trava etapa (decisão de 14/12/2026). Etapa 4 em andamento: 4a lançamento e travas, 4b anexos e selo de evidência, 4c importação do cartão.
+**Situação em 18/12/2026:** Etapas 0 a 4 no `main` (PRs até a #25). Do núcleo do SIM faltam a conferência do layout contra o PDF e o teste da amostra no PGI, que não trava etapa (decisão de 14/12/2026). Etapa 5 em andamento: 5a ordem de serviço, empenho prévio e a 995 (banco, regras e pacote); 5b telas T50 e T51, ficha da OS e ficha do veículo.
 
 Cada etapa é um ou mais planos próprios, escritos quando a anterior fecha (escrever todos agora produz plano velho). Tamanho: P, M ou G, relativo entre elas; sem prazo em dias porque não medi ritmo.
 

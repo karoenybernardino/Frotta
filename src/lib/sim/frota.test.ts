@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { conferirFrota, montarFrota, type AbastecimentoSim, type BaixaSim, type DestinacaoSim, type FrotaSim, type VeiculoSim } from "./frota.ts";
+import { conferirFrota, montarFrota, type AbastecimentoSim, type BaixaSim, type DestinacaoSim, type FrotaSim, type OrdemServicoSim, type VeiculoSim } from "./frota.ts";
 
 const veiculo = (id: string, renavam: string, extra: Partial<VeiculoSim> = {}): VeiculoSim => ({
   id, renavam, placa: "ABC1D23", chassi: "9BWZZZ377VT004251", marca: "Fiat", modelo: "Ducato", cor: "Branca",
@@ -97,5 +97,58 @@ describe("frota para o SIM", () => {
   it("total que não bate vira erro do lançamento; cancelado nem entra (quem monta já tira)", () => {
     const f = { ...frota, abastecimentos: [abastecimento("a1", "2026-03-10", 100, { valor_total: "400.00" })] };
     expect(conferirFrota(f, "202603", "P").errosPorAbastecimento.get("a1")?.map((e) => e.codigo)).toEqual(["TOTAL"]);
+  });
+
+  const ordem = (id: string, veiculo_id: string, destinacao_id: string, extra: Partial<OrdemServicoSim> = {}): OrdemServicoSim => ({
+    id, veiculo_id, destinacao_id, numero: "0231", data_os: "2026-03-10", odometro: 100, valor_total: "2310.00",
+    descricao: "Revisão de freios, troca de pastilhas e discos", tipo_doc_prestador: "1", doc_prestador: "00000000000272",
+    nome_prestador: "Oficina Fictícia", data_empenho: "2026-03-09", numero_empenho: "11090012", cpf_responsavel: "52998224725",
+    nome_responsavel: "Responsável Fictício", ja_no_sim: false, ...extra,
+  });
+
+  it("uma OS com dois veículos gera dois registros 995 sem erro, com o empenho repetido", () => {
+    const f = { ...frota, ordens: [ordem("o1", "v1", "d1"), ordem("o2", "v2", "d2", { valor_total: "760.00", odometro: 50 })] };
+    const r = conferirFrota(f, "202603", "P");
+    expect(r.erros).toEqual([]);
+    expect(r.resumo.find((x) => x.tabela === "995")?.registros).toBe(2);
+    expect(r.lote["995"]!.map((x) => [x.renavam, x.numero_os, x.numero_empenho, x.data_empenho])).toEqual([
+      ["00000000001", "0231", "11090012", "20260309"],
+      ["00000000002", "0231", "11090012", "20260309"],
+    ]);
+    expect(r.lote["995"]![0]).toMatchObject({ exercicio: "202600", orgao: "10", unidade: "1001", data_inclusao: "20260303", data_os: "20260310" });
+  });
+
+  it("a 995 sai no mês da OS, mesmo com o empenho em outro mês, e não é reenviada", () => {
+    const f = { ...frota, ordens: [ordem("o1", "v1", "d1", { data_os: "2026-04-01", data_empenho: "2026-03-31" })] };
+    expect(conferirFrota(f, "202603", "P").resumo.find((x) => x.tabela === "995")).toBeUndefined();
+    expect(conferirFrota(f, "202604", "P").resumo.find((x) => x.tabela === "995")?.registros).toBe(1);
+    expect(conferirFrota(f, "202605", "P").resumo.find((x) => x.tabela === "995")).toBeUndefined();
+    const enviada = { ...frota, ordens: [ordem("o1", "v1", "d1", { ja_no_sim: true })] };
+    expect(conferirFrota(enviada, "202603", "P").resumo.find((x) => x.tabela === "995")).toBeUndefined();
+  });
+
+  it("empenho no dia da OS passa; um dia depois é erro da ordem", () => {
+    const mesmoDia = conferirFrota({ ...frota, ordens: [ordem("o1", "v1", "d1", { data_empenho: "2026-03-10" })] }, "202603", "P");
+    expect(mesmoDia.erros).toEqual([]);
+    const depois = conferirFrota({ ...frota, ordens: [ordem("o1", "v1", "d1", { data_empenho: "2026-03-11" })] }, "202603", "P");
+    expect(depois.errosPorOrdem.get("o1")?.map((e) => e.codigo)).toEqual(["EMPENHO_POSTERIOR"]);
+  });
+
+  it("OS antes da destinação, OS repetida e máquina sem RENAVAM", () => {
+    const antes = conferirFrota({ ...frota, ordens: [ordem("o1", "v1", "d1", { data_os: "2026-03-02", data_empenho: "2026-03-01" })] }, "202603", "P");
+    expect(antes.errosPorOrdem.get("o1")?.map((e) => e.codigo)).toEqual(["SEM_DESTINACAO"]);
+    const repetida = conferirFrota({ ...frota, ordens: [ordem("o1", "v1", "d1"), ordem("o2", "v1", "d1")] }, "202603", "P");
+    expect(repetida.errosPorOrdem.get("o2")?.length).toBeGreaterThan(0);
+    const maquina = conferirFrota({ ...frota, ordens: [ordem("o1", "m1", "dm")] }, "202603", "P");
+    expect(maquina.erros).toEqual([]);
+    expect(maquina.resumo.find((x) => x.tabela === "995")).toBeUndefined();
+  });
+
+  it("limites dos campos da 995: número 10, empenho 8 e serviço 255", () => {
+    const f = (extra: Partial<OrdemServicoSim>) => conferirFrota({ ...frota, ordens: [ordem("o1", "v1", "d1", extra)] }, "202603", "P");
+    expect(f({ numero: "1234567890", numero_empenho: "12345678", descricao: "a".repeat(255) }).erros).toEqual([]);
+    expect(f({ numero: "12345678901" }).errosPorOrdem.get("o1")).toBeDefined();
+    expect(f({ numero_empenho: "123456789" }).errosPorOrdem.get("o1")).toBeDefined();
+    expect(f({ descricao: "a".repeat(256) }).errosPorOrdem.get("o1")).toBeDefined();
   });
 });

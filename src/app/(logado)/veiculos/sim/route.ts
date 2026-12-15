@@ -3,7 +3,7 @@ import { frotaParaSim } from "@/lib/frota/dados-sim";
 import { conferirFrota } from "@/lib/sim/frota";
 import { clienteSessao } from "@/lib/supabase/servidor";
 
-// Prévia dos arquivos da frota (989 a 994) no modo contabilidade. O fechamento é da etapa 6.
+// Prévia dos arquivos da frota (989 a 995) no modo contabilidade. O fechamento é da etapa 6.
 export async function GET(pedido: Request) {
   await exigirPapel("gestor_geral", "controle_interno");
   const mes = (new URL(pedido.url).searchParams.get("mes") ?? "").replace("-", "");

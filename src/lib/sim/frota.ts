@@ -34,9 +34,15 @@ export type AbastecimentoSim = {
   tipo_doc_fornecedor: string; doc_fornecedor: string; nome_fornecedor: string;
   cpf_responsavel: string; nome_responsavel: string; ja_no_sim: boolean;
 };
+/** Um veículo de uma ordem de serviço não cancelada, com a oficina e o empenho: vira um registro 995. Valor em texto de 2 casas. */
+export type OrdemServicoSim = {
+  id: string; veiculo_id: string; destinacao_id: string; numero: string; data_os: string; odometro: number; valor_total: string;
+  descricao: string; tipo_doc_prestador: string; doc_prestador: string; nome_prestador: string;
+  data_empenho: string; numero_empenho: string; cpf_responsavel: string; nome_responsavel: string; ja_no_sim: boolean;
+};
 export type FrotaSim = {
   municipio: string; veiculos: VeiculoSim[]; destinacoes: DestinacaoSim[]; baixas: BaixaSim[];
-  locacoes: LocacaoSim[]; cessoes: CessaoSim[]; abastecimentos?: AbastecimentoSim[];
+  locacoes: LocacaoSim[]; cessoes: CessaoSim[]; abastecimentos?: AbastecimentoSim[]; ordens?: OrdemServicoSim[];
 };
 
 const dia = (iso: string) => iso.slice(0, 10).replaceAll("-", "");
@@ -66,13 +72,14 @@ function situacaoNoMes(destinacoes: DestinacaoSim[], baixas: BaixaSim[], anoMes:
   return { "1": "6", "4": "7", "5": "5", "6": "2" }[ultima?.motivo ?? ""] ?? "1";
 }
 
-export function montarFrota(f: FrotaSim, anoMes: string): { lote: Lote; estado: Estado; abastecimentoPorLinha: string[] } {
+export function montarFrota(f: FrotaSim, anoMes: string): { lote: Lote; estado: Estado; abastecimentoPorLinha: string[]; ordemPorLinha: string[] } {
   const comRenavam = new Map(f.veiculos.filter((v) => v.renavam).map((v) => [v.id, v as VeiculoSim & { renavam: string }]));
   const destinacoesDe = porVeiculo(f.destinacoes);
   const baixasDe = porVeiculo(f.baixas);
   const baixaDaDestinacao = new Map(f.baixas.map((b) => [b.destinacao_id, b]));
-  const lote: Record<string, Registro[]> = { "989": [], "990": [], "991": [], "992": [], "993": [], "994": [] };
+  const lote: Record<string, Registro[]> = { "989": [], "990": [], "991": [], "992": [], "993": [], "994": [], "995": [] };
   const abastecimentoPorLinha: string[] = [];
+  const ordemPorLinha: string[] = [];
   const estado: Estado = { veiculos: [], destinacoes: [], ultimoOdometro: {}, trocasDePainel: [], contratos990: [], termos991: [] };
 
   const registro = (tabela: CodigoTabela, campos: Registro) =>
@@ -210,12 +217,35 @@ export function montarFrota(f: FrotaSim, anoMes: string): { lote: Lote; estado: 
     });
   }
 
-  return { lote: lote as Lote, estado, abastecimentoPorLinha };
+  // A 995 sai no mês da OS (decisão de 08/12/2026: 614 de 614 registros reais). Um registro por veículo; o empenho repete em cada um.
+  for (const o of f.ordens ?? []) {
+    const v = comRenavam.get(o.veiculo_id);
+    const d = destinacaoPorId.get(o.destinacao_id);
+    if (!v || !d || quando(o.ja_no_sim, mes(o.data_os)) !== "agora") continue;
+    ordemPorLinha.push(o.id);
+    registro("995", {
+      ...chave(d, v.renavam),
+      numero_os: o.numero,
+      data_os: dia(o.data_os),
+      odometro: String(o.odometro),
+      tipo_doc_prestador: o.tipo_doc_prestador,
+      doc_prestador: o.doc_prestador,
+      nome_prestador: o.nome_prestador,
+      valor_total: o.valor_total,
+      descricao: o.descricao,
+      data_empenho: dia(o.data_empenho),
+      numero_empenho: o.numero_empenho,
+      cpf_responsavel: o.cpf_responsavel,
+      nome_responsavel: o.nome_responsavel,
+    });
+  }
+
+  return { lote: lote as Lote, estado, abastecimentoPorLinha, ordemPorLinha };
 }
 
 /** Os arquivos do mês no modo contabilidade, com os erros ligados ao veículo. */
 export function conferirFrota(f: FrotaSim, anoMes: string, tipo: "P" | "C", layout: Layout = LAYOUT_2026) {
-  const { lote, estado, abastecimentoPorLinha } = montarFrota(f, anoMes);
+  const { lote, estado, abastecimentoPorLinha, ordemPorLinha } = montarFrota(f, anoMes);
   const entrega = { modo: "contabilidade" as const, municipio: f.municipio, tipo, unidade: "0101" };
   const pacote = montarPacote({ lote, estado, anoMes, layout, entrega });
   const porRenavam = new Map(f.veiculos.map((v) => [v.renavam, v.id]));
@@ -230,5 +260,10 @@ export function conferirFrota(f: FrotaSim, anoMes: string, tipo: "P" | "C", layo
     const id = e.tabela === "994" ? abastecimentoPorLinha[e.linha - 1] : undefined;
     if (id) errosPorAbastecimento.set(id, [...(errosPorAbastecimento.get(id) ?? []), e]);
   }
-  return { ...pacote, lote, errosPorVeiculo: erros, errosPorAbastecimento };
+  const errosPorOrdem = new Map<string, ErroSim[]>();
+  for (const e of pacote.erros) {
+    const id = e.tabela === "995" ? ordemPorLinha[e.linha - 1] : undefined;
+    if (id) errosPorOrdem.set(id, [...(errosPorOrdem.get(id) ?? []), e]);
+  }
+  return { ...pacote, lote, errosPorVeiculo: erros, errosPorAbastecimento, errosPorOrdem };
 }
