@@ -251,6 +251,10 @@ export function item(r: Registro, nomes: Map<string, string>) {
       return "Baixa";
     case "abastecimentos":
       return "Abastecimento";
+    case "ordens_servico":
+      return com("Ordem de serviço", texto1(dados.numero));
+    case "os_veiculos":
+      return "Veículo da ordem de serviço";
     case "anexos":
       return "Anexo";
     case "documentos":

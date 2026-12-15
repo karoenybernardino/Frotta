@@ -88,35 +88,8 @@ export async function criarMaquina(page: Page, modelo: string, vinculo: "P" | "L
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Marca ${modelo}`);
 }
 
-/**
- * Frota mínima para os testes de combustível, pela tela (o service_role não tem GRANT em órgãos, veículos e
- * fornecedores): órgão e unidade, um veículo destinado, um fornecedor e o módulo de combustível. Devolve o id do veículo e a sessão do gestor (o primeiro acesso só vale uma vez).
- * `codigos` precisa ter administrador e gestor_geral.
- */
-export async function prepararCombustivel(
-  browser: Browser,
-  o: { codigos: Record<string, string>; entidade: string; banco: SupabaseClient; modelo: string; placa?: string; tanque: string; km: string; fornecedor: "posto" | "administradora"; documento: string },
-) {
-  const ano = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Fortaleza", year: "numeric" }).format(new Date()));
-  const { error } = await o.banco.from("entidade_modulos").insert({ entidade_id: o.entidade, modulo: "combustivel", ativo: true, motivo: "teste" });
-  expect(error).toBeNull();
-
-  const admin = await (await browser.newContext()).newPage();
-  await entrar(admin, o.codigos.administrador!);
-  await admin.goto(`/administracao/orgaos?ano=${ano}`);
-  await admin.getByLabel("Código do órgão").fill("10");
-  await admin.getByLabel("Nome do órgão").fill("Saúde Fictícia");
-  await admin.getByRole("button", { name: "Salvar órgão" }).click();
-  await expect(aviso(admin, "Órgão salvo.")).toBeVisible();
-  await admin.getByLabel("Órgão", { exact: true }).selectOption({ label: "10 · Saúde Fictícia" });
-  await admin.getByLabel("Código da unidade").fill("1001");
-  await admin.getByLabel("Nome da unidade").fill("Hospital Fictício");
-  await admin.getByRole("button", { name: "Salvar unidade" }).click();
-  await expect(admin.getByRole("cell", { name: "Hospital Fictício" })).toBeVisible();
-  await admin.context().close();
-
-  const page = await (await browser.newContext()).newPage();
-  await entrar(page, o.codigos.gestor_geral!);
+/** Veículo diesel com destinação em 02/01 do ano, pela tela. Devolve o id. O órgão e a unidade (10.1001) já precisam existir. */
+export async function criarVeiculoDestinado(page: Page, ano: number, o: { modelo: string; placa?: string; tanque: string; km: string }) {
   await page.goto("/veiculos/novo");
   await page.getByLabel("Marca", { exact: true }).fill("Marca");
   await page.getByLabel("Modelo e versão").fill(o.modelo);
@@ -141,6 +114,40 @@ export async function prepararCombustivel(
   await page.getByLabel("Hodômetro na inclusão (km)").fill(o.km);
   await page.getByRole("button", { name: "Salvar destinação" }).click();
   await expect(aviso(page, "Destinação salva.")).toBeVisible();
+
+  return veiculo;
+}
+
+/**
+ * Frota mínima para os testes de combustível, pela tela (o service_role não tem GRANT em órgãos, veículos e
+ * fornecedores): órgão e unidade, um veículo destinado, um fornecedor e o módulo de combustível. Devolve o id do veículo e a sessão do gestor (o primeiro acesso só vale uma vez).
+ * `codigos` precisa ter administrador e gestor_geral.
+ */
+export async function prepararCombustivel(
+  browser: Browser,
+  o: { codigos: Record<string, string>; entidade: string; banco: SupabaseClient; modelo: string; placa?: string; tanque: string; km: string; fornecedor: "posto" | "administradora" | "oficina"; documento: string; modulo?: "combustivel" | "manutencao" },
+) {
+  const ano = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Fortaleza", year: "numeric" }).format(new Date()));
+  const { error } = await o.banco.from("entidade_modulos").insert({ entidade_id: o.entidade, modulo: o.modulo ?? "combustivel", ativo: true, motivo: "teste" });
+  expect(error).toBeNull();
+
+  const admin = await (await browser.newContext()).newPage();
+  await entrar(admin, o.codigos.administrador!);
+  await admin.goto(`/administracao/orgaos?ano=${ano}`);
+  await admin.getByLabel("Código do órgão").fill("10");
+  await admin.getByLabel("Nome do órgão").fill("Saúde Fictícia");
+  await admin.getByRole("button", { name: "Salvar órgão" }).click();
+  await expect(aviso(admin, "Órgão salvo.")).toBeVisible();
+  await admin.getByLabel("Órgão", { exact: true }).selectOption({ label: "10 · Saúde Fictícia" });
+  await admin.getByLabel("Código da unidade").fill("1001");
+  await admin.getByLabel("Nome da unidade").fill("Hospital Fictício");
+  await admin.getByRole("button", { name: "Salvar unidade" }).click();
+  await expect(admin.getByRole("cell", { name: "Hospital Fictício" })).toBeVisible();
+  await admin.context().close();
+
+  const page = await (await browser.newContext()).newPage();
+  await entrar(page, o.codigos.gestor_geral!);
+  const veiculo = await criarVeiculoDestinado(page, ano, { modelo: o.modelo, placa: o.placa, tanque: o.tanque, km: o.km });
 
   await page.goto("/fornecedores/novo");
   await page.getByLabel("Nome", { exact: true }).fill("Fornecedor Fictício Teste");

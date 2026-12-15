@@ -129,11 +129,12 @@ export default async function Veiculo({ params, searchParams }: { params: Promis
         />
       )}
       {aba === "destinacao" && <LinhaDoTempo id={id} />}
-      {(aba === "abastecimentos" || aba === "manutencoes") && (
+      {aba === "abastecimentos" && (
         <Painel className="p-5">
           <p className="text-muted">Ainda não há lançamentos de {ABAS[aba].toLowerCase()}.</p>
         </Painel>
       )}
+      {aba === "manutencoes" && <Manutencoes id={id} />}
       {aba === "documentos" && (
         <>
           <Anexos dono="veiculo" donoId={id} podeEnviar={gestor} />
@@ -192,4 +193,42 @@ async function HistoricoDoVeiculo({ id }: { id: string }) {
   ]);
   const ids = [destinacoes, baixas, anexos, documentos].flatMap((r) => (r.data ?? []).map((x) => x.id));
   return <Historico ids={[id, ...ids]} />;
+}
+
+type LinhaOrdem = {
+  os_id: string; data: string; odometro: number; valor_total: string; descricao: string;
+  ordens_servico: { numero: string; situacao: string } | { numero: string; situacao: string }[];
+};
+
+async function Manutencoes({ id }: { id: string }) {
+  const { data, error } = await (await clienteSessao())!
+    .from("os_veiculos")
+    .select("os_id, data, odometro, valor_total::text, descricao, ordens_servico(numero, situacao)")
+    .eq("veiculo_id", id)
+    .is("cancelado_em", null)
+    .order("data", { ascending: false })
+    .limit(50);
+  if (error) throw new Error("Não foi possível carregar as manutenções.");
+  const lista = data as unknown as LinhaOrdem[];
+  return (
+    <Painel aria-label="Manutenções" className="p-5">
+      {lista.length === 0 ? (
+        <p className="text-muted">Nenhuma ordem de serviço para este veículo.</p>
+      ) : (
+        <ul className="grid gap-2 text-[13px]">
+          {lista.map((l) => {
+            const o = um(l.ordens_servico)!;
+            return (
+              <li key={l.os_id}>
+                <Link href={`/ordens-servico/${l.os_id}`} className="underline">
+                  Ordem {o.numero}
+                </Link>{" "}
+                · {br(l.data)} · {l.odometro.toLocaleString("pt-BR")} km · R$ {l.valor_total.replace(".", ",")} · {o.situacao === "concluida" ? "concluída" : "aberta"} · {l.descricao}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Painel>
+  );
 }
