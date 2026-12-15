@@ -53,6 +53,10 @@ export const CATEGORIAS = {
     orcamento: { rotulo: "Orçamento", tipos: QUALQUER, limite: 10 * MB },
     outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
   },
+  fechamento: {
+    recibo: { rotulo: "Recibo da contabilidade", tipos: QUALQUER, limite: 10 * MB },
+    outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
+  },
 } as const;
 
 export type Dono = keyof typeof CATEGORIAS;

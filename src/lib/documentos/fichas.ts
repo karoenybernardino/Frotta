@@ -1,7 +1,10 @@
 import "server-only";
 // Texto de cada ficha em PDF. Cada parte da frota acrescenta o seu tipo de dono.
 import { precosEmTexto, TIPOS_FORNECEDOR } from "@/lib/frota/apoio";
+import { dataHora } from "@/lib/auditoria/auditoria";
+import { nomeMes } from "@/lib/fechamento/fechamento";
 import { br, um } from "@/lib/frota/comum";
+import { prazoDeEnvio } from "@/lib/sim/prazo";
 import { COMBUSTIVEIS, COMBUSTIVEIS_994, FINALIDADES, FORMAS_COBRANCA, MOTIVOS_BAIXA, PAGAMENTOS, SITUACOES, TIPOS_DOC, TIPOS_VEICULO, UNIDADES_MEDIDA, VINCULACOES } from "@/lib/sim/dominios";
 import type { clienteSessao } from "@/lib/supabase/servidor";
 
@@ -175,5 +178,26 @@ async function ordemServico(supabase: Banco, id: string): Promise<Ficha> {
   };
 }
 
-export const FICHAS = { fornecedor, veiculo, locacao, cessao, destinacao, baixa, abastecimento, ordem_servico: ordemServico };
+async function fechamento(supabase: Banco, id: string): Promise<Ficha> {
+  const [f, pacotes] = await Promise.all([
+    supabase.from("fechamentos").select("referencia, situacao, resumo, fechado_em, recebedor_nome, entrega_data").eq("id", id).maybeSingle(),
+    supabase.from("pacotes_sim").select("nome, sha256, gerado_em").eq("fechamento_id", id).order("gerado_em", { ascending: false }).limit(5),
+  ]);
+  const d = f.data;
+  if (!d) return null;
+  const mes = String(d.referencia);
+  const resumo = d.resumo as { tabela: string; registros: number; sha256: string }[];
+  return {
+    titulo: `Relatório de conferência de ${nomeMes(mes)}`,
+    paragrafos: [
+      `Mês: ${nomeMes(mes)}. Situação: ${d.situacao === "entregue" ? `entregue à contabilidade em ${br(d.entrega_data!)}, recebido por ${d.recebedor_nome}` : "fechado, aguardando a entrega"}.`,
+      `Fechado em ${dataHora(d.fechado_em)}. Prazo da remessa ao SIM: ${br(prazoDeEnvio(mes))}.`,
+      ...(resumo.length ? resumo.map((r) => `Tabela ${r.tabela}: ${r.registros} ${r.registros === 1 ? "registro" : "registros"}. SHA-256: ${r.sha256}.`) : ["Nenhum registro da frota neste mês."]),
+      ...(pacotes.data ?? []).map((p) => `Arquivo ${p.nome} gerado em ${dataHora(p.gerado_em)}. SHA-256: ${p.sha256}.`),
+      "O FROTTA entrega os arquivos da frota; a contabilidade junta à remessa do mês e envia pelo SIMWEB.",
+    ],
+  };
+}
+
+export const FICHAS = { fornecedor, veiculo, locacao, cessao, destinacao, baixa, abastecimento, ordem_servico: ordemServico, fechamento };
 export type DonoFicha = keyof typeof FICHAS;
