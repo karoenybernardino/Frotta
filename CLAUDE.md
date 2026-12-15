@@ -2,7 +2,7 @@
 
 ## Etapa atual
 
-Etapa 4, abastecimento (`docs/plano-de-desenvolvimento.md`, seção 4). Partes 4a a 4c, uma branch por parte (`etapa-4a`…).
+Etapa 5, manutenção (`docs/plano-de-desenvolvimento.md`, seção 4, linha 5). Partes 5a e 5b, uma branch por parte (`etapa-5a`…).
 
 ## Regras fixas (plano de desenvolvimento, seção 9)
 
