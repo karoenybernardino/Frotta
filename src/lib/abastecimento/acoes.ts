@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigirPapel } from "@/lib/acesso/sessao";
-import { primeiroErro } from "@/lib/frota/comum";
+import { z } from "zod";
+import { primeiroErro, texto } from "@/lib/frota/comum";
 import { clienteSessao } from "@/lib/supabase/servidor";
 import { calcularAlertas, precoDoContrato } from "./alertas";
 import { esquemaAbastecimento, fecharNumeros, referenciaDe } from "./abastecimento";
@@ -62,4 +63,16 @@ export async function lancarAbastecimento(_: Estado, formData: FormData): Promis
   if (error) return traduzir(error);
   revalidatePath("/abastecimentos");
   redirect(`/abastecimentos?mes=${referenciaDe(d.data)}`);
+}
+
+export async function cancelarAbastecimento(_: Estado, formData: FormData): Promise<Estado> {
+  await exigirPapel("gestor_geral");
+  const dados = z
+    .object({ id: z.guid(), motivo: texto(10, 300, "Explique o motivo (pelo menos 10 letras).") })
+    .safeParse(Object.fromEntries(formData));
+  if (!dados.success) return primeiroErro(dados.error);
+  const { error } = await (await clienteSessao())!.rpc("cancelar_abastecimento", { p_id: dados.data.id, p_motivo: dados.data.motivo });
+  if (error) return traduzir(error);
+  revalidatePath("/abastecimentos");
+  redirect(`/abastecimentos/${dados.data.id}`);
 }

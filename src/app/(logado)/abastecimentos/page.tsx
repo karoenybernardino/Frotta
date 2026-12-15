@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { exigirSessao } from "@/lib/acesso/sessao";
 import { ALERTAS, type AlertaCodigo } from "@/lib/abastecimento/alertas";
+import { provasDoMes } from "@/lib/abastecimento/dados";
 import { hoje } from "@/lib/entidade/regras";
 import { frotaParaSim } from "@/lib/frota/dados-sim";
 import { br } from "@/lib/frota/comum";
@@ -12,6 +13,7 @@ import { Botao } from "@/ui/Botao";
 import { Cabecalho, LINK_NORMAL, LINK_PRINCIPAL } from "@/ui/Cabecalho";
 import { Campo } from "@/ui/Campo";
 import { Painel } from "@/ui/Painel";
+import { SeloEvidencia } from "@/ui/SeloEvidencia";
 import { Situacao } from "@/ui/Situacao";
 
 export const metadata: Metadata = { title: "Abastecimentos · FROTTA" };
@@ -38,7 +40,11 @@ export default async function Abastecimentos({ searchParams }: { searchParams: P
   const mes = /^20\d{2}(0[1-9]|1[0-2])$/.test(pedido) ? pedido : hoje().slice(0, 7).replace("-", "");
   const pagina = Math.max(1, Number(f.pagina) || 1);
   const supabase = (await clienteSessao())!;
-  const [frota, entidade] = await Promise.all([frotaParaSim(supabase, mes), supabase.from("entidades").select("tipo").single()]);
+  const [frota, entidade, provas] = await Promise.all([
+    frotaParaSim(supabase, mes),
+    supabase.from("entidades").select("tipo").single(),
+    provasDoMes(supabase, mes),
+  ]);
   if (!frota || entidade.error) throw new Error("Não foi possível carregar os abastecimentos.");
 
   const pacote = conferirFrota(frota, mes, entidade.data.tipo as "P" | "C");
@@ -120,6 +126,7 @@ export default async function Abastecimentos({ searchParams }: { searchParams: P
                   <th scope="col">Valor (R$)</th>
                   <th scope="col">Pagamento</th>
                   <th scope="col">Servidor</th>
+                  <th scope="col">Provas</th>
                   <th scope="col">Conferência</th>
                 </tr>
               </thead>
@@ -129,13 +136,20 @@ export default async function Abastecimentos({ searchParams }: { searchParams: P
                   const alerta = a.alertas[0] as AlertaCodigo | undefined;
                   return (
                     <tr key={a.id}>
-                      <td>{br(a.data).slice(0, 5)}</td>
+                      <td>
+                        <Link href={`/abastecimentos/${a.id}`} className="underline" aria-label={`Abrir o abastecimento de ${placas.get(a.veiculo_id) ?? "veículo sem placa"} em ${br(a.data)}`}>
+                          {br(a.data).slice(0, 5)}
+                        </Link>
+                      </td>
                       <td>{placas.get(a.veiculo_id) ?? "Sem placa"}</td>
                       <td className="tabular-nums">{milhar(String(a.odometro), 0)}</td>
                       <td className="tabular-nums">{milhar(a.quantidade, 3)}</td>
                       <td className="tabular-nums">{milhar(a.valor_total, 2)}</td>
                       <td>{PAGAMENTOS[a.tipo_pagamento as keyof typeof PAGAMENTOS]}</td>
                       <td>{a.nome_responsavel}</td>
+                      <td>
+                        <SeloEvidencia categorias={provas.get(a.id) ?? []} />
+                      </td>
                       <td>
                         {erros?.length ? (
                           <Situacao nivel="erro" texto={erros[0]!.mensagem.replace(/^Tabela \d+, linha \d+: /, "")} />

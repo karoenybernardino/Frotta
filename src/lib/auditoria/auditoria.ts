@@ -96,6 +96,13 @@ const CAMPOS: Record<string, string> = {
   fim_novo: "Fim novo",
   justificativa: "Justificativa",
   limites: "Limites",
+  cancelado_em: "Cancelado em",
+  motivo_cancelamento: "Motivo do cancelamento",
+  quantidade: "Quantidade",
+  preco_unitario: "Preço unitário",
+  valor_total: "Valor total",
+  tipo_pagamento: "Pagamento",
+  alertas: "Alertas",
   renavam: "RENAVAM",
   placa: "Placa",
   chassi: "Chassi",
@@ -242,6 +249,8 @@ export function item(r: Registro, nomes: Map<string, string>) {
       return "Destinação";
     case "baixas":
       return "Baixa";
+    case "abastecimentos":
+      return "Abastecimento";
     case "anexos":
       return "Anexo";
     case "documentos":
