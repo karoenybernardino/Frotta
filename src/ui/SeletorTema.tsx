@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { CHAVE_TEMA, resolverTema, type Preferencia } from "@/lib/tema";
 
 const OPCOES: [Preferencia, string][] = [
@@ -30,6 +30,15 @@ export function escolherTema(p: Preferencia) {
   const escuro = matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.setAttribute("data-tema", resolverTema(p, escuro));
   ouvintes.forEach((f) => f());
+}
+
+// O <html> sai do servidor com data-tema="escuro". Se o React refizer a árvore no cliente
+// (erro de hidratação), o atributo volta ao escuro; este efeito reaplica a escolha gravada.
+export function ManterTema() {
+  useEffect(() => {
+    document.documentElement.setAttribute("data-tema", resolverTema(lerGravado(), matchMedia("(prefers-color-scheme: dark)").matches));
+  }, []);
+  return null;
 }
 
 export function SeletorTema() {
