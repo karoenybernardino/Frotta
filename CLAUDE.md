@@ -2,7 +2,7 @@
 
 ## Etapa atual
 
-Etapa 5, manutenção (`docs/plano-de-desenvolvimento.md`, seção 4, linha 5). Partes 5a e 5b, uma branch por parte (`etapa-5a`…).
+Etapa 6, fechamento (`docs/plano-de-desenvolvimento.md`, seção 4, linha 6). Partes 6a, 6b e 6c, uma branch por parte (`etapa-6a`…); 6c empilhada na 6a.
 
 ## Regras fixas (plano de desenvolvimento, seção 9)
 

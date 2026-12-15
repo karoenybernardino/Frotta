@@ -137,3 +137,10 @@ export const LAYOUT_2026: Layout = {
     ]),
   },
 };
+
+/** O manual que o layout acima segue (docs/tce-ce-sim-frota.md). Mostrado em T84. */
+export const MANUAL_2026 = {
+  nome: "SIM 2026 · Municípios",
+  portaria: "Portaria 1227/2025, atualizada pela 130/2026, de 02/03/2026",
+  conferidoEm: "2026-12-02",
+} as const;
