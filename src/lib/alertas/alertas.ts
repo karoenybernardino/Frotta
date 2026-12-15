@@ -1,0 +1,101 @@
+// Alertas da central (T05): calculados do que já existe, sem tabela de alerta. Sem banco.
+// Os limites abaixo são fixos nesta etapa; os configuráveis (regras_alerta) são os do abastecimento, aplicados no lançamento.
+import { ALERTAS, type AlertaCodigo } from "@/lib/abastecimento/alertas";
+
+export const DIAS_VENCIMENTO = 30;
+export const DIAS_VENCIMENTO_GRAVE = 7;
+export const DIAS_OS = 15;
+export const DIAS_OS_GRAVE = 30;
+
+export type Alerta = {
+  chave: string;
+  tipo: "Abastecimento" | "Contrato" | "Manutenção";
+  gravidade: "Grave" | "Atenção";
+  titulo: string;
+  texto: string;
+  placa: string | null;
+  secretaria: string;
+  /** AAAA-MM-DD */
+  quando: string;
+  href: string | null;
+};
+
+const CODIGOS: Record<AlertaCodigo, [Alerta["gravidade"], string]> = {
+  hodometro_repetido: ["Grave", "Hodômetro repetido"],
+  duplicado: ["Grave", "Abastecimento duplicado"],
+  preco_impossivel: ["Grave", "Preço impossível"],
+  preco_contrato: ["Atenção", "Preço acima do contratado"],
+  intervalo: ["Atenção", "Intervalo curto entre abastecimentos"],
+};
+
+const dia = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+/** Dias de `de` até `ate` (negativo se `ate` é antes). */
+export const diasEntre = (de: string, ate: string) => Math.round((dia(ate) - dia(de)) / 86_400_000);
+
+type Veiculo = { placa: string; secretaria: string } | undefined;
+export type Entrada = {
+  hoje: string;
+  veiculo: (id: string | null) => Veiculo;
+  abastecimentos: { id: string; data: string; veiculo_id: string; alertas: string[] }[];
+  /** Vencimentos de contrato (fornecedor), locação e termo de cessão. `veiculo_id` falta no contrato do fornecedor. */
+  vencimentos: { chave: string; rotulo: string; fim: string; veiculo_id: string | null; href: string }[];
+  ordens: { id: string; numero: string; data_os: string; veiculo_id: string }[];
+};
+
+export function montarAlertas(e: Entrada): Alerta[] {
+  const lista: Alerta[] = [];
+  for (const a of e.abastecimentos) {
+    const v = e.veiculo(a.veiculo_id);
+    for (const codigo of a.alertas) {
+      const [gravidade, titulo] = CODIGOS[codigo as AlertaCodigo] ?? ["Atenção", codigo];
+      lista.push({
+        chave: `abastecimento:${a.id}:${codigo}`.toLowerCase(),
+        tipo: "Abastecimento",
+        gravidade,
+        titulo,
+        texto: ALERTAS[codigo as AlertaCodigo] ?? "Alerta do abastecimento.",
+        placa: v?.placa ?? null,
+        secretaria: v?.secretaria ?? "",
+        quando: a.data,
+        href: `/abastecimentos/${a.id}`,
+      });
+    }
+  }
+  for (const c of e.vencimentos) {
+    const dias = diasEntre(e.hoje, c.fim);
+    if (dias > DIAS_VENCIMENTO) continue;
+    const v = e.veiculo(c.veiculo_id);
+    lista.push({
+      chave: c.chave,
+      tipo: "Contrato",
+      gravidade: dias <= DIAS_VENCIMENTO_GRAVE ? "Grave" : "Atenção",
+      titulo: dias < 0 ? `Vencido há ${-dias} ${-dias === 1 ? "dia" : "dias"}` : dias === 0 ? "Vence hoje" : `Vence em ${dias} ${dias === 1 ? "dia" : "dias"}`,
+      texto: c.rotulo,
+      placa: v?.placa ?? null,
+      secretaria: v?.secretaria ?? "",
+      quando: c.fim,
+      href: c.href,
+    });
+  }
+  for (const o of e.ordens) {
+    const dias = diasEntre(o.data_os, e.hoje);
+    if (dias <= DIAS_OS) continue;
+    const v = e.veiculo(o.veiculo_id);
+    lista.push({
+      chave: `os:${o.id}`,
+      tipo: "Manutenção",
+      gravidade: dias > DIAS_OS_GRAVE ? "Grave" : "Atenção",
+      titulo: `Ordem ${o.numero} aberta há ${dias} dias`,
+      texto: "Enquanto a ordem está aberta, o veículo não abastece. Conclua a ordem quando o serviço acabar.",
+      placa: v?.placa ?? null,
+      secretaria: v?.secretaria ?? "",
+      quando: o.data_os,
+      href: `/ordens-servico/${o.id}`,
+    });
+  }
+  // Grave primeiro, depois o mais recente.
+  return lista.sort((a, b) => Number(b.gravidade === "Grave") - Number(a.gravidade === "Grave") || b.quando.localeCompare(a.quando) || a.chave.localeCompare(b.chave));
+}
+
+/** Soma `n` dias a uma data AAAA-MM-DD. */
+export const somarDias = (iso: string, n: number) => new Date(dia(iso) + n * 86_400_000).toISOString().slice(0, 10);
