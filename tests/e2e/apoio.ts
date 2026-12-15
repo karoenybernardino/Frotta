@@ -89,7 +89,7 @@ export async function criarMaquina(page: Page, modelo: string, vinculo: "P" | "L
 
 /**
  * Frota mínima para os testes de combustível, pela tela (o service_role não tem GRANT em órgãos, veículos e
- * fornecedores): órgão e unidade, um veículo destinado, um fornecedor e o módulo de combustível. Devolve o id do veículo.
+ * fornecedores): órgão e unidade, um veículo destinado, um fornecedor e o módulo de combustível. Devolve o id do veículo e a sessão do gestor (o primeiro acesso só vale uma vez).
  * `codigos` precisa ter administrador e gestor_geral.
  */
 export async function prepararCombustivel(
@@ -147,6 +147,7 @@ export async function prepararCombustivel(
   await page.getByLabel("Número do documento").fill(o.documento);
   await page.getByRole("button", { name: "Salvar fornecedor" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fornecedor Fictício Teste");
+  const estado = await page.context().storageState();
   await page.context().close();
-  return veiculo;
+  return { veiculo, estado };
 }

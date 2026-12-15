@@ -1,22 +1,23 @@
 import { expect, test } from "@playwright/test";
-import { criarEntidade, entrar, prepararCombustivel, semBanco, semViolacoes } from "./apoio";
+import { criarEntidade, prepararCombustivel, semBanco, semViolacoes } from "./apoio";
 
 test.describe("abastecimento", () => {
   test.skip(semBanco, "sem Supabase local nesta máquina");
   let codigos: Record<string, string>;
   let veiculo: string;
+  let estado: Awaited<ReturnType<typeof prepararCombustivel>>["estado"];
 
   test.beforeAll(async ({ browser }) => {
     const { banco, entidade, codigos: c } = await criarEntidade("ABA", ["administrador", "gestor_geral"]);
     codigos = c;
-    veiculo = await prepararCombustivel(browser, {
+    ({ veiculo, estado } = await prepararCombustivel(browser, {
       codigos, entidade, banco, modelo: "Ambulancia Teste", tanque: "50", km: "1000", fornecedor: "posto", documento: "00.000.000/0001-91",
-    });
+    }));
   });
 
-  test("lança, vê na lista e a trava do hodômetro recusa", async ({ page }) => {
+  test("lança, vê na lista e a trava do hodômetro recusa", async ({ browser }) => {
     test.setTimeout(120_000);
-    await entrar(page, codigos.gestor_geral!);
+    const page = await (await browser.newContext({ storageState: estado })).newPage();
     const lancar = async (km: string) => {
       await page.goto(`/abastecimentos/novo?veiculo=${veiculo}`);
       await page.getByLabel("Hodômetro no painel (km)").fill(km);
