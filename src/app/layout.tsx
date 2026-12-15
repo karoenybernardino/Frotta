@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Barlow, Sora } from "next/font/google";
 import { headers } from "next/headers";
 import { scriptTema } from "@/lib/tema";
+import { ManterTema } from "@/ui/SeletorTema";
 import "./globals.css";
 
 const sora = Sora({ variable: "--font-sora", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
@@ -20,7 +21,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: scriptTema }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <ManterTema />
+        {children}
+      </body>
     </html>
   );
 }
