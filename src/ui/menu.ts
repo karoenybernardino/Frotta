@@ -9,6 +9,7 @@ const telas = (...nomes: string[]): ItemMenu[] => nomes.map((nome) => ({ nome })
 // Ordem e nomes do quadro aprovado (docs/telas/moldura.js).
 export const MENU: Entrada[] = [
   { icone: "inicio", nome: "Início", href: "/inicio" },
+  { icone: "sino", nome: "Alertas", href: "/alertas" },
   { icone: "certo", nome: "Assinaturas" },
   { icone: "frota", nome: "Frota", itens: [{ nome: "Veículos", href: "/veiculos" }, { nome: "Locados", href: "/locados" }, { nome: "Cedidos", href: "/cedidos" }, { nome: "Destinação e baixa", href: "/destinacao" }, ...telas("Transferências", "Ociosos e antieconômicos", "Baixa e leilão")] },
   { icone: "condutor", nome: "Condutores", itens: telas("Lista de condutores", "Score de motoristas") },
@@ -20,7 +21,7 @@ export const MENU: Entrada[] = [
   { icone: "escola", nome: "Transporte escolar e TFD", itens: telas("Rotas escolares", "Alunos por rota", "Custo por rota", "Viagens TFD") },
   { icone: "doc", nome: "Fornecedores e contratos", href: "/fornecedores" },
   { icone: "sim", nome: "Prestação de contas (SIM)", itens: [{ nome: "Fechamento do mês", href: "/fechamento" }, { nome: "Arquivos gerados", href: "/fechamento/arquivos" }] },
-  { icone: "rel", nome: "Relatórios", itens: telas("Central de relatórios", "Relatório de abastecimento", "Pacote de defesa", "Pedido LAI") },
+  { icone: "rel", nome: "Relatórios", itens: [...telas("Central de relatórios"), { nome: "Relatório de abastecimento", href: "/relatorios" }, ...telas("Pacote de defesa", "Pedido LAI")] },
 ];
 
 // Área da equipe FROTTA (docs/telas/equipe.js). O que não tem link é da etapa 8g.
