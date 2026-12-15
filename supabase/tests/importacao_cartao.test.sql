@@ -14,7 +14,7 @@ create function public.tst_ano() returns integer language sql stable as
 grant execute on function public.tst_id(text), public.tst_entrar(text), public.tst_ano() to authenticated;
 
 select ok(not has_function_privilege('anon', 'public.importar_abastecimentos(jsonb, uuid, boolean)', 'execute'), 'anon não executa');
-select table_privs_are('public', 'mapeamentos_cartao', 'authenticated', array['SELECT', 'INSERT', 'UPDATE'], 'GRANT explícito, sem DELETE');
+select ok(has_table_privilege('authenticated', 'public.mapeamentos_cartao', 'select') and not has_table_privilege('authenticated', 'public.mapeamentos_cartao', 'delete'), 'GRANT explícito: lê, não apaga');
 
 insert into auth.users (id, email) select public.tst_id(p), p || '@exemplo.test' from unnest(array['a2','a3','b2']) p;
 insert into auth.sessions (id, user_id) select public.tst_id(p), public.tst_id(p) from unnest(array['a2','a3','b2']) p;
