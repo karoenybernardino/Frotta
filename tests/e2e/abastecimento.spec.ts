@@ -35,7 +35,8 @@ test.describe("abastecimento", () => {
     await expect(page.getByText("Acima da capacidade do tanque")).toBeVisible();
 
     await lancar("1000");
-    await expect(page.getByRole("alert")).toHaveCount(0); // se o banco recusar, o erro aparece no log do CI
+    await page.waitForTimeout(1500);
+    expect((await page.getByRole("alert").allTextContents()).filter((t) => t.trim())).toEqual([]); // mostra o erro do banco no log do CI
     await expect(page).toHaveURL(/\/abastecimentos\?mes=/);
     await expect(page.getByRole("cell", { name: "Ambulancia Teste" })).toBeVisible();
     await expect(page.getByRole("cell", { name: "Servidor Fictício" })).toBeVisible();
