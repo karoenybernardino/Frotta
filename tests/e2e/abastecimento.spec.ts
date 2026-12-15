@@ -36,7 +36,7 @@ test.describe("abastecimento", () => {
 
     await lancar("1000");
     await expect(page).toHaveURL(/\/abastecimentos\?mes=/);
-    await expect(page.getByRole("cell", { name: "Ambulancia Teste" })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "Ambulancia Teste" }).first()).toBeVisible();
     await expect(page.getByRole("cell", { name: "Servidor Fictício" })).toBeVisible();
 
     await lancar("999");
