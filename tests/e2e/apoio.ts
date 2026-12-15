@@ -1,8 +1,8 @@
 // Entidade fictícia com pessoas, para os testes com banco.
 import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
-import { createClient } from "@supabase/supabase-js";
-import { expect, type Page } from "@playwright/test";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { expect, type Browser, type Page } from "@playwright/test";
 import { totp } from "./totp";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -85,4 +85,68 @@ export async function criarMaquina(page: Page, modelo: string, vinculo: "P" | "L
   await page.getByLabel("Hodômetro no cadastro (km)").fill("0");
   await page.getByRole("button", { name: "Salvar veículo" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Marca ${modelo}`);
+}
+
+/**
+ * Frota mínima para os testes de combustível, pela tela (o service_role não tem GRANT em órgãos, veículos e
+ * fornecedores): órgão e unidade, um veículo destinado, um fornecedor e o módulo de combustível. Devolve o id do veículo.
+ * `codigos` precisa ter administrador e gestor_geral.
+ */
+export async function prepararCombustivel(
+  browser: Browser,
+  o: { codigos: Record<string, string>; entidade: string; banco: SupabaseClient; modelo: string; placa?: string; tanque: string; km: string; fornecedor: "posto" | "administradora"; documento: string },
+) {
+  const ano = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Fortaleza", year: "numeric" }).format(new Date()));
+  const { error } = await o.banco.from("entidade_modulos").insert({ entidade_id: o.entidade, modulo: "combustivel", ativo: true, motivo: "teste" });
+  expect(error).toBeNull();
+
+  const admin = await (await browser.newContext()).newPage();
+  await entrar(admin, o.codigos.administrador!);
+  await admin.goto(`/administracao/orgaos?ano=${ano}`);
+  await admin.getByLabel("Código do órgão").fill("10");
+  await admin.getByLabel("Nome do órgão").fill("Saúde Fictícia");
+  await admin.getByRole("button", { name: "Salvar órgão" }).click();
+  await expect(aviso(admin, "Órgão salvo.")).toBeVisible();
+  await admin.getByLabel("Órgão", { exact: true }).selectOption({ label: "10 · Saúde Fictícia" });
+  await admin.getByLabel("Código da unidade").fill("1001");
+  await admin.getByLabel("Nome da unidade").fill("Hospital Fictício");
+  await admin.getByRole("button", { name: "Salvar unidade" }).click();
+  await expect(admin.getByRole("cell", { name: "Hospital Fictício" })).toBeVisible();
+  await admin.context().close();
+
+  const page = await (await browser.newContext()).newPage();
+  await entrar(page, o.codigos.gestor_geral!);
+  await page.goto("/veiculos/novo");
+  await page.getByLabel("Marca", { exact: true }).fill("Marca");
+  await page.getByLabel("Modelo e versão").fill(o.modelo);
+  if (o.placa) await page.getByLabel("Placa").fill(o.placa);
+  await page.getByLabel("Ano de fabricação").fill("2024");
+  await page.getByLabel("Ano do modelo").fill("2024");
+  await page.getByLabel("Combustível").selectOption("D");
+  await page.getByLabel("Capacidade do tanque (litros)").fill(o.tanque);
+  await page.getByLabel("Vínculo com a entidade").selectOption("P");
+  await page.getByLabel("Entrou na frota em").fill(`${ano}-01-02`);
+  await page.getByLabel("Hodômetro no cadastro (km)").fill(o.km);
+  await page.getByRole("button", { name: "Salvar veículo" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Marca ${o.modelo}`);
+  const veiculo = /\/veiculos\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+
+  await page.goto("/destinacao");
+  const opcao = await page.getByLabel("Veículo", { exact: true }).locator("option", { hasText: o.modelo }).textContent();
+  await page.getByLabel("Veículo", { exact: true }).selectOption({ label: opcao! });
+  await page.getByLabel("Órgão e unidade orçamentária").selectOption({ label: `10.1001 Hospital Fictício (${ano})` });
+  await page.getByLabel("Data de inclusão").fill(`${ano}-01-02`);
+  await page.getByLabel("Finalidade", { exact: true }).selectOption("2");
+  await page.getByLabel("Hodômetro na inclusão (km)").fill(o.km);
+  await page.getByRole("button", { name: "Salvar destinação" }).click();
+  await expect(aviso(page, "Destinação salva.")).toBeVisible();
+
+  await page.goto("/fornecedores/novo");
+  await page.getByLabel("Nome", { exact: true }).fill("Fornecedor Fictício Teste");
+  await page.getByLabel("Tipo", { exact: true }).selectOption(o.fornecedor);
+  await page.getByLabel("Número do documento").fill(o.documento);
+  await page.getByRole("button", { name: "Salvar fornecedor" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fornecedor Fictício Teste");
+  await page.context().close();
+  return veiculo;
 }
