@@ -217,15 +217,30 @@ function odometroMenor(c: Contexto) {
   }
 }
 
+/** Quantidade (3 casas) × preço (2 casas) contra o total (2 casas), com a folga do preço de 3 casas. */
+export function totalConfere(quantidade: string, preco: string, total: string): boolean {
+  const q = escalar(quantidade, 3);
+  const p = escalar(preco, 2);
+  const t = escalar(total, 2);
+  if (q === null || p === null || t === null) return true; // formato é assunto de formatar/conferir
+  // Tudo em milionésimos: q×p = Q·P·10; total = T·10⁴; folga = q×0,005 + 0,01 = Q·5 + 10⁴.
+  const diferenca = q * p * 10n - t * 10000n;
+  return (diferenca < 0n ? -diferenca : diferenca) <= q * 5n + 10000n;
+}
+
+/** Total de 2 casas = quantidade × preço, arredondado para cima na metade (como a nota do posto). */
+export function calcularTotal(quantidade: string, preco: string): string | null {
+  const q = escalar(quantidade, 3);
+  const p = escalar(preco, 2);
+  if (q === null || p === null) return null;
+  const centavos = (q * p + 500n) / 1000n;
+  const texto = centavos.toString().padStart(3, "0");
+  return `${texto.slice(0, -2)}.${texto.slice(-2)}`;
+}
+
 function total(c: Contexto) {
   for (const l of linhas(c.lote, "994")) {
-    const q = escalar(v(l.r, "quantidade"), 3);
-    const p = escalar(v(l.r, "preco_unitario"), 2);
-    const t = escalar(v(l.r, "valor_total"), 2);
-    if (q === null || p === null || t === null) continue;
-    // Tudo em milionésimos: q×p = Q·P·10; total = T·10⁴; folga = q×0,005 + 0,01 = Q·5 + 10⁴.
-    const diferenca = q * p * 10n - t * 10000n;
-    if ((diferenca < 0n ? -diferenca : diferenca) > q * 5n + 10000n) {
+    if (!totalConfere(v(l.r, "quantidade"), v(l.r, "preco_unitario"), v(l.r, "valor_total"))) {
       erro(c, l, "TOTAL", "valor_total", "valor total não bate com quantidade × preço unitário. Confira a nota.");
     }
   }

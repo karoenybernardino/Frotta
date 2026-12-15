@@ -2,7 +2,7 @@
 
 ## Etapa atual
 
-Etapa 3, frota (`docs/plano-de-desenvolvimento.md`, seção 4). Partes 3a a 3e, uma branch por parte (`etapa-3a`…).
+Etapa 4, abastecimento (`docs/plano-de-desenvolvimento.md`, seção 4). Partes 4a a 4c, uma branch por parte (`etapa-4a`…).
 
 ## Regras fixas (plano de desenvolvimento, seção 9)
 

@@ -32,5 +32,14 @@ export const FORMAS_COBRANCA = {
   "2": "por mês", "1": "por km", "3": "por quinzena", "4": "por semana", "5": "por dia", "6": "por hora",
 } as const;
 
+/** Tabela 994: combustível que sai no abastecimento (a 989 também aceita F, T e H no cadastro). */
+export const COMBUSTIVEIS_994 = { G: "Gasolina", E: "Etanol", D: "Diesel", N: "GNV", L: "Elétrico" } as const;
+
+export const UNIDADES_MEDIDA = { "1": "Litro", "2": "m³", "3": "kWh" } as const;
+
+export const PAGAMENTOS = {
+  "1": "Autorização para faturamento mensal", "2": "Cartão combustível", "3": "Cartão corporativo", "4": "Suprimento de fundos",
+} as const;
+
 /** Códigos de uma lista como tupla, para z.enum. */
 export const codigos = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];

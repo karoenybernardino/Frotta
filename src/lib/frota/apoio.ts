@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { data, decimal, numeros, opcional, texto } from "./comum";
 
-export const TIPOS_FORNECEDOR = { posto: "Posto", oficina: "Oficina", locadora: "Locadora" } as const;
+export const TIPOS_FORNECEDOR = { posto: "Posto", oficina: "Oficina", locadora: "Locadora", administradora: "Administradora" } as const;
 
 export const ITENS_PRECO = {
   G: "Gasolina (litro)", E: "Etanol (litro)", D: "Diesel (litro)", N: "GNV (m³)", L: "Energia (kWh)",
@@ -34,7 +34,7 @@ const DOC_ERRADO = { message: "O CNPJ tem 14 números e o CPF, 11.", path: ["doc
 
 export const esquemaFornecedor = z
   .object({
-    tipo: z.enum(["posto", "oficina", "locadora"]),
+    tipo: z.enum(["posto", "oficina", "locadora", "administradora"]),
     ...documento,
     nome: texto(2, 60, "Digite o nome do fornecedor."),
     contato: opcional(50),

@@ -13,7 +13,7 @@ export const MENU: Entrada[] = [
   { icone: "frota", nome: "Frota", itens: [{ nome: "Veículos", href: "/veiculos" }, { nome: "Locados", href: "/locados" }, { nome: "Cedidos", href: "/cedidos" }, { nome: "Destinação e baixa", href: "/destinacao" }, ...telas("Transferências", "Ociosos e antieconômicos", "Baixa e leilão")] },
   { icone: "condutor", nome: "Condutores", itens: telas("Lista de condutores", "Score de motoristas") },
   { icone: "uso", nome: "Uso dos veículos", itens: telas("Solicitações", "Escala", "Mapa diário", "Garagem", "Reservas") },
-  { icone: "bomba", nome: "Abastecimento", itens: telas("Lançamentos", "Requisições", "Notas fiscais", "Cotas", "Preço pago × ANP") },
+  { icone: "bomba", nome: "Abastecimento", itens: [{ nome: "Lançamentos", href: "/abastecimentos" }, ...telas("Requisições", "Notas fiscais", "Cotas", "Preço pago × ANP")] },
   { icone: "chave", nome: "Manutenção", itens: telas("Ordens de serviço", "Solicitações", "Cotações", "Planos preventivos", "Pneus", "Veículo substituto", "Estoque de peças") },
   { icone: "multa", nome: "Multas, licenças e sinistros", itens: telas("Multas", "Licenciamento e seguro", "Sinistros", "Outras despesas") },
   { icone: "tanque", nome: "Combustível próprio", itens: telas("Tanques e saldo", "Entrada por compra", "Saída e transferência", "Ajuste de estoque") },
