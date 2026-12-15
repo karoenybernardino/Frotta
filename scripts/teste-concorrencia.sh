@@ -26,8 +26,8 @@ insert into public.unidades_orcamentarias (id, entidade_id, orgao_id, codigo, no
 insert into public.fornecedores (id, entidade_id, tipo, tipo_doc, documento, nome)
   values ('$(ID b1)', '$(ID 0a)', 'posto', '1', '00000000000191', 'Posto Fictício');
 insert into public.veiculos (id, entidade_id, marca, modelo, ano_fabricacao, ano_modelo, combustivel, tipo_veiculo, vinculacao, data_entrada, odometro)
-  select ('$(ID c0)'::uuid), '$(ID 0a)', 'Marca', 'Modelo', 2020, 2020, 'D', 'Z', 'P', make_date($ANO, 1, 2), 100
-  union all select ('$(ID c1)'::uuid), '$(ID 0a)', 'Marca', 'Modelo', 2020, 2020, 'D', 'Z', 'P', make_date($ANO, 1, 2), 100;
+  select v, '$(ID 0a)'::uuid, 'Marca', 'Modelo', 2020, 2020, 'D', 'Z', 'P', make_date($ANO, 1, 2), 100
+  from unnest(array['$(ID c0)'::uuid, '$(ID c1)'::uuid]) v;
 insert into public.destinacoes (entidade_id, veiculo_id, uo_id, exercicio, data_inclusao, odometro, finalidade, referencia)
   select '$(ID 0a)', v, '$(ID f1)', $ANO, make_date($ANO, 1, 10), 100, '2', $ANO * 100 + 1 from unnest(array['$(ID c0)'::uuid, '$(ID c1)'::uuid]) v;
 SQL
