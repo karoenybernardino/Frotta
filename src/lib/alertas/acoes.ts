@@ -8,7 +8,7 @@ import { clienteSessao } from "@/lib/supabase/servidor";
 
 export type Estado = { erro?: string; ok?: string } | undefined;
 
-export const esquemaTratar = z.object({
+const esquemaTratar = z.object({
   chave: z.string().regex(/^[a-z0-9_:.-]{5,120}$/, "Alerta inválido."),
   justificativa: texto(15, 300, "Explique em pelo menos 15 letras o que foi feito."),
 });
