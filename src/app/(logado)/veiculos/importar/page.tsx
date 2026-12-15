@@ -34,7 +34,7 @@ export default async function Importar() {
 
       <Painel aria-label="Enviar planilha" className="max-w-[640px] p-5">
         <Formulario acao={importarPlanilha} botao="Enviar">
-          <Campo rotulo="Planilha (CSV)" name="arquivo" type="file" accept=".csv,text/csv" required dica="No Excel: Salvar como, tipo CSV. Até 1.000 linhas." />
+          <Campo rotulo="Planilha (.xlsx ou CSV)" name="arquivo" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required dica="Primeira aba, até 1.000 linhas. Deixe RENAVAM e CPF como texto." />
           <Escolha rotulo="O que fazer" name="modo" defaultValue="conferir">
             <option value="conferir">Só conferir</option>
             <option value="importar">Importar</option>

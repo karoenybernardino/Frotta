@@ -33,7 +33,7 @@ test.describe("importação da frota", () => {
     await entrar(page, codigos.gestor_geral!);
     await page.goto("/veiculos/importar");
     await semViolacoes(page);
-    await page.getByLabel("Planilha (CSV)").setInputFiles({ name: "frota.csv", mimeType: "text/csv", buffer: planilha });
+    await page.getByLabel("Planilha (.xlsx ou CSV)").setInputFiles({ name: "frota.csv", mimeType: "text/csv", buffer: planilha });
     await page.getByRole("button", { name: "Enviar" }).click();
     await expect(aviso(page, "4 veículos conferidos.")).toBeVisible();
     await page.getByLabel("O que fazer").selectOption("importar");
