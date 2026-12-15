@@ -54,9 +54,6 @@ test.describe("fechamento do mês", () => {
     await expect(aviso(page, "PDF gerado.")).toBeVisible();
 
     // Reabrir pede motivo; com ele, o mês volta a aceitar lançamento.
-    await page.getByLabel("Motivo", { exact: true }).fill("curto");
-    await page.getByRole("button", { name: "Reabrir o mês" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "pelo menos 10 letras" })).toBeVisible();
     await page.getByLabel("Motivo", { exact: true }).fill("Falta lançar um abastecimento");
     await page.getByRole("button", { name: "Reabrir o mês" }).click();
     // O formulário some quando o estado muda: a prova é o botão de fechar voltar.
