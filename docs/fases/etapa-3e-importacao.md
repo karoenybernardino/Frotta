@@ -8,7 +8,7 @@
 
 | Assunto | Decisão |
 |---|---|
-| Formato | CSV (o Excel salva como "CSV"). Aceita `;` ou `,`, UTF-8 ou Windows-1252. Ler `.xlsx` pediria a biblioteca `read-excel-file`: fica para quando você autorizar |
+| Formato | `.xlsx` (primeira aba, pela biblioteca `read-excel-file`, autorizada em 15/12/2026) ou CSV com `;` ou `,`, UTF-8 ou Windows-1252 |
 | Uma planilha | Veículo, destinação atual e, se locado ou cedido, contrato ou termo, na mesma linha |
 | Já no TCE | Coluna `ja_no_sim` (S ou N): o que já foi enviado não sai de novo |
 | Regras | As mesmas do formulário (mesmo esquema Zod) |

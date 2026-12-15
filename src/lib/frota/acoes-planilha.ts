@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { exigirPapel } from "@/lib/acesso/sessao";
 import { hoje } from "@/lib/entidade/regras";
 import { clienteSessao } from "@/lib/supabase/servidor";
+import { lerXlsx } from "./xlsx";
 import { conferirPlanilha, decodificar, lerCsv, LIMITE_BYTES, type Item } from "./planilha";
 
 export type Estado = { erro?: string; ok?: string } | undefined;
@@ -15,10 +16,19 @@ const listar = (erros: string[]) =>
 export async function importarPlanilha(_: Estado, formData: FormData): Promise<Estado> {
   await exigirPapel("gestor_geral");
   const arquivo = formData.get("arquivo");
-  if (!(arquivo instanceof File) || !arquivo.size) return { erro: "Escolha a planilha em CSV." };
+  if (!(arquivo instanceof File) || !arquivo.size) return { erro: "Escolha a planilha (.xlsx ou CSV)." };
   if (arquivo.size > LIMITE_BYTES) return { erro: "A planilha passa de 900 KB. Divida em partes." };
   const supabase = (await clienteSessao())!;
-  const { itens, erros } = conferirPlanilha(lerCsv(decodificar(new Uint8Array(await arquivo.arrayBuffer()))), Number(hoje().slice(0, 4)));
+  const bytes = new Uint8Array(await arquivo.arrayBuffer());
+  // .xlsx é um zip: começa com "PK".
+  const ehXlsx = bytes[0] === 0x50 && bytes[1] === 0x4b;
+  let tabela: string[][];
+  try {
+    tabela = ehXlsx ? await lerXlsx(bytes) : lerCsv(decodificar(bytes));
+  } catch {
+    return { erro: "Não foi possível ler a planilha. Salve de novo como .xlsx ou CSV." };
+  }
+  const { itens, erros } = conferirPlanilha(tabela, Number(hoje().slice(0, 4)));
 
   // Os códigos de órgão e unidade da planilha viram o id do cadastro daquele ano.
   const { data, error } = await supabase.from("unidades_orcamentarias").select("id, codigo, orgaos(codigo, exercicio)");
