@@ -120,7 +120,7 @@ export async function prepararCombustivel(
   await page.goto("/veiculos/novo");
   await page.getByLabel("Marca", { exact: true }).fill("Marca");
   await page.getByLabel("Modelo e versão").fill(o.modelo);
-  if (o.placa) await page.getByLabel("Placa").fill(o.placa);
+  if (o.placa) await page.getByLabel("Placa", { exact: true }).fill(o.placa);
   await page.getByLabel("Ano de fabricação").fill("2024");
   await page.getByLabel("Ano do modelo").fill("2024");
   await page.getByLabel("Combustível").selectOption("D");
