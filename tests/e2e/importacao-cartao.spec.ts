@@ -1,23 +1,22 @@
 import { expect, test } from "@playwright/test";
-import { criarEntidade, entrar, prepararCombustivel, semBanco } from "./apoio";
+import { criarEntidade, prepararCombustivel, semBanco } from "./apoio";
 
 const ANO = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Fortaleza", year: "numeric" }).format(new Date()));
 
 test.describe("importação do cartão", () => {
   test.skip(semBanco, "sem Supabase local nesta máquina");
-  let codigos: Record<string, string>;
+  let estado: Awaited<ReturnType<typeof prepararCombustivel>>["estado"];
 
   test.beforeAll(async ({ browser }) => {
-    const { banco, entidade, codigos: c } = await criarEntidade("IMP", ["administrador", "gestor_geral"]);
-    codigos = c;
-    await prepararCombustivel(browser, {
+    const { banco, entidade, codigos } = await criarEntidade("IMP", ["administrador", "gestor_geral"]);
+    ({ estado } = await prepararCombustivel(browser, {
       codigos, entidade, banco, modelo: "Van Teste", placa: "IMP1D23", tanque: "80", km: "1000", fornecedor: "administradora", documento: "00.000.000/0002-72",
-    });
+    }));
   });
 
-  test("confere sem gravar, importa o que passa e deixa a linha travada de fora", async ({ page }) => {
+  test("confere sem gravar, importa o que passa e deixa a linha travada de fora", async ({ browser }) => {
     test.setTimeout(120_000);
-    await entrar(page, codigos.gestor_geral!);
+    const page = await (await browser.newContext({ storageState: estado })).newPage();
     await page.goto("/abastecimentos/importar");
     const csv = [
       "Data;Placa;Hodometro;Produto;Litros;Valor Unitario;CPF Condutor",
