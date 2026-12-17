@@ -17,6 +17,7 @@ test.describe("treinamento e certificado", () => {
     await semViolacoes(gestor);
     await gestor.getByRole("link", { name: "Começar" }).click();
     const botoes = gestor.getByRole("button", { name: "Concluir lição" });
+    await expect(botoes.first()).toBeVisible(); // count() não espera a página abrir
     // Cada envio troca o formulário por "Concluída": o número de botões cai de um em um.
     for (let restam = await botoes.count(); restam > 0; restam--) {
       await botoes.first().click();
