@@ -24,6 +24,13 @@ export const MENU: Entrada[] = [
   { icone: "rel", nome: "Relatórios", itens: [...telas("Central de relatórios"), { nome: "Relatório de abastecimento", href: "/relatorios" }, ...telas("Pacote de defesa", "Pedido LAI")] },
 ];
 
+// App do motorista (celular): só o que ele faz.
+export const MENU_MOTORISTA: Entrada[] = [
+  { icone: "inicio", nome: "Hoje", href: "/m" },
+  { icone: "multa", nome: "Ocorrência", href: "/m/ocorrencia" },
+  { icone: "condutor", nome: "Meu cadastro", href: "/m/cadastro" },
+];
+
 // Área da equipe FROTTA (docs/telas/equipe.js). 
 export const MENU_EQUIPE: Entrada[] = [
   { icone: "inicio", nome: "Painel", href: "/equipe/painel" },

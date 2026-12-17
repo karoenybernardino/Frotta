@@ -23,6 +23,7 @@ const ABAS = [["", "Tudo"], ["e", "Erros do SIM"], ["a", "Alertas"], ["p", "Praz
 export default async function Inicio({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   const pessoa = await exigirSessao();
   if (pessoa.tabela === "equipe") redirect("/equipe/clientes");
+  if (pessoa.papeis.length > 0 && pessoa.papeis.every((p) => p === "motorista")) redirect("/m");
   const { f } = await searchParams;
   const filtro = ABAS.some(([k]) => k === f) ? (f ?? "") : "";
   const supabase = (await clienteSessao())!;
