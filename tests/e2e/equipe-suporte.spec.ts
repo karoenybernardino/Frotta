@@ -66,7 +66,7 @@ test.describe("suporte, comunicados e faturamento", () => {
 
     await daEquipe.getByLabel("O que resolveu").fill("Fechamento refeito.");
     await daEquipe.getByRole("button", { name: "Encerrar chamado" }).click();
-    await expect(daEquipe.getByText("Chamado encerrado.")).toBeVisible();
+    await expect(daEquipe.getByText("Resolvido: Fechamento refeito.")).toBeVisible();
   });
 
   test("a equipe envia comunicado, o cliente lê, e o faturamento registra a nota e o recebimento", async ({ browser }) => {
@@ -105,6 +105,6 @@ test.describe("suporte, comunicados e faturamento", () => {
     await doCliente.goto("/suporte");
     await expect(doCliente.getByText("Manutenção no sábado").first()).toBeVisible();
     await doCliente.getByRole("button", { name: "Marcar como lido" }).first().click();
-    await expect(doCliente.getByText("Marcado como lido.")).toBeVisible();
+    await expect(doCliente.getByRole("button", { name: "Marcar como lido" })).toHaveCount(0);
   });
 });
