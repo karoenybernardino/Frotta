@@ -4,19 +4,16 @@ import { criarEntidade, entrar, semBanco, semViolacoes } from "./apoio";
 test.describe("condutores e uso dos veículos", () => {
   test.skip(semBanco, "sem Supabase local nesta máquina");
   let codigos: Record<string, string>;
+  let banco: Awaited<ReturnType<typeof criarEntidade>>["banco"];
+  let entidade: string;
 
   test.beforeAll(async () => {
-    ({ codigos } = await criarEntidade("CON", ["administrador", "gestor_geral"]));
+    ({ codigos, banco, entidade } = await criarEntidade("CON", ["administrador", "gestor_geral"]));
   });
 
   test("o gestor cadastra o condutor, o CPF fica mascarado e o pedido não é decidido por quem pediu", async ({ browser }) => {
-    const admin = await (await browser.newContext()).newPage();
-    await entrar(admin, codigos.administrador!);
-    await admin.goto("/administracao/unidades");
-    await admin.getByLabel("Nome da unidade").fill("Saúde Fictícia");
-    await admin.getByRole("button", { name: "Salvar unidade" }).click();
-    await expect(admin.getByRole("cell", { name: "Saúde Fictícia" }).first()).toBeVisible();
-    await admin.context().close();
+    const { error } = await banco.from("unidades").insert({ entidade_id: entidade, nome: "Saúde Fictícia" });
+    expect(error).toBeNull();
 
     const page = await (await browser.newContext()).newPage();
     await entrar(page, codigos.gestor_geral!);
