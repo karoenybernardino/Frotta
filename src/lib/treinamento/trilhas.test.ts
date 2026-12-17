@@ -14,8 +14,8 @@ describe("trilhas de treinamento", () => {
       for (const l of licoesDe(t)) expect(l.passos.length).toBeGreaterThan(0);
     }
   });
-  it("todo papel do sistema recebe ao menos uma trilha", () => {
-    for (const p of Object.keys(PAPEIS)) expect(trilhasDe([p]).length, p).toBeGreaterThan(0);
+  it("todo papel de servidor recebe ao menos uma trilha (posto e oficina são de fora)", () => {
+    for (const p of Object.keys(PAPEIS).filter((x) => x !== "posto" && x !== "oficina")) expect(trilhasDe([p]).length, p).toBeGreaterThan(0);
   });
   it("quem acumula papéis recebe cada trilha uma vez", () => {
     expect(trilhasDe(["gestor_geral", "administrador", "motorista"]).map((t) => t.id)).toEqual(["gestor", "motorista"]);
