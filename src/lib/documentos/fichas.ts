@@ -5,6 +5,8 @@ import { dataHora } from "@/lib/auditoria/auditoria";
 import { CAMPOS, cpfMascarado, type Campo, type TabelaCorrigivel } from "@/lib/correcao/correcao";
 import { nomeMes } from "@/lib/fechamento/fechamento";
 import { br, um } from "@/lib/frota/comum";
+import { cnhPorFinal, COMBUSTIVEL_NIVEL, cpfPorMeio, CURSOS, ITENS, TIPOS_TRANSFERENCIA, VINCULOS } from "@/lib/condutores/condutores";
+import { diaHoraLocal, ESPECIAIS, TIPOS_PEDIDO } from "@/lib/uso/uso";
 import { prazoDeEnvio } from "@/lib/sim/prazo";
 import { COMBUSTIVEIS, COMBUSTIVEIS_994, FINALIDADES, FORMAS_COBRANCA, MOTIVOS_BAIXA, PAGAMENTOS, SITUACOES, TIPOS_DOC, TIPOS_VEICULO, UNIDADES_MEDIDA, VINCULACOES } from "@/lib/sim/dominios";
 import type { clienteSessao } from "@/lib/supabase/servidor";
@@ -225,5 +227,66 @@ async function correcao(supabase: Banco, id: string): Promise<Ficha> {
   };
 }
 
-export const FICHAS = { fornecedor, veiculo, locacao, cessao, destinacao, baixa, abastecimento, ordem_servico: ordemServico, fechamento, correcao };
+// Nunca traz CPF, RG nem número completo da CNH: o PDF circula fora do sistema.
+async function condutor(supabase: Banco, id: string): Promise<Ficha> {
+  const { data: c } = await supabase
+    .from("condutores")
+    .select("nome, matricula, vinculo, cpf_meio, cnh_final, cnh_categoria, primeira_habilitacao, cnh_validade, cursos, termo_assinado_em, ativo, unidades(nome)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!c) return null;
+  const un = um(c.unidades as { nome: string } | { nome: string }[] | null);
+  return {
+    titulo: `Ficha do condutor ${c.nome}`.slice(0, 200),
+    paragrafos: [
+      `Secretaria: ${un?.nome ?? "não informada"}. Matrícula ${c.matricula}. Vínculo: ${VINCULOS[c.vinculo as keyof typeof VINCULOS]}. Situação: ${c.ativo ? "ativo" : "desativado"}.`,
+      `CPF ${cpfPorMeio(c.cpf_meio)}. CNH categoria ${c.cnh_categoria}, final ${cnhPorFinal(c.cnh_final).slice(-4)}, primeira habilitação em ${br(c.primeira_habilitacao)}, válida até ${br(c.cnh_validade)}.`,
+      `Cursos especiais: ${c.cursos.map((k: string) => CURSOS[k as keyof typeof CURSOS]).join(", ") || "nenhum"}.`,
+      `Termo de responsabilidade: ${c.termo_assinado_em ? `assinado em ${dataHora(c.termo_assinado_em)}` : "ainda não assinado"}.`,
+    ],
+  };
+}
+
+async function transferencia(supabase: Banco, id: string): Promise<Ficha> {
+  const { data: t } = await supabase
+    .from("transferencias")
+    .select("*, veiculos(placa, marca, modelo), de:unidades!transferencias_de_unidade_id_entidade_id_fkey(nome), para:unidades!transferencias_para_unidade_id_entidade_id_fkey(nome), recebedor:usuarios!transferencias_recebedor_id_entidade_id_fkey(nome)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!t) return null;
+  const v = um(t.veiculos as Destinado | Destinado[]) as Destinado;
+  const nome = (x: unknown) => um(x as { nome: string } | { nome: string }[] | null)?.nome ?? "não informado";
+  return {
+    titulo: `Termo de transferência ${String(t.numero).padStart(4, "0")}/${t.ano}`,
+    paragrafos: [
+      `Veículo ${v.marca} ${v.modelo}, placa ${v.placa ?? "sem placa"}, passa de ${nome(t.de)} para ${nome(t.para)} em ${br(t.data)}. Transferência ${TIPOS_TRANSFERENCIA[t.tipo as keyof typeof TIPOS_TRANSFERENCIA].toLowerCase()}${t.volta_em ? `, com volta em ${br(t.volta_em)}` : ""}.`,
+      `Ato que autoriza: ${t.ato}. Motivo: ${t.motivo}`,
+      `Estado na entrega: hodômetro ${t.odometro.toLocaleString("pt-BR")} km, tanque ${COMBUSTIVEL_NIVEL[t.combustivel as keyof typeof COMBUSTIVEL_NIVEL].toLowerCase()}. Itens: ${t.itens.map((k: string) => ITENS[k as keyof typeof ITENS]).join(", ") || "nenhum"}.`,
+      `Avarias: ${t.avarias}`,
+      `Quem recebe: ${nome(t.recebedor)}. ${t.situacao === "concluida" ? `Recebimento confirmado em ${dataHora(t.recebido_em)}.` : t.situacao === "cancelada" ? `Termo cancelado: ${t.cancelado_motivo}.` : "Aguardando a confirmação de quem recebe."}`,
+      "Assinatura de quem entrega: ______________________________",
+      "Assinatura de quem recebe: ______________________________",
+    ],
+  };
+}
+
+async function solicitacao(supabase: Banco, id: string): Promise<Ficha> {
+  const { data: s } = await supabase.from("solicitacoes").select("*, unidades(nome)").eq("id", id).maybeSingle();
+  if (!s) return null;
+  const un = um(s.unidades as { nome: string } | { nome: string }[] | null);
+  return {
+    titulo: `Solicitação de veículo ${String(s.numero).padStart(4, "0")}`,
+    paragrafos: [
+      `Secretaria: ${un?.nome ?? "não informada"}. Finalidade: ${s.finalidade}. Veículo pedido: ${TIPOS_PEDIDO[s.tipo_veiculo as keyof typeof TIPOS_PEDIDO].toLowerCase()}.`,
+      `Saída: ${diaHoraLocal(s.saida_em)}, de ${s.origem}. Volta: ${diaHoraLocal(s.volta_em)}. Percurso: ${s.percurso} (cerca de ${s.km_estimado} km).`,
+      `Passageiros: ${s.passageiros}. Recebe no destino: ${s.responsavel_destino}.${s.carga ? ` Carga: ${s.carga}.` : ""}`,
+      `Justificativa: ${s.justificativa}`,
+      ...(s.especial.length ? [`Autorização especial (${s.especial.map((k: string) => ESPECIAIS[k as keyof typeof ESPECIAIS]).join("; ")}): ${s.autorizada === null ? "aguardando" : s.autorizada ? `concedida. ${s.autorizacao_obs}` : `negada. ${s.autorizacao_obs}`}`] : []),
+      `Situação: ${s.situacao === "aprovada" ? "aprovada" : s.situacao === "recusada" ? `recusada. ${s.recusa_motivo}` : s.situacao === "cancelada" ? `cancelada. ${s.cancelado_motivo}` : "em análise"}.`,
+      // A lista de nomes dos passageiros fica só na tela: o PDF circula fora do sistema.
+    ],
+  };
+}
+
+export const FICHAS = { fornecedor, veiculo, locacao, cessao, destinacao, baixa, abastecimento, ordem_servico: ordemServico, fechamento, correcao, condutor, transferencia, solicitacao };
 export type DonoFicha = keyof typeof FICHAS;
