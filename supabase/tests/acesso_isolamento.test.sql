@@ -36,6 +36,8 @@ create temp view tabelas_testadas as
                       -- 8f: isolamento em caixa_assinatura.test.sql
                       'pedidos', 'pedido_movimentos', 'assinaturas',
 
+                      -- 8c: isolamento em app_motorista.test.sql
+                      'ocorrencias',
                       -- 8g: isolamento em equipe_suporte.test.sql
                       'chamados', 'chamado_mensagens', 'pedidos_acesso', 'comunicados', 'comunicado_leituras', 'faturas']) as nome;
 select is_empty(
