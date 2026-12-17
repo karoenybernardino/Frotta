@@ -63,6 +63,22 @@ export const CATEGORIAS = {
     recibo: { rotulo: "Recibo da contabilidade", tipos: QUALQUER, limite: 10 * MB },
     outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
   },
+  condutor: {
+    cnh: { rotulo: "Cópia da CNH", tipos: QUALQUER, limite: 10 * MB },
+    curso: { rotulo: "Certificado de curso", tipos: QUALQUER, limite: 10 * MB },
+    termo: { rotulo: "Termo de responsabilidade", tipos: QUALQUER, limite: 10 * MB },
+    outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
+  },
+  transferencia: {
+    foto: { rotulo: "Foto do veículo", tipos: IMAGENS, limite: 10 * MB },
+    termo: { rotulo: "Termo assinado", tipos: QUALQUER, limite: 10 * MB },
+    outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
+  },
+  solicitacao: {
+    oficio: { rotulo: "Ofício", tipos: QUALQUER, limite: 10 * MB },
+    convite: { rotulo: "Convite ou agendamento", tipos: QUALQUER, limite: 10 * MB },
+    outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
+  },
   pedido: {
     orcamento: { rotulo: "Orçamento", tipos: QUALQUER, limite: 10 * MB },
     comprovante: { rotulo: "Comprovante", tipos: QUALQUER, limite: 10 * MB },

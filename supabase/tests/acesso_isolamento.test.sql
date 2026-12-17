@@ -31,6 +31,8 @@ create temp view tabelas_testadas as
                       'correcoes_sim',
                       -- 6c: isolamento em inicio_alertas.test.sql
                       'alertas_tratados',
+                      -- 8a: isolamento em condutores_uso.test.sql
+                      'condutores', 'transferencias', 'solicitacoes', 'agendamentos', 'viagens',
                       -- 8f: isolamento em caixa_assinatura.test.sql
                       'pedidos', 'pedido_movimentos', 'assinaturas']) as nome;
 select is_empty(
