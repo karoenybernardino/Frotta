@@ -78,15 +78,20 @@ select throws_ok($$update public.chamados set situacao = 'encerrado'$$, '42501',
 select public.tst_entrar('e3');
 select lives_ok($$insert into ids select 'p1', public.pedir_acesso_suporte((select id from ids where nome = 'c1'), 'Ver o envio travado', 4)$$, 'suporte pede acesso');
 select throws_ok($$select public.pedir_acesso_suporte((select id from ids where nome = 'c1'), 'Outra vez', 1)$$, 'P0001', null, 'dois pedidos abertos no mesmo chamado não passam');
+select public.tst_entrar('e1');
 select is(app.suporte_liberado(public.tst_id('0a')), false, 'nada abre antes de autorizar');
+select public.tst_entrar('e3');
 select public.tst_entrar('a2');
 select throws_ok($$select public.decidir_acesso_suporte((select id from ids where nome = 'p1'), true)$$, '42501', null, 'gestor não autoriza o acesso');
 select is_empty('select 1 from public.pedidos_acesso', 'gestor não vê pedido de acesso');
 select public.tst_entrar('a1');
 select is((select count(*)::int from public.pedidos_acesso), 1, 'administrador vê o pedido');
 select lives_ok($$select public.decidir_acesso_suporte((select id from ids where nome = 'p1'), true)$$, 'administrador autoriza');
-select public.tst_entrar('e3');
+-- Só quem a equipe marcou para ver cliente (aqui, o administrador) usa a autorização.
+select public.tst_entrar('e1');
 select is(app.suporte_liberado(public.tst_id('0a')), true, 'depois de autorizar, o acesso abre');
+select public.tst_entrar('e3');
+select is(app.suporte_liberado(public.tst_id('0a')), false, 'suporte sem marca de ver clientes continua sem acesso');
 select throws_ok($$select public.decidir_acesso_suporte((select id from ids where nome = 'p1'), true)$$, '42501', null, 'equipe não decide o próprio pedido');
 select public.tst_entrar('a1');
 select throws_ok($$select public.decidir_acesso_suporte((select id from ids where nome = 'p1'), false)$$, 'P0001', null, 'pedido respondido não se decide de novo');
