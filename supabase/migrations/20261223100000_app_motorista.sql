@@ -115,7 +115,7 @@ alter table public.ocorrencias enable row level security;
 grant select on public.ocorrencias to authenticated;
 create policy ocorrencias_le on public.ocorrencias for select to authenticated
   using (entidade_id = (select app.entidade_atual())
-         and ((select app.tem_papel('gestor_geral', 'controle_interno')) or app.veiculo_na_minha_unidade(veiculo_id)
+         and ((select app.tem_papel('gestor_geral', 'controle_interno')) or ((select app.tem_papel('responsavel_transporte', 'guarda')) and app.veiculo_na_minha_unidade(veiculo_id))
               or condutor_id = (select app.meu_condutor())));
 
 revoke execute on function app.rotulo_veiculo(uuid), app.meu_condutor(), app.ocorrencia_imutavel() from public, anon, authenticated;
