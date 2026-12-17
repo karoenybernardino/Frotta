@@ -34,7 +34,7 @@ test.describe("condutores e uso dos veículos", () => {
     };
     await preencher("123.456.789-00");
     await page.getByRole("button", { name: "Cadastrar condutor" }).click();
-    await expect(page.getByRole("alert")).toHaveText("O CPF não é válido. Confira os números.");
+    await expect(page.getByRole("alert").filter({ hasText: "O CPF não é válido" })).toHaveText("O CPF não é válido. Confira os números.");
     await page.getByLabel("CPF", { exact: true }).fill("529.982.247-25");
     await page.getByRole("button", { name: "Cadastrar condutor" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Condutor Fictício Um");
