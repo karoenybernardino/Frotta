@@ -10,19 +10,22 @@ export default async function LayoutLogado({ children }: { children: ReactNode }
   const pessoa = await exigirSessao();
   let entidade = "Equipe FROTTA";
   let brasao: string | undefined;
+  let caixa = 0;
   if (pessoa.entidadeId) {
     const supabase = (await clienteSessao())!;
-    const [{ data }, imagem] = await Promise.all([
+    const [{ data }, imagem, { data: pendentes }] = await Promise.all([
       supabase.from("entidades").select("nome").eq("id", pessoa.entidadeId).maybeSingle(),
       supabase.from("anexos").select("id").eq("categoria", "brasao").is("removido_em", null).order("criado_em", { ascending: false }).limit(1),
+      supabase.rpc("contagem_caixa"),
     ]);
+    caixa = typeof pendentes === "number" ? pendentes : 0;
     // Entidade suspensa não devolve a linha.
     if (!data) redirect("/entrar");
     entidade = data.nome;
     if (imagem.data?.[0]) brasao = `/anexos/${imagem.data[0].id}`;
   }
   return (
-    <Moldura usuario={{ nome: pessoa.nome, cargo: pessoa.tabela === "equipe" ? "Equipe FROTTA" : "Gestão de frota" }} entidade={{ nome: entidade, brasao }} {...(pessoa.tabela === "equipe" && { menu: MENU_EQUIPE, inicio: "/equipe/clientes" })} administracao={pessoa.papeis.some((papel) => papel === "administrador" || papel === "controle_interno")} sair={sair}>
+    <Moldura usuario={{ nome: pessoa.nome, cargo: pessoa.tabela === "equipe" ? "Equipe FROTTA" : "Gestão de frota" }} entidade={{ nome: entidade, brasao }} avisos={{ caixa }} ligacoes={pessoa.tabela === "usuarios" ? { caixa: "/caixa" } : {}} {...(pessoa.tabela === "equipe" && { menu: MENU_EQUIPE, inicio: "/equipe/clientes" })} administracao={pessoa.papeis.some((papel) => papel === "administrador" || papel === "controle_interno")} sair={sair}>
       {children}
     </Moldura>
   );
