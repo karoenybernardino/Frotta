@@ -21,6 +21,7 @@ Dados pessoais que o sistema trata, para quê, e quem vê.
 | Dado | Titular | Onde aparece | Finalidade | Quem vê | Observação |
 |---|---|---|---|---|---|
 | Nome, CPF, matrícula | Servidor, motorista | Condutores, lançamentos (campos 19 e 20 do SIM: servidor responsável) | Identificar quem lançou e quem dirigiu | Gestor, responsável, controle interno | CPF mascarado para quem não precisa ver |
+| Texto livre de chamados e comunicados; quem abriu e quem leu | Servidor | Suporte, comunicados e faturamento (8g) | Atender o cliente e provar o que a equipe viu | Pessoa do cliente que abriu, administrador do cliente e equipe FROTTA | O formulário pede para não escrever senha, CPF ou dado de cidadão; a trilha não guarda o texto; a equipe só entra no ambiente com autorização do administrador do cliente, por prazo curto e registrada |
 | CNH (número, categoria, validade) | Motorista | Condutores | Conferir habilitação | Gestor, responsável | Anexo da CNH em armazenamento privado |
 | Nome, CPF, e-mail, telefone e portaria do responsável pelo envio | Prefeito ou Presidente | Dados da entidade | Exigência do SIM e do envio | Administrador, controle interno | Fora da trilha de auditoria (só quem mudou e quando) |
 | Arquivos anexados (portaria, ofício de referência, timbrado) | Pode citar servidores | Anexos | Comprovar o cadastro | Administrador e controle interno; brasão e timbrado, a entidade toda | Armazenamento privado (decisão 0004). Nada é apagado: remover marca o anexo |
