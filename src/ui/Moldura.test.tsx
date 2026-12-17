@@ -15,7 +15,7 @@ test("só as telas que existem têm link; o resto aparece como em breve, sem lin
   montar();
   const menu = screen.getByRole("navigation", { name: "Menu principal", hidden: true });
   const links = within(menu).getAllByRole("link", { hidden: true });
-  expect(links.map((a) => a.getAttribute("href"))).toEqual(["/demonstracao", "/alertas", "/veiculos", "/locados", "/cedidos", "/destinacao", "/abastecimentos", "/ordens-servico", "/fornecedores", "/fechamento", "/fechamento/arquivos", "/fechamento/correcao", "/relatorios"]);
+  expect(links.map((a) => a.getAttribute("href"))).toEqual(["/demonstracao", "/alertas", "/assinaturas", "/veiculos", "/locados", "/cedidos", "/destinacao", "/abastecimentos", "/ordens-servico", "/fornecedores", "/fechamento", "/fechamento/arquivos", "/fechamento/correcao", "/relatorios"]);
   expect(links[0]!.getAttribute("aria-current")).toBe("page");
   expect(menu.textContent).toContain("Transferências (em breve)");
 });
@@ -48,4 +48,18 @@ test("Meu perfil vira link só com sessão", () => {
     </Moldura>,
   );
   expect(screen.getByRole("link", { name: "Meu perfil", hidden: true }).getAttribute("href")).toBe("/perfil");
+});
+
+test("o atalho que já tem tela vira link com o contador; os outros seguem em breve", () => {
+  render(
+    <Moldura inicio="/demonstracao" usuario={{ nome: "Marta Alves", cargo: "Gestão de frota" }} entidade={{ nome: "Prefeitura de Teste" }} avisos={{ caixa: 3 }} ligacoes={{ caixa: "/caixa" }}>
+      <h1>Conteúdo</h1>
+    </Moldura>,
+  );
+  const conta = screen.getByRole("navigation", { name: "Conta e avisos" });
+  const caixa = within(conta).getByRole("link", { name: /Caixa de entrada/ });
+  expect(caixa.getAttribute("href")).toBe("/caixa");
+  expect(caixa.textContent).toContain("3 pendentes");
+  expect(within(conta).queryByRole("link", { name: /Suporte/ })).toBeNull();
+  expect(conta.textContent).toContain("Suporte (em breve)");
 });

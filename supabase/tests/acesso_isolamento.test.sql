@@ -30,7 +30,9 @@ create temp view tabelas_testadas as
                       -- 6b: isolamento em correcao_enviado.test.sql
                       'correcoes_sim',
                       -- 6c: isolamento em inicio_alertas.test.sql
-                      'alertas_tratados']) as nome;
+                      'alertas_tratados',
+                      -- 8f: isolamento em caixa_assinatura.test.sql
+                      'pedidos', 'pedido_movimentos', 'assinaturas']) as nome;
 select is_empty(
   $$select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname not in (select nome from tabelas_testadas)$$,

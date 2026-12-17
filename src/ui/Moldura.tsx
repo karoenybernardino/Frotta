@@ -17,6 +17,7 @@ export function Moldura({
   usuario,
   entidade,
   avisos = {},
+  ligacoes = {},
   inicio = "/inicio",
   menu,
   administracao,
@@ -26,6 +27,8 @@ export function Moldura({
   usuario: Usuario;
   entidade: { nome: string; brasao?: string };
   avisos?: Avisos;
+  // Atalho do alto que já tem tela: vira link. Sem entrada, continua "em breve".
+  ligacoes?: Partial<Record<keyof Avisos, string>>;
   inicio?: string;
   menu?: Entrada[];
   administracao?: boolean;
@@ -50,23 +53,28 @@ export function Moldura({
         </div>
         <img src="/marca/frotta-logo-negativo.svg" alt="FROTTA" width={96} height={17} className="w-24 max-[420px]:w-[72px] min-[961px]:hidden" />
         <nav aria-label="Conta e avisos" className="ml-auto flex items-center gap-2 max-[420px]:gap-0.5">
-          {ATALHOS.map(([chave, icone, nome]) => (
-            <span
-              key={chave}
-              title={`${nome} (em breve)`}
-              className="relative grid size-11 cursor-default place-items-center rounded-full border border-border bg-surface text-muted max-[961px]:w-10 max-[961px]:border-0 max-[961px]:bg-transparent max-[420px]:w-9"
-            >
-              <Icone nome={icone} />
-              <span className="sr-only">
-                {nome} (em breve){avisos[chave] ? `, ${avisos[chave]} pendentes` : ""}
-              </span>
-              {!!avisos[chave] && (
-                <span aria-hidden="true" className="absolute -top-[3px] -right-[3px] h-[18px] min-w-[18px] rounded-full bg-accent px-[5px] text-center font-titulo text-[11px] leading-[18px] font-bold text-accent-contraste">
-                  {avisos[chave]}
+          {ATALHOS.map(([chave, icone, nome]) => {
+            const href = ligacoes[chave];
+            const Raiz = href ? "a" : "span";
+            return (
+              <Raiz
+                key={chave}
+                {...(href ? { href } : { title: `${nome} (em breve)` })}
+                className={`relative grid size-11 place-items-center rounded-full border border-border bg-surface max-[961px]:w-10 max-[961px]:border-0 max-[961px]:bg-transparent max-[420px]:w-9 ${href ? "text-text hover:bg-surface-2" : "cursor-default text-muted"}`}
+              >
+                <Icone nome={icone} />
+                <span className="sr-only">
+                  {href ? nome : `${nome} (em breve)`}
+                  {avisos[chave] ? `, ${avisos[chave]} pendentes` : ""}
                 </span>
-              )}
-            </span>
-          ))}
+                {!!avisos[chave] && (
+                  <span aria-hidden="true" className="absolute -top-[3px] -right-[3px] h-[18px] min-w-[18px] rounded-full bg-accent px-[5px] text-center font-titulo text-[11px] leading-[18px] font-bold text-accent-contraste">
+                    {avisos[chave]}
+                  </span>
+                )}
+              </Raiz>
+            );
+          })}
           <MenuConta usuario={usuario} entidade={entidade.nome} administracao={administracao} sair={sair} />
         </nav>
       </header>

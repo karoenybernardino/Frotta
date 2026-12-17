@@ -5,6 +5,7 @@ import { dataHora } from "@/lib/auditoria/auditoria";
 import { CAMPOS, cpfMascarado, type Campo, type TabelaCorrigivel } from "@/lib/correcao/correcao";
 import { nomeMes } from "@/lib/fechamento/fechamento";
 import { br, um } from "@/lib/frota/comum";
+import { TIPOS as TIPOS_PEDIDO } from "@/lib/caixa/caixa";
 import { prazoDeEnvio } from "@/lib/sim/prazo";
 import { COMBUSTIVEIS, COMBUSTIVEIS_994, FINALIDADES, FORMAS_COBRANCA, MOTIVOS_BAIXA, PAGAMENTOS, SITUACOES, TIPOS_DOC, TIPOS_VEICULO, UNIDADES_MEDIDA, VINCULACOES } from "@/lib/sim/dominios";
 import type { clienteSessao } from "@/lib/supabase/servidor";
@@ -225,5 +226,27 @@ async function correcao(supabase: Banco, id: string): Promise<Ficha> {
   };
 }
 
-export const FICHAS = { fornecedor, veiculo, locacao, cessao, destinacao, baixa, abastecimento, ordem_servico: ordemServico, fechamento, correcao };
+async function pedido(supabase: Banco, id: string): Promise<Ficha> {
+  const [{ data: p }, { data: movimentos }] = await Promise.all([
+    supabase
+      .from("pedidos")
+      .select("*, de:usuarios!pedidos_de_id_entidade_id_fkey(nome), para:usuarios!pedidos_para_id_entidade_id_fkey(nome), unidade:unidades!pedidos_para_unidade_id_entidade_id_fkey(nome)")
+      .eq("id", id)
+      .maybeSingle(),
+    supabase.from("pedido_movimentos").select("acao, comentario, criado_em, de:usuarios!pedido_movimentos_de_id_entidade_id_fkey(nome)").eq("pedido_id", id).order("criado_em"),
+  ]);
+  if (!p) return null;
+  const nome = (x: unknown) => um(x as { nome: string } | { nome: string }[] | null)?.nome ?? "";
+  return {
+    titulo: `Pedido ${String(p.numero).padStart(4, "0")}/${p.ano}: ${p.assunto}`.slice(0, 200),
+    paragrafos: [
+      `${TIPOS_PEDIDO[p.tipo as keyof typeof TIPOS_PEDIDO]}, prioridade ${p.prioridade}. De ${nome(p.de)} para ${nome(p.para) || `a secretaria ${nome(p.unidade)}`}.`,
+      p.detalhes,
+      `Prazo: ${p.prazo ? br(p.prazo) : "sem prazo"}. Precisa até: ${p.precisa_ate ? br(p.precisa_ate) : "sem data"}.`,
+      ...(movimentos ?? []).map((m) => `${dataHora(m.criado_em)}: ${nome(m.de)}, ${m.acao}.${m.comentario ? ` ${m.comentario}` : ""}`),
+    ],
+  };
+}
+
+export const FICHAS = { fornecedor, veiculo, locacao, cessao, destinacao, baixa, abastecimento, ordem_servico: ordemServico, fechamento, correcao, pedido };
 export type DonoFicha = keyof typeof FICHAS;

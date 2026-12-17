@@ -21,6 +21,7 @@ Dados pessoais que o sistema trata, para quê, e quem vê.
 | Dado | Titular | Onde aparece | Finalidade | Quem vê | Observação |
 |---|---|---|---|---|---|
 | Nome, CPF, matrícula | Servidor, motorista | Condutores, lançamentos (campos 19 e 20 do SIM: servidor responsável) | Identificar quem lançou e quem dirigiu | Gestor, responsável, controle interno | CPF mascarado para quem não precisa ver |
+| Nome, cargo, data, hora, IP e aparelho de quem assina; texto dos pedidos da caixa | Servidor | Assinaturas e caixa de entrada (8f) | Provar quem assinou e quem pediu o quê | Quem assina, quem pediu, gestor e controle interno | Senha conferida só no servidor, nunca guardada; a conferência pública (`/conferir`) mostra apenas nome, cargo e data de quem assinou, a quem tem o código impresso no documento |
 | CNH (número, categoria, validade) | Motorista | Condutores | Conferir habilitação | Gestor, responsável | Anexo da CNH em armazenamento privado |
 | Nome, CPF, e-mail, telefone e portaria do responsável pelo envio | Prefeito ou Presidente | Dados da entidade | Exigência do SIM e do envio | Administrador, controle interno | Fora da trilha de auditoria (só quem mudou e quando) |
 | Arquivos anexados (portaria, ofício de referência, timbrado) | Pode citar servidores | Anexos | Comprovar o cadastro | Administrador e controle interno; brasão e timbrado, a entidade toda | Armazenamento privado (decisão 0004). Nada é apagado: remover marca o anexo |
