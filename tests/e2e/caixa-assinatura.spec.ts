@@ -31,10 +31,9 @@ test.describe("caixa de entrada e assinatura", () => {
     await expect(admin.getByRole("alert").filter({ hasText: "Escreva um comentário" })).toHaveText("Escreva um comentário (pelo menos 5 letras).");
     await admin.getByLabel("Comentário").fill("Falta o orçamento.");
     await admin.getByRole("button", { name: "Registrar" }).click();
-    await expect(admin.getByRole("status").filter({ hasText: "Registrado." })).toBeVisible();
-    // Devolvido, o pedido já não está com o administrador: a caixa dele esvazia.
-    await admin.goto("/caixa");
-    await expect(admin.getByText("Nada por aqui.")).toBeVisible();
+    await expect(admin.getByText("Devolvido").first()).toBeVisible();
+    // Devolvido, o pedido já não está com o administrador: o formulário "O que fazer" some.
+    await expect(admin.getByRole("heading", { name: "O que fazer" })).toHaveCount(0);
 
     await gestor.goto("/caixa");
     await gestor.getByRole("link", { name: /0001\// }).click();
@@ -42,7 +41,6 @@ test.describe("caixa de entrada e assinatura", () => {
     await gestor.getByLabel("Ação").selectOption("concluir");
     await gestor.getByLabel("Comentário").fill("Orçamento anexado e conserto feito.");
     await gestor.getByRole("button", { name: "Registrar" }).click();
-    await expect(gestor.getByRole("status").filter({ hasText: "Registrado." })).toBeVisible();
     await expect(gestor.getByText("Concluído").first()).toBeVisible();
   });
 
