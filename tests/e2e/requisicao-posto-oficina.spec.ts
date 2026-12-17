@@ -70,10 +70,10 @@ test.describe("requisição, posto, nota e cotação de oficina", () => {
     await posto.goto("/inicio");
     await expect(posto).toHaveURL(/\/posto$/);
     await semViolacoes(posto);
-    await posto.getByLabel("Código").fill("REQ-2020-0099");
+    await posto.getByLabel("Código", { exact: true }).fill("REQ-2020-0099");
     await posto.getByRole("button", { name: "Conferir código" }).click();
     await expect(posto.getByRole("alert").filter({ hasText: "Código não encontrado" })).toBeVisible();
-    await posto.getByLabel("Código").fill(codigo.toLowerCase());
+    await posto.getByLabel("Código", { exact: true }).fill(codigo.toLowerCase());
     await posto.getByRole("button", { name: "Conferir código" }).click();
     await expect(posto.getByRole("heading", { name: codigo })).toBeVisible();
     await posto.getByLabel("Hodômetro (km)").fill("150");
@@ -90,7 +90,7 @@ test.describe("requisição, posto, nota e cotação de oficina", () => {
     await semViolacoes(posto);
     // O código só vale uma vez.
     await posto.goto("/posto");
-    await posto.getByLabel("Código").fill(codigo);
+    await posto.getByLabel("Código", { exact: true }).fill(codigo);
     await posto.getByRole("button", { name: "Conferir código" }).click();
     await expect(posto.getByRole("alert").filter({ hasText: "Este QR já foi usado" })).toBeVisible();
 
