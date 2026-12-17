@@ -48,14 +48,17 @@ export async function criarEntidade(sigla: string, papeis: string[]) {
 }
 
 /** Primeiro acesso: segundo fator, senha própria e tela inicial. */
-export async function entrar(page: Page, codigo: string) {
+export async function entrar(page: Page, codigo: string, comFator = true) {
   await page.goto("/entrar");
   await page.getByLabel("Código de acesso").fill(codigo);
   await page.getByLabel("Senha", { exact: true }).fill(PROVISORIA);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await page.getByRole("button", { name: "Configurar o aplicativo" }).click();
-  await page.getByLabel("Número de 6 dígitos").fill(totp(await page.getByTestId("segredo").innerText()));
-  await page.getByRole("button", { name: "Confirmar" }).click();
+  // Posto e oficina não têm segundo fator.
+  if (comFator) {
+    await page.getByRole("button", { name: "Configurar o aplicativo" }).click();
+    await page.getByLabel("Número de 6 dígitos").fill(totp(await page.getByTestId("segredo").innerText()));
+    await page.getByRole("button", { name: "Confirmar" }).click();
+  }
   await page.getByLabel("Senha nova", { exact: true }).fill(NOVA);
   await page.getByLabel("Repita a senha", { exact: true }).fill(NOVA);
   await page.getByRole("button", { name: "Salvar senha" }).click();

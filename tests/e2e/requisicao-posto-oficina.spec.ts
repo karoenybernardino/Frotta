@@ -15,8 +15,9 @@ test.describe("requisição, posto, nota e cotação de oficina", () => {
     const conta = await banco.auth.admin.createUser({ email: `${randomUUID()}@login.frotta.invalid`, password: "Provisoria123", email_confirm: true });
     expect(conta.error).toBeNull();
     const id = conta.data.user!.id;
-    ctx.codigos.admin2 = "REQ-9999";
-    expect((await banco.from("usuarios").insert({ id, entidade_id: entidade, codigo_acesso: "REQ-9999", nome: "Pessoa admin2" })).error).toBeNull();
+    const codigoAdmin2 = `REQ-${Math.floor(Math.random() * 9000) + 1000}`;
+    ctx.codigos.admin2 = codigoAdmin2;
+    expect((await banco.from("usuarios").insert({ id, entidade_id: entidade, codigo_acesso: codigoAdmin2, nome: "Pessoa admin2" })).error).toBeNull();
     expect((await banco.from("vinculos").insert({ entidade_id: entidade, usuario_id: id, unidade_id: null, papel: "administrador" })).error).toBeNull();
     const { estado } = await prepararCombustivel(browser, {
       codigos: ctx.codigos, entidade, banco, modelo: "Caminhonete B", placa: "ABC1D23", tanque: "60", km: "100", fornecedor: "posto", documento: "00.000.000/0001-91",
@@ -65,7 +66,7 @@ test.describe("requisição, posto, nota e cotação de oficina", () => {
 
     // Posto confere o código e confirma.
     const posto = await (await browser.newContext()).newPage();
-    await entrar(posto, ctx.codigos.posto!);
+    await entrar(posto, ctx.codigos.posto!, false);
     await posto.goto("/inicio");
     await expect(posto).toHaveURL(/\/posto$/);
     await semViolacoes(posto);
@@ -117,7 +118,7 @@ test.describe("requisição, posto, nota e cotação de oficina", () => {
     const pedido = gestor.url();
 
     const oficina = await (await browser.newContext()).newPage();
-    await entrar(oficina, ctx.codigos.oficina!);
+    await entrar(oficina, ctx.codigos.oficina!, false);
     await oficina.goto("/oficina");
     await semViolacoes(oficina);
     await oficina.getByLabel("Valor (R$)").fill("800,00");
