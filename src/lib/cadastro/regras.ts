@@ -8,6 +8,9 @@ export const PAPEIS = {
   fiscal_contrato: "Fiscal do contrato",
   controle_interno: "Controle interno",
   administrador: "Administrador",
+  solicitante: "Solicitante de veículo",
+  motorista: "Motorista",
+  guarda: "Guarda da garagem",
 } as const;
 
 export type Papel = keyof typeof PAPEIS;

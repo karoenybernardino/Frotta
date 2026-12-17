@@ -2,7 +2,7 @@
 
 ## Etapa atual
 
-Etapa 6, fechamento (`docs/plano-de-desenvolvimento.md`, seção 4, linha 6). Partes 6a, 6b e 6c, uma branch por parte (`etapa-6a`…); 6c empilhada na 6a.
+Etapa 8, operação (`docs/plano-de-desenvolvimento.md`, seção 4, linha 8). Partes 8a a 8g, uma branch por parte (`etapa-8a`…), cada uma a partir do `main`. Planos em `docs/fases/etapa-8*.md`. Juntar as partes: o `alter policy auditoria_frota` e a lista de `acesso_isolamento.test.sql` pedem a união das tabelas de todas.
 
 ## Regras fixas (plano de desenvolvimento, seção 9)
 
