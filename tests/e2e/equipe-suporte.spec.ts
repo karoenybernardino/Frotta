@@ -61,7 +61,8 @@ test.describe("suporte, comunicados e faturamento", () => {
     await doCliente.reload();
     await expect(doCliente.getByText("Vamos olhar agora.")).toBeVisible();
     await doCliente.getByRole("button", { name: "Autorizar" }).click();
-    await expect(doCliente.getByText("Acesso autorizado. Tudo fica registrado.")).toBeVisible();
+    // O pedido respondido sai da tela, e o aviso vai junto.
+    await expect(doCliente.getByRole("heading", { name: "A equipe pede acesso ao ambiente" })).toHaveCount(0);
 
     await daEquipe.getByLabel("O que resolveu").fill("Fechamento refeito.");
     await daEquipe.getByRole("button", { name: "Encerrar chamado" }).click();
@@ -96,7 +97,8 @@ test.describe("suporte, comunicados e faturamento", () => {
     await daEquipe.getByRole("button", { name: /Cancelar a nota NF-2026-11/ }).first().waitFor();
     await daEquipe.getByLabel("Data do recebimento").first().fill("2026-12-01");
     await daEquipe.getByRole("button", { name: /Registrar recebimento da nota NF-2026-11/ }).first().click();
-    await expect(daEquipe.getByText("Recebimento registrado.")).toBeVisible();
+    // A nota paga perde os formulários: a prova é a situação.
+    await expect(daEquipe.getByRole("cell", { name: /Paga/ }).first()).toBeVisible();
 
     const doCliente = await (await browser.newContext()).newPage();
     await entrar(doCliente, cliente.codigos.administrador!);
