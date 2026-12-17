@@ -79,6 +79,12 @@ export const CATEGORIAS = {
     convite: { rotulo: "Convite ou agendamento", tipos: QUALQUER, limite: 10 * MB },
     outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
   },
+  pedido: {
+    orcamento: { rotulo: "Orçamento", tipos: QUALQUER, limite: 10 * MB },
+    comprovante: { rotulo: "Comprovante", tipos: QUALQUER, limite: 10 * MB },
+    foto: { rotulo: "Foto", tipos: IMAGENS, limite: 10 * MB },
+    outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
+  },
 } as const;
 
 export type Dono = keyof typeof CATEGORIAS;

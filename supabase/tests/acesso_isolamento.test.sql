@@ -33,6 +33,8 @@ create temp view tabelas_testadas as
                       'alertas_tratados',
                       -- 8a: isolamento em condutores_uso.test.sql
                       'condutores', 'transferencias', 'solicitacoes', 'agendamentos', 'viagens',
+                      -- 8f: isolamento em caixa_assinatura.test.sql
+                      'pedidos', 'pedido_movimentos', 'assinaturas',
 
                       -- 8g: isolamento em equipe_suporte.test.sql
                       'chamados', 'chamado_mensagens', 'pedidos_acesso', 'comunicados', 'comunicado_leituras', 'faturas']) as nome;

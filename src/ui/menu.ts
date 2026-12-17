@@ -10,7 +10,7 @@ const telas = (...nomes: string[]): ItemMenu[] => nomes.map((nome) => ({ nome })
 export const MENU: Entrada[] = [
   { icone: "inicio", nome: "Início", href: "/inicio" },
   { icone: "sino", nome: "Alertas", href: "/alertas" },
-  { icone: "certo", nome: "Assinaturas" },
+  { icone: "certo", nome: "Assinaturas", href: "/assinaturas" },
   { icone: "frota", nome: "Frota", itens: [{ nome: "Veículos", href: "/veiculos" }, { nome: "Locados", href: "/locados" }, { nome: "Cedidos", href: "/cedidos" }, { nome: "Destinação e baixa", href: "/destinacao" }, { nome: "Transferências", href: "/transferencias" }, ...telas("Ociosos e antieconômicos", "Baixa e leilão")] },
   { icone: "condutor", nome: "Condutores", itens: [{ nome: "Lista de condutores", href: "/condutores" }, ...telas("Score de motoristas")] },
   { icone: "uso", nome: "Uso dos veículos", itens: [{ nome: "Solicitações", href: "/uso/solicitacoes" }, { nome: "Escala", href: "/uso/escala" }, { nome: "Mapa diário", href: "/uso/mapa" }, { nome: "Garagem", href: "/uso/garagem" }, { nome: "Reservas", href: "/uso/reservas" }] },
