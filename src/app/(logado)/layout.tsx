@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { sair } from "@/lib/acesso/acoes";
 import { exigirSessao } from "@/lib/acesso/sessao";
 import { clienteSessao } from "@/lib/supabase/servidor";
-import { MENU_EQUIPE, MENU_OFICINA, MENU_POSTO } from "@/ui/menu";
+import { MENU_EQUIPE, MENU_MOTORISTA, MENU_OFICINA, MENU_POSTO } from "@/ui/menu";
 import { Moldura } from "@/ui/Moldura";
 
 export default async function LayoutLogado({ children }: { children: ReactNode }) {
@@ -29,7 +29,7 @@ export default async function LayoutLogado({ children }: { children: ReactNode }
   const oficina = pessoa.papeis.includes("oficina");
   const portal = posto ? { menu: MENU_POSTO, inicio: "/posto" } : oficina ? { menu: MENU_OFICINA, inicio: "/oficina" } : null;
   return (
-    <Moldura usuario={{ nome: pessoa.nome, cargo: pessoa.tabela === "equipe" ? "Equipe FROTTA" : "Gestão de frota" }} entidade={{ nome: entidade, brasao }} avisos={{ caixa }} ligacoes={pessoa.tabela === "usuarios" && !portal ? { caixa: "/caixa", suporte: "/suporte" } : {}} {...(pessoa.tabela === "equipe" && { menu: MENU_EQUIPE, inicio: "/equipe/clientes" })} {...(portal ?? {})} administracao={pessoa.papeis.some((papel) => papel === "administrador" || papel === "controle_interno")} sair={sair}>
+    <Moldura usuario={{ nome: pessoa.nome, cargo: pessoa.tabela === "equipe" ? "Equipe FROTTA" : "Gestão de frota" }} entidade={{ nome: entidade, brasao }} avisos={{ caixa }} ligacoes={pessoa.tabela === "usuarios" && !portal ? { caixa: "/caixa", suporte: "/suporte" } : {}} {...(pessoa.tabela === "equipe" && { menu: MENU_EQUIPE, inicio: "/equipe/clientes" })} {...(portal ?? {})} {...(pessoa.tabela === "usuarios" && !portal && pessoa.papeis.length > 0 && pessoa.papeis.every((p) => p === "motorista") && { menu: MENU_MOTORISTA, inicio: "/m" })} administracao={pessoa.papeis.some((papel) => papel === "administrador" || papel === "controle_interno")} sair={sair}>
       {children}
     </Moldura>
   );

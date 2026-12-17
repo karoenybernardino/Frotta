@@ -38,6 +38,8 @@ create temp view tabelas_testadas as
 
                       -- 8b: isolamento em requisicao_posto_oficina.test.sql
                       'acessos_fornecedor', 'entidade_regras', 'requisicoes', 'cotas', 'notas_posto', 'pedidos_servico', 'cotacoes_servico',
+                      -- 8c: isolamento em app_motorista.test.sql
+                      'ocorrencias',
                       -- 8e: isolamento em treinamento.test.sql
                       'licoes_concluidas', 'certificados_treinamento',
                       -- 8d: isolamento em preventivo_pneus_tanques.test.sql

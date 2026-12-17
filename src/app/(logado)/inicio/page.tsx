@@ -25,6 +25,7 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
   if (pessoa.tabela === "equipe") redirect("/equipe/clientes");
   if (pessoa.papeis.includes("posto")) redirect("/posto");
   if (pessoa.papeis.includes("oficina")) redirect("/oficina");
+  if (pessoa.papeis.length > 0 && pessoa.papeis.every((p) => p === "motorista")) redirect("/m");
   const { f } = await searchParams;
   const filtro = ABAS.some(([k]) => k === f) ? (f ?? "") : "";
   const supabase = (await clienteSessao())!;
