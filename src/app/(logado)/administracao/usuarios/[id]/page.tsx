@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import { exigirPapel } from "@/lib/acesso/sessao";
 import { mudarSituacaoUsuario, novoAcesso, salvarUsuario, verCpf } from "@/lib/cadastro/acoes";
 import { esquemaId } from "@/lib/cadastro/regras";
+import { vincularFornecedor } from "@/lib/requisicoes/acoes";
 import { clienteSessao } from "@/lib/supabase/servidor";
 import { Campo } from "@/ui/Campo";
+import { Escolha } from "@/ui/Escolha";
 import { Formulario } from "@/ui/Formulario";
 import { Painel } from "@/ui/Painel";
 import { CamposPerfil } from "../CamposPerfil";
@@ -25,16 +27,20 @@ export default async function Usuario({ params }: { params: Promise<{ id: string
   const { id } = dados.data;
 
   const supabase = (await clienteSessao())!;
-  const [usuario, vinculos, unidades] = await Promise.all([
+  const [usuario, vinculos, unidades, ligacao] = await Promise.all([
     supabase.from("usuarios").select("nome, codigo_acesso, ativo").eq("id", id).maybeSingle(),
     supabase.from("vinculos").select("papel, unidade_id").eq("usuario_id", id).eq("ativo", true),
     supabase.from("unidades").select("id, nome").order("nome"),
+    supabase.from("acessos_fornecedor").select("fornecedor_id").eq("usuario_id", id).maybeSingle(),
   ]);
   // O RLS não devolve usuário de outra entidade.
   if (!usuario.data) notFound();
   if (vinculos.error || unidades.error) throw new Error("Não foi possível carregar o usuário.");
   const u = usuario.data;
   const v = vinculos.data[0];
+  // Posto e oficina entram ligados a um fornecedor do mesmo tipo.
+  const externo = v?.papel === "posto" || v?.papel === "oficina" ? v.papel : null;
+  const fornecedores = externo ? await supabase.from("fornecedores").select("id, nome").eq("tipo", externo).eq("ativo", true).order("nome") : null;
 
   return (
     <>
@@ -62,6 +68,22 @@ export default async function Usuario({ params }: { params: Promise<{ id: string
           </Painel>
 
           <div className="grid gap-4">
+            {externo && fornecedores?.data && (
+              <Painel aria-labelledby="t-forn" className="grid gap-4 p-5">
+                <h2 id="t-forn" className="text-lg">Fornecedor deste acesso</h2>
+                <p className="text-[13px] text-muted">Esta pessoa só vê o que é do {externo === "posto" ? "posto" : "oficina"} escolhido aqui.</p>
+                <Formulario acao={vincularFornecedor} botao="Vincular" variante="principal">
+                  <input type="hidden" name="usuario" value={id} />
+                  <Escolha rotulo={externo === "posto" ? "Posto" : "Oficina"} name="fornecedor" defaultValue={ligacao.data?.fornecedor_id ?? ""} required>
+                    <option value="">Escolha</option>
+                    {fornecedores.data.map((f) => (
+                      <option key={f.id} value={f.id}>{f.nome}</option>
+                    ))}
+                  </Escolha>
+                </Formulario>
+              </Painel>
+            )}
+
             <Painel aria-labelledby="t-senha" className="grid gap-4 p-5">
               <h2 id="t-senha" className="text-lg">Novo acesso</h2>
               <p className="text-[13px] text-muted">Gera outra senha provisória e encerra as sessões abertas. Fica na auditoria.</p>

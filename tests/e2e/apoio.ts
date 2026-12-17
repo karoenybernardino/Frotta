@@ -59,7 +59,7 @@ export async function entrar(page: Page, codigo: string) {
   await page.getByLabel("Senha nova", { exact: true }).fill(NOVA);
   await page.getByLabel("Repita a senha", { exact: true }).fill(NOVA);
   await page.getByRole("button", { name: "Salvar senha" }).click();
-  await expect(page).toHaveURL(/\/inicio$/);
+  await expect(page).toHaveURL(/\/(inicio|posto|oficina)$/);
 }
 
 export async function semViolacoes(page: Page) {
