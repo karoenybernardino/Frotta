@@ -55,7 +55,8 @@ test.describe("suporte, comunicados e faturamento", () => {
     await expect(daEquipe.getByText("Enviado.")).toBeVisible();
     await daEquipe.getByLabel("Por que precisa entrar").fill("Ver o fechamento travado");
     await daEquipe.getByRole("button", { name: "Pedir autorização" }).click();
-    await expect(daEquipe.getByText("Nada abre até o responsável do cliente autorizar.")).toBeVisible();
+    // O formulário some e dá lugar ao pedido que espera resposta.
+    await expect(daEquipe.getByText(/Pedido esperando resposta/)).toBeVisible();
 
     await doCliente.reload();
     await expect(doCliente.getByText("Vamos olhar agora.")).toBeVisible();

@@ -37,14 +37,14 @@ export default async function Faturamento({ searchParams }: { searchParams: Prom
   return (
     <>
       <Cabecalho titulo="Faturamento" texto="Notas emitidas para os clientes e o que já foi recebido." />
-      <dl className="grid grid-cols-3 gap-3">
+      <ul className="grid grid-cols-3 gap-3">
         {(["a_vencer", "em_atraso", "paga"] as const).map((e) => (
-          <Painel key={e} className="p-4">
-            <dt className="text-xs text-muted">{ROTULOS[e][1]}</dt>
-            <dd className="font-titulo text-xl tabular-nums">{reais.format(soma(e))}</dd>
-          </Painel>
+          <li key={e} className="min-w-0 rounded-[14px] border border-border bg-surface p-4">
+            <span className="block text-xs text-muted">{ROTULOS[e][1]}</span>
+            <span className="block font-titulo text-xl tabular-nums">{reais.format(soma(e))}</span>
+          </li>
         ))}
-      </dl>
+      </ul>
       <Painel aria-labelledby="t-nova" className="grid gap-4 p-5">
         <h2 id="t-nova" className="text-lg">
           Registrar nota emitida

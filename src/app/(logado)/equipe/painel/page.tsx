@@ -39,14 +39,14 @@ export default async function PainelEquipe() {
   return (
     <>
       <Cabecalho titulo="Painel" texto={`O que precisa de nós hoje, ${br(dia)}.`} />
-      <dl className="grid grid-cols-2 gap-3 min-[900px]:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-3 min-[900px]:grid-cols-3">
         {cartoes.map(([rotulo, valor]) => (
-          <Painel key={rotulo} className="p-4">
-            <dt className="text-xs text-muted">{rotulo}</dt>
-            <dd className="font-titulo text-2xl tabular-nums">{valor}</dd>
-          </Painel>
+          <li key={rotulo} className="min-w-0 rounded-[14px] border border-border bg-surface p-4">
+            <span className="block text-xs text-muted">{rotulo}</span>
+            <span className="block font-titulo text-2xl tabular-nums">{valor}</span>
+          </li>
         ))}
-      </dl>
+      </ul>
       <Painel aria-labelledby="t-atencao">
         <h2 id="t-atencao" className="border-b border-border p-4 text-lg">
           Precisa de atenção
