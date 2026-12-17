@@ -2,7 +2,7 @@
 
 ## Etapa atual
 
-Etapa 8, operação (`docs/plano-de-desenvolvimento.md`, seção 4, linha 8). Partes 8a a 8g, uma branch por parte (`etapa-8a`…), cada uma a partir do `main`. Planos em `docs/fases/etapa-8*.md`. Juntar as partes: o `alter policy auditoria_frota` e a lista de `acesso_isolamento.test.sql` pedem a união das tabelas de todas.
+Etapa 8 (operação) está completa no `main`, partes 8a a 8g. O que ficou de fora de cada parte está em `docs/fases/etapa-8*.md` (foto, GPS, QR, portal do posto no celular, vídeo do treinamento, saída do tanque no 994). Ao mexer em `alter policy auditoria_frota` ou na lista de `acesso_isolamento.test.sql`, mantenha a união das tabelas de todas as partes.
 
 ## Regras fixas (plano de desenvolvimento, seção 9)
 
