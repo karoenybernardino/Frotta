@@ -133,7 +133,7 @@ select lives_ok($$select public.confirmar_requisicao((select codigo from public.
   'posto confirma: grava o abastecimento');
 select throws_ok($$select public.confirmar_requisicao((select codigo from public.requisicoes), 160, 10, 5.00, '52998224725', 'Servidor Fictício')$$,
   'P0001', 'Este QR já foi usado.', 'o código só vale uma vez');
-select throws_ok($$select public.lancar_abastecimento(public.tst_id('c1'), current_date, null, 170, 'D', '1', 10, 5, 50, '1', public.tst_id('b1'), '52998224725', 'X', '', '{}')$$,
+select throws_ok($$select public.lancar_abastecimento(public.tst_id('c1'), app.hoje(), null, 170, 'D', '1', 10, 5, 50, '1', public.tst_id('b1'), '52998224725', 'X', '', '{}')$$,
   '42501', null, 'posto não lança pela porta do gestor');
 select is((select count(*)::integer from public.abastecimentos), 0, 'o posto não lê a tabela de abastecimentos');
 
@@ -170,13 +170,13 @@ select is((select count(*)::integer from public.requisicoes where situacao = 'em
 -- ---------------------------------------------------------------------------
 -- Nota do posto
 -- ---------------------------------------------------------------------------
-select throws_ok($$select public.registrar_nota_posto(public.tst_id('b3'), '1', current_date - 30, current_date, 100, '')$$, 'P0001', 'Escolha um posto da lista.', 'nota de oficina recusa');
-select throws_ok($$select public.registrar_nota_posto(public.tst_id('b1'), '1', current_date, current_date - 1, 100, '')$$, 'P0001', null, 'período invertido recusa');
-select lives_ok($$select public.registrar_nota_posto(public.tst_id('b1'), 'NF-1', current_date - 30, current_date + 1, 999.99, 'conferir')$$, 'registra a nota');
+select throws_ok($$select public.registrar_nota_posto(public.tst_id('b3'), '1', app.hoje() - 30, app.hoje(), 100, '')$$, 'P0001', 'Escolha um posto da lista.', 'nota de oficina recusa');
+select throws_ok($$select public.registrar_nota_posto(public.tst_id('b1'), '1', app.hoje(), app.hoje() - 1, 100, '')$$, 'P0001', null, 'período invertido recusa');
+select lives_ok($$select public.registrar_nota_posto(public.tst_id('b1'), 'NF-1', app.hoje() - 30, app.hoje() + 1, 999.99, 'conferir')$$, 'registra a nota');
 select is((select situacao from public.notas_posto where numero = 'NF-1'), 'divergente', 'valor diferente do sistema: divergente');
-select throws_ok($$select public.registrar_nota_posto(public.tst_id('b1'), 'NF-1', current_date - 30, current_date, 100, '')$$, 'P0001', 'Esta nota já foi registrada para este posto.', 'nota repetida recusa');
+select throws_ok($$select public.registrar_nota_posto(public.tst_id('b1'), 'NF-1', app.hoje() - 30, app.hoje(), 100, '')$$, 'P0001', 'Esta nota já foi registrada para este posto.', 'nota repetida recusa');
 select public.tst_entrar('a5');
-select throws_ok($$select public.registrar_nota_posto(public.tst_id('b1'), 'NF-2', current_date - 30, current_date, 100, '')$$, '42501', null, 'controle interno não registra');
+select throws_ok($$select public.registrar_nota_posto(public.tst_id('b1'), 'NF-2', app.hoje() - 30, app.hoje(), 100, '')$$, '42501', null, 'controle interno não registra');
 select is((select count(*)::integer from public.notas_posto), 1, 'controle interno lê as notas');
 select public.tst_entrar('a3');
 select is((select count(*)::integer from public.notas_posto), 0, 'responsável não lê as notas');
@@ -208,10 +208,10 @@ select lives_ok($$select public.escolher_cotacao((select id from public.cotacoes
 select is((select count(*)::integer from public.cotacoes_servico where situacao = 'recusada'), 1, 'a outra fica recusada');
 select throws_ok($$select public.escolher_cotacao((select id from public.cotacoes_servico where valor = 800), '')$$, 'P0001', null, 'pedido já decidido');
 select public.tst_entrar('o1');
-select throws_ok($$select public.concluir_servico_oficina((select id from public.cotacoes_servico), current_date)$$, 'P0001', null, 'oficina recusada não conclui');
+select throws_ok($$select public.concluir_servico_oficina((select id from public.cotacoes_servico), app.hoje())$$, 'P0001', null, 'oficina recusada não conclui');
 select public.tst_entrar('o2');
-select throws_ok($$select public.concluir_servico_oficina((select id from public.cotacoes_servico), current_date + 1)$$, 'P0001', null, 'conclusão no futuro recusa');
-select lives_ok($$select public.concluir_servico_oficina((select id from public.cotacoes_servico), current_date)$$, 'oficina escolhida conclui');
+select throws_ok($$select public.concluir_servico_oficina((select id from public.cotacoes_servico), app.hoje() + 1)$$, 'P0001', null, 'conclusão no futuro recusa');
+select lives_ok($$select public.concluir_servico_oficina((select id from public.cotacoes_servico), app.hoje())$$, 'oficina escolhida conclui');
 
 -- ---------------------------------------------------------------------------
 -- Isolamento entre entidades
