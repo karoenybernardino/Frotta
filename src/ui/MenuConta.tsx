@@ -9,7 +9,8 @@ import { assinarTema, escolherTema } from "./SeletorTema";
 export type Usuario = { nome: string; cargo: string };
 
 const ID_CONTA = "menu-conta";
-const ITEM = "flex min-h-10 w-full items-center gap-3 rounded-[9px] px-2.5 text-left text-[13px] leading-[18px] max-[961px]:min-h-11";
+const ITEM =
+  "flex min-h-10 w-full items-center gap-3 rounded-[9px] px-2.5 text-left text-[13px] leading-[18px] max-[961px]:min-h-11";
 const EM_BREVE: [NomeIcone, string][] = [
   ["ajuda", "Treinamento"],
   ["ajuda", "Ajuda e suporte"],
@@ -34,7 +35,8 @@ export function MenuConta({
   administracao?: boolean;
   sair?: () => Promise<void>;
 }) {
-  const escuro = useSyncExternalStore(assinarTema, lerTema, () => "escuro") !== "claro";
+  const escuro =
+    useSyncExternalStore(assinarTema, lerTema, () => "escuro") !== "claro";
 
   return (
     <div onBlur={fechaAoSair}>
@@ -43,12 +45,19 @@ export function MenuConta({
         popoverTarget={ID_CONTA}
         className="group flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-surface py-[3px] pr-2.5 pl-1 text-left hover:border-border-forte max-[961px]:border-0 max-[961px]:bg-transparent max-[961px]:pr-1.5 max-[420px]:gap-1 max-[420px]:pr-0.5 max-[420px]:pl-0.5"
       >
-        <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-full bg-accent font-titulo text-[13px] font-semibold text-accent-contraste">
+        <span
+          aria-hidden="true"
+          className="grid size-9 flex-none place-items-center rounded-full bg-accent font-titulo text-[13px] font-semibold text-accent-contraste"
+        >
           {iniciais(usuario.nome)}
         </span>
         <span className="max-[961px]:sr-only">
-          <small className="block text-[11px] leading-[14px] text-muted">{usuario.cargo}</small>{" "}
-          <strong className="block text-[13px] leading-[18px]">{usuario.nome}</strong>
+          <small className="block text-[11px] leading-[14px] text-muted">
+            {usuario.cargo}
+          </small>{" "}
+          <strong className="block text-[13px] leading-[18px]">
+            {usuario.nome}
+          </strong>
         </span>
         <Icone nome="baixo" className="size-5 text-muted" />
       </button>
@@ -60,18 +69,26 @@ export function MenuConta({
       >
         <p className="border-b border-border px-2.5 pt-2.5 pb-3">
           <strong className="block text-sm leading-5">{usuario.nome}</strong>
-          <small className="block text-xs leading-[18px] text-muted">{entidade}</small>
+          <small className="block text-xs leading-[18px] text-muted">
+            {entidade}
+          </small>
         </p>
         <ul className="pt-1.5">
           <li>
             {sair ? (
-              <Link href="/perfil" className={`${ITEM} text-muted hover:bg-surface-2 hover:text-text`}>
+              <Link
+                href="/perfil"
+                className={`${ITEM} text-muted hover:bg-surface-2 hover:text-text`}
+              >
                 <Icone nome="condutor" />
                 Meu perfil
               </Link>
             ) : (
               // Demonstração não tem perfil.
-              <span className={`${ITEM} cursor-default text-muted`} title="Em breve">
+              <span
+                className={`${ITEM} cursor-default text-muted`}
+                title="Em breve"
+              >
                 <Icone nome="condutor" />
                 <span>
                   Meu perfil<span className="sr-only"> (em breve)</span>
@@ -79,24 +96,46 @@ export function MenuConta({
               </span>
             )}
           </li>
-          {EM_BREVE.map(([icone, nome]) => (
-            <li key={nome} className={`${ITEM} cursor-default text-muted`} title="Em breve">
-              <Icone nome={icone} />
-              <span>
-                {nome}
-                <span className="sr-only"> (em breve)</span>
-              </span>
-            </li>
-          ))}
+          {EM_BREVE.map(([icone, nome]) =>
+            nome === "Treinamento" && sair ? (
+              <li key={nome}>
+                <Link
+                  href="/treinamento"
+                  className={`${ITEM} text-muted hover:bg-surface-2 hover:text-text`}
+                >
+                  <Icone nome={icone} />
+                  {nome}
+                </Link>
+              </li>
+            ) : (
+              <li
+                key={nome}
+                className={`${ITEM} cursor-default text-muted`}
+                title="Em breve"
+              >
+                <Icone nome={icone} />
+                <span>
+                  {nome}
+                  <span className="sr-only"> (em breve)</span>
+                </span>
+              </li>
+            ),
+          )}
           {administracao !== false && (
             <li>
               {administracao ? (
-                <Link href="/administracao" className={`${ITEM} text-muted hover:bg-surface-2 hover:text-text`}>
+                <Link
+                  href="/administracao"
+                  className={`${ITEM} text-muted hover:bg-surface-2 hover:text-text`}
+                >
                   <Icone nome="engr" />
                   Administração
                 </Link>
               ) : (
-                <span className={`${ITEM} cursor-default text-muted`} title="Em breve">
+                <span
+                  className={`${ITEM} cursor-default text-muted`}
+                  title="Em breve"
+                >
                   <Icone nome="engr" />
                   <span>
                     Administração<span className="sr-only"> (em breve)</span>
@@ -106,7 +145,11 @@ export function MenuConta({
             </li>
           )}
           <li>
-            <button type="button" className={`${ITEM} cursor-pointer text-muted hover:bg-surface-2 hover:text-text`} onClick={() => escolherTema(escuro ? "claro" : "escuro")}>
+            <button
+              type="button"
+              className={`${ITEM} cursor-pointer text-muted hover:bg-surface-2 hover:text-text`}
+              onClick={() => escolherTema(escuro ? "claro" : "escuro")}
+            >
               <Icone nome={escuro ? "sol" : "lua"} />
               {escuro ? "Modo claro" : "Modo escuro"}
             </button>
@@ -115,7 +158,10 @@ export function MenuConta({
         <hr className="mx-1 my-1.5 border-border" />
         {sair ? (
           <form action={sair}>
-            <button type="submit" className={`${ITEM} cursor-pointer text-erro hover:bg-surface-2`}>
+            <button
+              type="submit"
+              className={`${ITEM} cursor-pointer text-erro hover:bg-surface-2`}
+            >
               <Icone nome="sair" />
               Sair
             </button>
