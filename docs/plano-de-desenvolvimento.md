@@ -57,7 +57,7 @@ Planos executáveis já escritos: [Etapa 0](fases/etapa-0-fundacao.md) e [Etapa 
 
 ## 4. Etapas
 
-**Situação em 20/12/2026:** Etapas 0 a 6 no `main` (PRs até a #30). Do núcleo do SIM faltam a conferência do layout contra o PDF e o teste da amostra no PGI, que não trava etapa (decisão de 14/12/2026). Etapa 8 em andamento, uma branch por parte: 8a condutores e uso (T18, T20 a T22, T30 a T36), 8f caixa e assinatura (T110 a T112, W04), 8g área da equipe FROTTA (E04 a E07, E10, T113). 8e treinamento e certificado (T07) em andamento. Seguem 8b, 8d e 8c.
+**Situação em 20/12/2026:** Etapas 0 a 6 no `main` (PRs até a #30). Do núcleo do SIM faltam a conferência do layout contra o PDF e o teste da amostra no PGI, que não trava etapa (decisão de 14/12/2026). Etapa 8 em andamento, uma branch por parte: 8a condutores e uso (T18, T20 a T22, T30 a T36), 8f caixa e assinatura (T110 a T112, W04), 8g área da equipe FROTTA (E04 a E07, E10, T113). 8d já no `main`. 8e treinamento e certificado (T07) em andamento. Seguem 8b e 8c.
 
 Cada etapa é um ou mais planos próprios, escritos quando a anterior fecha (escrever todos agora produz plano velho). Tamanho: P, M ou G, relativo entre elas; sem prazo em dias porque não medi ritmo.
 
