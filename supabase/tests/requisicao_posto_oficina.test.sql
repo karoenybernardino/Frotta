@@ -30,8 +30,8 @@ from unnest(array['acessos_fornecedor', 'entidade_regras', 'requisicoes', 'cotas
 
 -- a2 gestor; a3 responsável da Saúde; a4 responsável de Obras; a5 controle interno; a6 administrador;
 -- p1 e p2 postos; o1 e o2 oficinas; b2 gestor da entidade B.
-insert into auth.users (id, email) select public.tst_id(p), p || '@exemplo.test' from unnest(array['a2','a3','a4','a5','a6','p1','p2','o1','o2','b2']) p;
-insert into auth.sessions (id, user_id) select public.tst_id(p), public.tst_id(p) from unnest(array['a2','a3','a4','a5','a6','p1','p2','o1','o2','b2']) p;
+insert into auth.users (id, email) select public.tst_id(p), p || '@exemplo.test' from unnest(array['a2','a3','a4','a5','a6','e7','e8','e9','ea','b2']) p;
+insert into auth.sessions (id, user_id) select public.tst_id(p), public.tst_id(p) from unnest(array['a2','a3','a4','a5','a6','e7','e8','e9','ea','b2']) p;
 insert into public.municipios values ('992', 'Município Fictício');
 insert into public.entidades (id, municipio_codigo, tipo, nome, cnpj, sigla, situacao) values
   (public.tst_id('0a'), '992', 'P', 'Prefeitura Fictícia A', '00000000000510', 'AAA', 'ativa'),
@@ -43,17 +43,17 @@ insert into public.unidades (id, entidade_id, nome) values
 insert into public.usuarios (id, entidade_id, codigo_acesso, nome, troca_senha_obrigatoria)
 select public.tst_id(p), public.tst_id(e), c, 'Pessoa ' || p, false
 from (values ('a2','0a','AAA-0030'), ('a3','0a','AAA-0031'), ('a4','0a','AAA-0032'), ('a5','0a','AAA-0033'), ('a6','0a','AAA-0034'),
-  ('p1','0a','AAA-0035'), ('p2','0a','AAA-0036'), ('o1','0a','AAA-0037'), ('o2','0a','AAA-0038'), ('b2','0b','BBB-0030')) t(p, e, c);
+  ('e7','0a','AAA-0035'), ('e8','0a','AAA-0036'), ('e9','0a','AAA-0037'), ('ea','0a','AAA-0038'), ('b2','0b','BBB-0030')) t(p, e, c);
 insert into public.vinculos (entidade_id, usuario_id, unidade_id, papel) values
   (public.tst_id('0a'), public.tst_id('a2'), null, 'gestor_geral'),
   (public.tst_id('0a'), public.tst_id('a3'), public.tst_id('d1'), 'responsavel_transporte'),
   (public.tst_id('0a'), public.tst_id('a4'), public.tst_id('d2'), 'responsavel_transporte'),
   (public.tst_id('0a'), public.tst_id('a5'), null, 'controle_interno'),
   (public.tst_id('0a'), public.tst_id('a6'), null, 'administrador'),
-  (public.tst_id('0a'), public.tst_id('p1'), null, 'posto'),
-  (public.tst_id('0a'), public.tst_id('p2'), null, 'posto'),
-  (public.tst_id('0a'), public.tst_id('o1'), null, 'oficina'),
-  (public.tst_id('0a'), public.tst_id('o2'), null, 'oficina'),
+  (public.tst_id('0a'), public.tst_id('e7'), null, 'posto'),
+  (public.tst_id('0a'), public.tst_id('e8'), null, 'posto'),
+  (public.tst_id('0a'), public.tst_id('e9'), null, 'oficina'),
+  (public.tst_id('0a'), public.tst_id('ea'), null, 'oficina'),
   (public.tst_id('0b'), public.tst_id('b2'), null, 'gestor_geral');
 insert into public.orgaos (id, entidade_id, exercicio, codigo, nome)
 values (public.tst_id('e1'), public.tst_id('0a'), extract(year from now() at time zone 'America/Fortaleza')::integer, '10', 'Saúde Fictícia');
@@ -79,14 +79,14 @@ set local role authenticated;
 -- Acesso de fora: só o administrador vincula, e o tipo tem de combinar
 -- ---------------------------------------------------------------------------
 select public.tst_entrar('a2');
-select throws_ok($$select public.vincular_fornecedor(public.tst_id('p1'), public.tst_id('b1'))$$, '42501', null, 'gestor não vincula');
+select throws_ok($$select public.vincular_fornecedor(public.tst_id('e7'), public.tst_id('b1'))$$, '42501', null, 'gestor não vincula');
 select public.tst_entrar('a6');
-select throws_ok($$select public.vincular_fornecedor(public.tst_id('p1'), public.tst_id('b3'))$$, 'P0001', null, 'posto com oficina recusa');
+select throws_ok($$select public.vincular_fornecedor(public.tst_id('e7'), public.tst_id('b3'))$$, 'P0001', null, 'posto com oficina recusa');
 select throws_ok($$select public.vincular_fornecedor(public.tst_id('a3'), public.tst_id('b1'))$$, 'P0001', null, 'quem não é posto recusa');
-select lives_ok($$select public.vincular_fornecedor(public.tst_id('p1'), public.tst_id('b1'))$$, 'administrador vincula o posto');
-select lives_ok($$select public.vincular_fornecedor(public.tst_id('p2'), public.tst_id('b2'))$$, 'vincula o outro posto');
-select lives_ok($$select public.vincular_fornecedor(public.tst_id('o1'), public.tst_id('b3'))$$, 'vincula a oficina');
-select lives_ok($$select public.vincular_fornecedor(public.tst_id('o2'), public.tst_id('b4'))$$, 'vincula a outra oficina');
+select lives_ok($$select public.vincular_fornecedor(public.tst_id('e7'), public.tst_id('b1'))$$, 'administrador vincula o posto');
+select lives_ok($$select public.vincular_fornecedor(public.tst_id('e8'), public.tst_id('b2'))$$, 'vincula o outro posto');
+select lives_ok($$select public.vincular_fornecedor(public.tst_id('e9'), public.tst_id('b3'))$$, 'vincula a oficina');
+select lives_ok($$select public.vincular_fornecedor(public.tst_id('ea'), public.tst_id('b4'))$$, 'vincula a outra oficina');
 
 -- ---------------------------------------------------------------------------
 -- Emitir
@@ -117,12 +117,12 @@ select is((select codigo from public.requisicoes), 'REQ-' || extract(year from n
 -- ---------------------------------------------------------------------------
 -- Posto: só vê o que é dele
 -- ---------------------------------------------------------------------------
-select public.tst_entrar('p2');
+select public.tst_entrar('e8');
 select is((select count(*)::integer from public.requisicoes), 0, 'o outro posto não vê a requisição');
 select throws_ok($$select * from public.consultar_requisicao('REQ-2026-0001')$$, 'P0001', 'Código não encontrado. Confira com o motorista.', 'o outro posto não acha o código');
-select public.tst_entrar('o1');
+select public.tst_entrar('e9');
 select throws_ok($$select * from public.consultar_requisicao('REQ-2026-0001')$$, '42501', null, 'oficina não consulta requisição');
-select public.tst_entrar('p1');
+select public.tst_entrar('e7');
 select is((select count(*)::integer from public.requisicoes), 1, 'o posto dono vê a requisição');
 select lives_ok($$select * from public.consultar_requisicao(lower((select codigo from public.requisicoes)))$$, 'o código vale em minúsculas');
 select throws_ok($$select public.confirmar_requisicao((select codigo from public.requisicoes), 150, 31, 5.00, '52998224725', 'Servidor Fictício')$$,
@@ -157,7 +157,7 @@ select public.tst_entrar('a4');
 select throws_ok($$select public.cancelar_requisicao((select id from public.requisicoes where situacao = 'emitida'), 'Motivo bem explicado aqui')$$, '42501', null, 'outra secretaria não cancela');
 select public.tst_entrar('a3');
 select lives_ok($$select public.cancelar_requisicao((select id from public.requisicoes where situacao = 'emitida'), 'Veículo foi para a oficina')$$, 'quem emitiu cancela');
-select public.tst_entrar('p1');
+select public.tst_entrar('e7');
 select throws_ok($$select * from public.consultar_requisicao((select codigo from public.requisicoes where situacao = 'cancelada'))$$, 'P0001', 'Esta requisição foi cancelada.', 'posto vê "cancelada"');
 select public.tst_entrar('a2');
 select lives_ok($$select public.emitir_requisicao(public.tst_id('c1'), public.tst_id('b1'), 'D', 5)$$, 'gestor emite outra de 5 L');
@@ -190,12 +190,12 @@ select lives_ok($$select public.enviar_pedido_servico(public.tst_id('c1'), 'Frei
 select is((select count(*)::integer from public.cotacoes_servico), 2, 'o responsável vê as duas cotações');
 select public.tst_entrar('a4');
 select is((select count(*)::integer from public.pedidos_servico), 0, 'outra secretaria não vê o pedido');
-select public.tst_entrar('o1');
+select public.tst_entrar('e9');
 select is((select count(*)::integer from public.cotacoes_servico), 1, 'a oficina vê só a sua cotação');
 select is((select count(*)::integer from public.pedidos_servico), 1, 'e o pedido dela');
 select throws_ok($$select public.orcar_servico((select id from public.cotacoes_servico), 0, 5, '')$$, 'P0001', null, 'valor zero recusa');
 select lives_ok($$select public.orcar_servico((select id from public.cotacoes_servico), 800, 5, 'Pastilhas e disco')$$, 'oficina um orça R$ 800');
-select public.tst_entrar('o2');
+select public.tst_entrar('ea');
 select throws_ok($$select public.orcar_servico((select id from public.cotacoes_servico where valor is not null), 100, 5, '')$$, '42501', null, 'oficina dois não mexe no orçamento da um');
 select lives_ok($$select public.orcar_servico((select id from public.cotacoes_servico), 1000, 3, 'Mais rápido')$$, 'oficina dois orça R$ 1000');
 select public.tst_entrar('a3');
@@ -207,9 +207,9 @@ select public.tst_entrar('a3');
 select lives_ok($$select public.escolher_cotacao((select id from public.cotacoes_servico where valor = 1000), 'Prazo menor: o veículo está parado')$$, 'escolhe o mais caro com motivo');
 select is((select count(*)::integer from public.cotacoes_servico where situacao = 'recusada'), 1, 'a outra fica recusada');
 select throws_ok($$select public.escolher_cotacao((select id from public.cotacoes_servico where valor = 800), '')$$, 'P0001', null, 'pedido já decidido');
-select public.tst_entrar('o1');
+select public.tst_entrar('e9');
 select throws_ok($$select public.concluir_servico_oficina((select id from public.cotacoes_servico), app.hoje())$$, 'P0001', null, 'oficina recusada não conclui');
-select public.tst_entrar('o2');
+select public.tst_entrar('ea');
 select throws_ok($$select public.concluir_servico_oficina((select id from public.cotacoes_servico), app.hoje() + 1)$$, 'P0001', null, 'conclusão no futuro recusa');
 select lives_ok($$select public.concluir_servico_oficina((select id from public.cotacoes_servico), app.hoje())$$, 'oficina escolhida conclui');
 
