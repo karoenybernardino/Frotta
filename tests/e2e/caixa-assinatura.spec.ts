@@ -28,7 +28,7 @@ test.describe("caixa de entrada e assinatura", () => {
     await admin.getByRole("link", { name: /0001\// }).click();
     await admin.getByLabel("Ação").selectOption("devolver");
     await admin.getByRole("button", { name: "Registrar" }).click();
-    await expect(admin.getByRole("alert")).toHaveText("Escreva um comentário (pelo menos 5 letras).");
+    await expect(admin.getByRole("alert").filter({ hasText: "Escreva um comentário" })).toHaveText("Escreva um comentário (pelo menos 5 letras).");
     await admin.getByLabel("Comentário").fill("Falta o orçamento.");
     await admin.getByRole("button", { name: "Registrar" }).click();
     await expect(admin.getByRole("status").filter({ hasText: "Registrado." })).toBeVisible();
@@ -52,7 +52,7 @@ test.describe("caixa de entrada e assinatura", () => {
     await semViolacoes(page);
     await page.getByLabel("Código do documento").fill("123");
     await page.getByRole("button", { name: "Conferir" }).click();
-    await expect(page.getByRole("alert")).toContainText("O código tem 12 letras e números");
+    await expect(page.getByRole("alert").filter({ hasText: "O código tem 12" })).toContainText("O código tem 12 letras e números");
     await page.getByLabel("Código do documento").fill("0000-0000-0000");
     await page.getByRole("button", { name: "Conferir" }).click();
     await expect(page.getByRole("status")).toContainText("Nenhum documento tem este código.");
