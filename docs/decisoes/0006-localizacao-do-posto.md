@@ -1,6 +1,6 @@
 # 0006 — Localização do posto sem serviço de mapa
 
-Data: 18/12/2026. Situação: aceita.
+Data: 18/12/2026. Situação: aceita; o serviço de mapa foi trocado pela decisão 0007 (Google).
 
 ## Decisão
 
