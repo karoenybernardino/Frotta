@@ -27,7 +27,7 @@ Finalidade: prevenir fraude e comprovar o gasto público com combustível (contr
 - O navegador pede a permissão de localização no ato; o motorista pode recusar e o abastecimento segue com a ressalva "sem posição".
 - Posição vai ao servidor por HTTPS, só a do momento; não fica no aparelho nem no banco. A conta da distância é feita na função `registrar_presenca_posto`.
 - Acesso: gestor, controle interno e o próprio motorista; mesmas regras de RLS das demais tabelas; registro de acesso na trilha de auditoria.
-- Retenção: posição bruta, no máximo 1 hora (na prática, não é gravada). Distância e resultado ficam com o registro de presença [prazo da entidade; proposta de 5 anos, igual à prestação de contas].
+- Retenção: posição bruta, no máximo 1 hora (na prática, não é gravada). Distância e resultado ficam com o registro de presença por 5 anos, igual à prestação de contas.
 - Operador: Supabase (banco) e Vercel (aplicação), já listados no pacote de LGPD. Nenhum serviço de mapa (decisão 0006).
 
 ## 5. Riscos e medidas
@@ -44,5 +44,5 @@ Finalidade: prevenir fraude e comprovar o gasto público com combustível (contr
 
 - [ ] Encarregado de dados da entidade revisa e assina.
 - [x] Raio de 500 m e posição bruta por no máximo 1 hora, definidos pelo dono em 18/12/2026.
-- [ ] Prazo de retenção do resultado (distância e situação) definido pela entidade.
+- [x] Prazo de retenção do resultado (distância e situação): 5 anos, igual à prestação de contas (definido pelo dono em 18/12/2026; cada entidade pode pedir outro no seu RIPD).
 - [ ] Texto de privacidade do app cita a coleta pontual (já previsto na seção 10 do pacote).

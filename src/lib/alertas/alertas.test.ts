@@ -25,6 +25,15 @@ describe("vencimentos", () => {
   });
 });
 
+describe("presenças no posto", () => {
+  it("longe do posto e sem posição alertam; dentro nem chega aqui", () => {
+    const p = (situacao: "fora" | "sem_posicao", distancia_m: number | null) => ({ id: situacao, posto: "Posto Um", motorista: "Motorista Um", situacao, distancia_m, dia: "2026-12-10" });
+    const r = montarAlertas({ ...base, presencas: [p("fora", 2000), p("sem_posicao", null)] });
+    expect(r.map((a) => a.titulo).sort()).toEqual(["Longe do posto, a 2000 m", "Presença sem posição"]);
+    expect(r[0]).toMatchObject({ tipo: "Presença no posto", href: "/presencas" });
+  });
+});
+
 describe("ordens abertas", () => {
   const ordem = (data_os: string) => ({ id: "os1", numero: "0231", data_os, veiculo_id: "v1" });
   it("15 dias não alerta; 16 alerta como atenção; 31 é grave", () => {
