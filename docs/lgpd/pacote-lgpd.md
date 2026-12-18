@@ -84,7 +84,7 @@ Toda entrada nova exige uma decisão em `docs/decisoes/`.
 | Vercel | Hospedagem e funções | Dados em trânsito, logs técnicos | São Paulo (`gru1`) para funções; **onde ficam os logs: não verificado** | 0 | **Revisar DPA** |
 | E-mail transacional (a escolher) | Recuperação de senha e avisos | E-mail e texto curto | A verificar | 2 | A escolher |
 | Provedor de WhatsApp (a escolher) | Alertas opcionais | Telefone e texto do alerta | A verificar | 9c | A escolher |
-| Serviço de endereço e mapa (a escolher) | Comparar GPS com o endereço do posto | Coordenadas e endereço do posto | A verificar | 8c | A escolher |
+| OpenStreetMap Nominatim (decisão 0007) | Achar a latitude e a longitude do posto pelo endereço | Só o endereço do posto (pessoa jurídica) e o IP do servidor; nenhum dado pessoal | A verificar | 8h | Aceito; uso manual e raro, 1 pedido por segundo |
 | Monitoramento de erros (a escolher) | Falhas em produção | Configurar **sem** dado pessoal | A verificar | 7 | A escolher |
 | Expo / EAS | Compilar o app | Nenhum dado de cliente (só o código) | — | 8c | Confirmar |
 | TCE-CE (API de dados abertos) | Importar órgãos e unidades (decisão 0005). Não é suboperador: só consulta a dado público | Vai o código do município e o ano; nenhum dado pessoal | Brasil | 3a | Aceito |
@@ -131,7 +131,7 @@ O prazo final depende da tabela de temporalidade do município e do advogado.
 
 ## 11. RIPD (relatório de impacto)
 
-Fazer antes do piloto para os tratamentos de maior risco: GPS no abastecimento, fotos, e (antes das etapas 10b e 10c) alunos e pacientes. Modelo e conteúdo: advogado e encarregado.
+Fazer antes do piloto para os tratamentos de maior risco: GPS no abastecimento (rascunho em `docs/lgpd/ripd-gps.md`), fotos, e (antes das etapas 10b e 10c) alunos e pacientes. Modelo e conteúdo: advogado e encarregado.
 
 ## 12. Pendências
 

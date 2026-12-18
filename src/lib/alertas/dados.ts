@@ -12,7 +12,7 @@ const JANELA_ABASTECIMENTO = 90;
 export async function carregarAlertas(supabase: Banco, hoje: string): Promise<{ abertos: Alerta[]; tratados: AlertaTratado[] } | null> {
   const ate = somarDias(hoje, DIAS_VENCIMENTO);
   const desde = somarDias(hoje, -DIAS_VENCIMENTO);
-  const [abastecimentos, contratos, locacoes, cessoes, ordens, veiculos, tratados] = await Promise.all([
+  const [abastecimentos, contratos, locacoes, cessoes, ordens, veiculos, tratados, presencas] = await Promise.all([
     supabase.from("abastecimentos").select("id, data, veiculo_id, alertas").is("cancelado_em", null).neq("alertas", "{}")
       .gte("data", somarDias(hoje, -JANELA_ABASTECIMENTO)).order("data", { ascending: false }).limit(500),
     supabase.from("contratos").select("id, numero, fim, fornecedores(nome)").lte("fim", ate).gte("fim", desde),
@@ -22,8 +22,10 @@ export async function carregarAlertas(supabase: Banco, hoje: string): Promise<{ 
       .eq("ordens_servico.situacao", "aberta").order("os_id").limit(1000),
     supabase.from("veiculos_situacao").select("id, placa, modelo, uo_nome").limit(1000),
     supabase.from("alertas_tratados").select("chave, justificativa, tratado_em, tratado_por"),
+    supabase.from("presencas_posto").select("id, situacao, distancia_m, registrada_em, fornecedores(nome), condutores(nome)").neq("situacao", "dentro")
+      .gte("registrada_em", `${somarDias(hoje, -JANELA_ABASTECIMENTO)}T00:00:00Z`).order("registrada_em", { ascending: false }).limit(200),
   ]);
-  if (abastecimentos.error || contratos.error || locacoes.error || cessoes.error || ordens.error || veiculos.error || tratados.error) return null;
+  if (abastecimentos.error || contratos.error || locacoes.error || cessoes.error || ordens.error || veiculos.error || tratados.error || presencas.error) return null;
 
   const porId = new Map(veiculos.data.map((v) => [v.id, { placa: v.placa ?? v.modelo, secretaria: v.uo_nome ?? "" }]));
   const vistas = new Set<string>();
@@ -47,6 +49,11 @@ export async function carregarAlertas(supabase: Banco, hoje: string): Promise<{ 
       ...cessoes.data.map((c) => ({ chave: `cessao:${c.id}`, rotulo: `Termo de cessão ${c.numero}.`, fim: c.fim_previsto, veiculo_id: c.veiculo_id, href: `/cedidos/${c.id}` })),
     ],
     ordens: ordensAbertas,
+    presencas: presencas.data.map((p) => ({
+      id: p.id, situacao: p.situacao as "fora" | "sem_posicao", distancia_m: p.distancia_m, dia: p.registrada_em.slice(0, 10),
+      posto: um(p.fornecedores as { nome: string } | { nome: string }[] | null)?.nome ?? "posto",
+      motorista: um(p.condutores as { nome: string } | { nome: string }[] | null)?.nome ?? "Motorista",
+    })),
   });
 
   const feitos = new Map(tratados.data.map((t) => [t.chave, t]));

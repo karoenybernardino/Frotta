@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { sair } from "@/lib/acesso/acoes";
 import { exigirSessao } from "@/lib/acesso/sessao";
 import { clienteSessao } from "@/lib/supabase/servidor";
-import { MENU_EQUIPE, MENU_MOTORISTA, MENU_OFICINA, MENU_POSTO } from "@/ui/menu";
+import { MENU_EQUIPE, MENU_GUARDA, MENU_MOTORISTA, MENU_OFICINA, MENU_POSTO } from "@/ui/menu";
 import { Moldura } from "@/ui/Moldura";
 
 export default async function LayoutLogado({ children }: { children: ReactNode }) {
@@ -27,9 +27,11 @@ export default async function LayoutLogado({ children }: { children: ReactNode }
   // Posto e oficina são de fora: menu próprio, sem caixa nem suporte.
   const posto = pessoa.papeis.includes("posto");
   const oficina = pessoa.papeis.includes("oficina");
+  // Quem só motora ou só guarda recebe o menu curto, como no celular.
+  const soPapel = (papel: string) => pessoa.tabela === "usuarios" && pessoa.papeis.length > 0 && pessoa.papeis.every((p) => p === papel);
   const portal = posto ? { menu: MENU_POSTO, inicio: "/posto" } : oficina ? { menu: MENU_OFICINA, inicio: "/oficina" } : null;
   return (
-    <Moldura usuario={{ nome: pessoa.nome, cargo: pessoa.tabela === "equipe" ? "Equipe FROTTA" : "Gestão de frota" }} entidade={{ nome: entidade, brasao }} avisos={{ caixa }} ligacoes={pessoa.tabela === "usuarios" && !portal ? { caixa: "/caixa", suporte: "/suporte" } : {}} {...(pessoa.tabela === "equipe" && { menu: MENU_EQUIPE, inicio: "/equipe/clientes" })} {...(portal ?? {})} {...(pessoa.tabela === "usuarios" && !portal && pessoa.papeis.length > 0 && pessoa.papeis.every((p) => p === "motorista") && { menu: MENU_MOTORISTA, inicio: "/m" })} administracao={pessoa.papeis.some((papel) => papel === "administrador" || papel === "controle_interno")} sair={sair}>
+    <Moldura usuario={{ nome: pessoa.nome, cargo: pessoa.tabela === "equipe" ? "Equipe FROTTA" : "Gestão de frota" }} entidade={{ nome: entidade, brasao }} avisos={{ caixa }} ligacoes={pessoa.tabela === "usuarios" && !portal ? { caixa: "/caixa", suporte: "/suporte" } : {}} {...(pessoa.tabela === "equipe" && { menu: MENU_EQUIPE, inicio: "/equipe/clientes" })} {...(portal ?? {})} {...(soPapel("motorista") && { menu: MENU_MOTORISTA, inicio: "/m" })} {...(soPapel("guarda") && { menu: MENU_GUARDA, inicio: "/uso/garagem" })} administracao={pessoa.papeis.some((papel) => papel === "administrador" || papel === "controle_interno")} sair={sair}>
       {children}
     </Moldura>
   );

@@ -10,6 +10,7 @@ import { clienteSessao } from "@/lib/supabase/servidor";
 import { Cabecalho, LINK_NORMAL } from "@/ui/Cabecalho";
 import { Campo } from "@/ui/Campo";
 import { Formulario } from "@/ui/Formulario";
+import { Qr } from "./Qr";
 import { Painel } from "@/ui/Painel";
 import { Situacao } from "@/ui/Situacao";
 
@@ -32,7 +33,7 @@ export default async function Requisicao({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <Cabecalho titulo={r.codigo} texto="Entregue este código ao motorista. O posto digita o código e confirma o abastecimento.">
+      <Cabecalho titulo={r.codigo} texto="Entregue o código ou o QR ao motorista. O posto lê o QR com a câmera, ou digita o código, e confirma o abastecimento.">
         <Link href="/requisicoes" className={LINK_NORMAL}>
           Voltar
         </Link>
@@ -42,6 +43,7 @@ export default async function Requisicao({ params }: { params: Promise<{ id: str
           Código para o posto
         </h2>
         <p className="text-[40px] leading-none font-semibold tracking-wider tabular-nums">{r.codigo}</p>
+        {r.situacao === "emitida" && <Qr codigo={r.codigo} />}
         <Situacao nivel={nivel} texto={rotulo} />
       </Painel>
       <Painel aria-labelledby="t-dados" className="p-5">

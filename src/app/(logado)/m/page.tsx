@@ -5,6 +5,7 @@ import { clienteSessao } from "@/lib/supabase/servidor";
 import { diaHoraLocal } from "@/lib/uso/uso";
 import { Cabecalho, LINK_NORMAL, LINK_PRINCIPAL } from "@/ui/Cabecalho";
 import { Painel } from "@/ui/Painel";
+import { Rastreio } from "./Rastreio";
 
 export const metadata: Metadata = { title: "Hoje · FROTTA" };
 
@@ -24,11 +25,15 @@ export default async function Hoje() {
           <Link href="/m/ocorrencia" className={v ? LINK_PRINCIPAL : LINK_NORMAL}>
             Registrar ocorrência
           </Link>
+          <Link href="/m/posto" className={LINK_NORMAL}>
+            Estou no posto
+          </Link>
           <Link href="/m/cadastro" className={LINK_NORMAL}>
             Meu cadastro
           </Link>
         </div>
       </Cabecalho>
+      {v && <Rastreio />}
       <Painel aria-labelledby="m-viagem" className="grid gap-2 p-5">
         <h2 id="m-viagem" className="text-lg">
           Viagem em curso

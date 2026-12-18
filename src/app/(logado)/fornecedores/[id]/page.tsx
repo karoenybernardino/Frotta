@@ -6,6 +6,7 @@ import { exigirPapel } from "@/lib/acesso/sessao";
 import { hoje } from "@/lib/entidade/regras";
 import { registrarAditivo, salvarContrato, salvarFornecedor } from "@/lib/frota/acoes-apoio";
 import { ITENS_PRECO, precosEmTexto, situacaoVigencia, TIPOS_FORNECEDOR } from "@/lib/frota/apoio";
+import { buscarLocalizacao, salvarLocalizacao } from "@/lib/frota/acoes-localizacao";
 import { br } from "@/lib/frota/comum";
 import { TIPOS_DOC } from "@/lib/sim/dominios";
 import { clienteSessao } from "@/lib/supabase/servidor";
@@ -19,6 +20,7 @@ import { Historico } from "@/ui/Historico";
 import { Painel } from "@/ui/Painel";
 import { Situacao } from "@/ui/Situacao";
 import { CamposFornecedor } from "../CamposFornecedor";
+import { UsarLocalizacao } from "./UsarLocalizacao";
 
 export const metadata: Metadata = { title: "Fornecedor · FROTTA" };
 
@@ -64,6 +66,34 @@ export default async function Fornecedor({ params }: { params: Promise<{ id: str
           Voltar
         </Link>
       </Cabecalho>
+
+      {f.tipo === "posto" && (
+        <Painel aria-labelledby="t-local" className="grid gap-4 p-5">
+          <h2 id="t-local" className="text-lg">
+            Localização do posto
+          </h2>
+          <p className="text-[13px]">
+            {f.latitude === null ? "Ainda sem localização. Com ela, o sistema confere se o abastecimento foi perto do posto." : `Latitude ${f.latitude}, longitude ${f.longitude}.`}
+          </p>
+          <Link href="/presencas" className={LINK_NORMAL}>
+            Ver presenças no posto
+          </Link>
+          {gestor && (
+            <div className="grid gap-4 min-[900px]:grid-cols-2">
+              <Formulario acao={buscarLocalizacao} botao="Buscar o endereço" variante="principal">
+                <input type="hidden" name="id" value={id} />
+                <Campo rotulo="Endereço do posto" name="endereco" required maxLength={200} dica="Rua, número, cidade e estado. Só o endereço do posto é consultado no OpenStreetMap." />
+              </Formulario>
+              <Formulario acao={salvarLocalizacao} botao="Salvar coordenadas" variante="normal">
+                <input type="hidden" name="id" value={id} />
+                <UsarLocalizacao />
+                <Campo rotulo="Latitude" name="latitude" inputMode="decimal" required defaultValue={f.latitude ?? ""} />
+                <Campo rotulo="Longitude" name="longitude" inputMode="decimal" required defaultValue={f.longitude ?? ""} />
+              </Formulario>
+            </div>
+          )}
+        </Painel>
+      )}
 
       <Painel aria-labelledby="t-contratos" className="grid gap-4 p-5">
         <h2 id="t-contratos" className="text-lg">Contratos</h2>

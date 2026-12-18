@@ -9,7 +9,7 @@ export const DIAS_OS_GRAVE = 30;
 
 export type Alerta = {
   chave: string;
-  tipo: "Abastecimento" | "Contrato" | "Manutenção";
+  tipo: "Abastecimento" | "Contrato" | "Manutenção" | "Presença no posto";
   gravidade: "Grave" | "Atenção";
   titulo: string;
   texto: string;
@@ -40,6 +40,8 @@ export type Entrada = {
   /** Vencimentos de contrato (fornecedor), locação e termo de cessão. `veiculo_id` falta no contrato do fornecedor. */
   vencimentos: { chave: string; rotulo: string; fim: string; veiculo_id: string | null; href: string }[];
   ordens: { id: string; numero: string; data_os: string; veiculo_id: string }[];
+  /** Presenças no posto que não foram "dentro": longe do posto ou sem posição. */
+  presencas?: { id: string; posto: string; motorista: string; situacao: "fora" | "sem_posicao"; distancia_m: number | null; dia: string }[];
 };
 
 export function montarAlertas(e: Entrada): Alerta[] {
@@ -91,6 +93,19 @@ export function montarAlertas(e: Entrada): Alerta[] {
       secretaria: v?.secretaria ?? "",
       quando: o.data_os,
       href: `/ordens-servico/${o.id}`,
+    });
+  }
+  for (const p of e.presencas ?? []) {
+    lista.push({
+      chave: `presenca:${p.id}`,
+      tipo: "Presença no posto",
+      gravidade: "Atenção",
+      titulo: p.situacao === "fora" ? `Longe do posto${p.distancia_m === null ? "" : `, a ${p.distancia_m} m`}` : "Presença sem posição",
+      texto: `${p.motorista}, ${p.posto}. ${p.situacao === "fora" ? "O aparelho indicou distância maior que o raio de 500 m." : "O motorista não deu a localização."} Confira com o motorista.`,
+      placa: null,
+      secretaria: "",
+      quando: p.dia,
+      href: "/presencas",
     });
   }
   // Grave primeiro, depois o mais recente.
