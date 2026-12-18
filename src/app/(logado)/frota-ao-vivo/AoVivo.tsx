@@ -37,7 +37,7 @@ export function AoVivo({ inicial, consumo, postos }: { inicial: Veiculo[]; consu
   }, [escolhido, frota]);
 
   const comPosicao = frota.filter((v): v is Veiculo & { latitude: number; longitude: number } => v.latitude !== null && v.longitude !== null);
-  const trilha = escolhido ? rastro : [];
+  const trilha = useMemo(() => (escolhido ? rastro : []), [escolhido, rastro]);
   const projecao = useMemo(
     () => projetar([...comPosicao.map((v) => ({ latitude: v.latitude, longitude: v.longitude })), ...postos, ...trilha]),
     [comPosicao, postos, trilha],
