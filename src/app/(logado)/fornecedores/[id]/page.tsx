@@ -20,6 +20,7 @@ import { Historico } from "@/ui/Historico";
 import { Painel } from "@/ui/Painel";
 import { Situacao } from "@/ui/Situacao";
 import { CamposFornecedor } from "../CamposFornecedor";
+import { UsarLocalizacao } from "./UsarLocalizacao";
 
 export const metadata: Metadata = { title: "Fornecedor · FROTTA" };
 
@@ -76,12 +77,13 @@ export default async function Fornecedor({ params }: { params: Promise<{ id: str
           </p>
           {gestor && (
             <div className="grid gap-4 min-[900px]:grid-cols-2">
-              <Formulario acao={buscarLocalizacao} botao="Buscar no Google" variante="principal">
+              <Formulario acao={buscarLocalizacao} botao="Buscar o endereço" variante="principal">
                 <input type="hidden" name="id" value={id} />
-                <Campo rotulo="Endereço do posto" name="endereco" required maxLength={200} dica="Rua, número, cidade e estado. Só o endereço do posto vai ao Google." />
+                <Campo rotulo="Endereço do posto" name="endereco" required maxLength={200} dica="Rua, número, cidade e estado. Só o endereço do posto é consultado no OpenStreetMap." />
               </Formulario>
               <Formulario acao={salvarLocalizacao} botao="Salvar coordenadas" variante="normal">
                 <input type="hidden" name="id" value={id} />
+                <UsarLocalizacao />
                 <Campo rotulo="Latitude" name="latitude" inputMode="decimal" required defaultValue={f.latitude ?? ""} />
                 <Campo rotulo="Longitude" name="longitude" inputMode="decimal" required defaultValue={f.longitude ?? ""} />
               </Formulario>

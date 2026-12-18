@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { exigirPapel } from "@/lib/acesso/sessao";
 import { esquemaCoordenadas, esquemaEndereco } from "@/lib/geo/geo";
-import { geocodificar } from "@/lib/geo/google";
+import { geocodificar } from "@/lib/geo/nominatim";
 import { clienteSessao } from "@/lib/supabase/servidor";
 import { primeiroErro } from "./comum";
 
