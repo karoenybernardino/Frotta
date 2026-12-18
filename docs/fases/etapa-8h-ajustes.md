@@ -19,3 +19,16 @@ O motorista abre `/m/posto`, escolhe o posto e toca em "Estou no posto". O apare
 
 **Ainda não feito:** ligar a presença ao lançamento do abastecimento (hoje são registros separados, a conferência é por posto, motorista e hora). Já feito: alerta na central de alertas (longe do posto ou sem posição) e item "Presenças no posto" no menu Abastecimento.
 
+## Frota ao vivo (T37, decisão 0008)
+
+Celular da prefeitura envia a posição só durante a viagem, pelo PWA do motorista (`/m`, com aviso fixo). Tela `/frota-ao-vivo` para gestor, controle interno e responsável do transporte: mapa sem fundo de ruas com os veículos se movendo (atualiza a cada 15 s), situação, rastro do dia e consumo do mês (km pelo GPS ÷ litros, alerta 20% abaixo da média de 6 meses). Migration `20261227100000_frota_ao_vivo.sql`, prova `supabase/tests/frota_ao_vivo.test.sql`.
+
+**O que só o dono faz:**
+1. Agendar o descarte das posições com mais de 90 dias, no Supabase (SQL Editor), uma vez:
+   `select cron.schedule('descartar-posicoes', '0 3 * * *', 'select public.descartar_posicoes_antigas()');`
+   (se a extensão `pg_cron` não estiver ligada, ligar em Database, Extensions).
+2. Encarregado de cada entidade revisar e assinar o RIPD (seção 7).
+3. Conferir o espaço do banco no plano gratuito durante o piloto (decisão 0008, volume).
+
+**Ainda não feito:** fundo de ruas no mapa (precisa de provedor aprovado); filtro por secretaria e "seguir o selecionado" da tela de referência; rastreio com o app em segundo plano (app nativo); alerta de "sem sinal" na central de alertas; teste Playwright (precisa liberar a localização no navegador).
+

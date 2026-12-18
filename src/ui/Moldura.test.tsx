@@ -15,7 +15,7 @@ test("só as telas que existem têm link; o resto aparece como em breve, sem lin
   montar();
   const menu = screen.getByRole("navigation", { name: "Menu principal", hidden: true });
   const links = within(menu).getAllByRole("link", { hidden: true });
-  expect(links.map((a) => a.getAttribute("href"))).toEqual(["/demonstracao", "/alertas", "/assinaturas", "/veiculos", "/locados", "/cedidos", "/destinacao", "/transferencias", "/condutores", "/uso/solicitacoes", "/uso/escala", "/uso/mapa", "/uso/garagem", "/uso/reservas", "/abastecimentos", "/requisicoes", "/notas-posto", "/cotas", "/presencas", "/ordens-servico", "/manutencao/pedidos", "/planos", "/pneus", "/substituicoes", "/tanques", "/tanques/entrada", "/tanques/saida", "/tanques/ajuste", "/fornecedores", "/fechamento", "/fechamento/arquivos", "/fechamento/correcao", "/relatorios"]);
+  expect(links.map((a) => a.getAttribute("href"))).toEqual(["/demonstracao", "/alertas", "/assinaturas", "/veiculos", "/locados", "/cedidos", "/destinacao", "/transferencias", "/condutores", "/uso/solicitacoes", "/uso/escala", "/uso/mapa", "/uso/garagem", "/uso/reservas", "/frota-ao-vivo", "/abastecimentos", "/requisicoes", "/notas-posto", "/cotas", "/presencas", "/ordens-servico", "/manutencao/pedidos", "/planos", "/pneus", "/substituicoes", "/tanques", "/tanques/entrada", "/tanques/saida", "/tanques/ajuste", "/fornecedores", "/fechamento", "/fechamento/arquivos", "/fechamento/correcao", "/relatorios"]);
   expect(links[0]!.getAttribute("aria-current")).toBe("page");
   expect(menu.textContent).toContain("Ociosos e antieconômicos (em breve)");
 });

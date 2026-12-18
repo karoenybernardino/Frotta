@@ -42,3 +42,28 @@ export async function registrarPresenca(entrada: z.input<typeof esquemaPresenca>
   const linha = ((data ?? []) as { situacao: "dentro" | "fora" | "sem_posicao"; distancia_m: number | null }[])[0];
   return linha ? { ok: true, situacao: linha.situacao, distancia: linha.distancia_m } : { ok: false, erro: "Não foi possível registrar." };
 }
+
+const esquemaPosicao = z.object({
+  chave: z.guid(),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  precisao: z.number().min(0).max(100000).nullable(),
+  velocidade: z.number().min(0).max(400).nullable(),
+  direcao: z.number().min(0).max(360).nullable(),
+  registrada_em: z.iso.datetime(),
+});
+export type PosicaoViagem = z.input<typeof esquemaPosicao>;
+
+/** Envia uma posição da viagem em curso (Frota ao vivo). `definitivo`: o servidor recusou, repetir não adianta (ex.: a viagem acabou). */
+export async function enviarPosicao(p: PosicaoViagem): Promise<Resultado> {
+  await exigirPapel("motorista");
+  const d = esquemaPosicao.safeParse(p);
+  if (!d.success) return { ok: false, erro: "Posição inválida.", definitivo: true };
+  const { erro } = await chamar(
+    "enviar_posicao",
+    { p_chave: d.data.chave, p_latitude: d.data.latitude, p_longitude: d.data.longitude, p_precisao: d.data.precisao, p_velocidade: d.data.velocidade, p_direcao: d.data.direcao, p_registrada_em: d.data.registrada_em },
+    "Só motorista com cadastro envia a posição.",
+  );
+  if (erro) return { ok: false, erro: erro.erro ?? "Não foi possível enviar.", definitivo: !erro.erro?.startsWith("Não foi possível") };
+  return { ok: true };
+}

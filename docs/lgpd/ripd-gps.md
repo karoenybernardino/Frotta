@@ -46,3 +46,16 @@ Finalidade: prevenir fraude e comprovar o gasto público com combustível (contr
 - [x] Raio de 500 m e posição bruta por no máximo 1 hora, definidos pelo dono em 18/12/2026.
 - [x] Prazo de retenção do resultado (distância e situação): 5 anos, igual à prestação de contas (definido pelo dono em 18/12/2026; cada entidade pode pedir outro no seu RIPD).
 - [ ] Texto de privacidade do app cita a coleta pontual (já previsto na seção 10 do pacote).
+
+## 7. Posição durante a viagem (Frota ao vivo, decisão 0008)
+
+**O que é:** o celular do motorista, que é da prefeitura, envia latitude, longitude, precisão, velocidade e direção a cada 20 segundos, **só entre a saída e o retorno**. O gestor, o controle interno e o responsável do transporte da unidade veem os veículos em viagem e o rastro do dia. Serve para saber onde está o veículo em serviço e calcular km rodados e consumo.
+
+**Dados:** posição, velocidade e hora, ligadas ao motorista da viagem. Aqui a posição **é gravada** (diferente do GPS do abastecimento), por 90 dias; depois é apagada.
+
+**Segurança:** coleta liga e desliga com a viagem (o servidor recusa depois do retorno); aviso fixo no aparelho enquanto envia; HTTPS; RLS por entidade e papel (o motorista não lê a tabela, nem a dele); ninguém altera ou apaga posição, só o descarte automático.
+
+**Riscos e medidas:** vigilância fora do serviço (coleta só na viagem, sem rastreio fora dela, aviso na tela); punição por falha de sinal (situação "sem sinal" é informação, não infração; decisão humana); excesso de retenção (90 dias, depois apagada); acesso indevido (papéis limitados, trilha de acesso do Supabase).
+
+**Pendências:** encarregado revisa e assina; confirmar os 90 dias; agendar o descarte.
+
