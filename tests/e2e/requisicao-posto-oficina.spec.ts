@@ -63,6 +63,7 @@ test.describe("requisição, posto, nota e cotação de oficina", () => {
     await gestor.getByRole("button", { name: "Emitir requisição" }).click();
     await expect(gestor.getByRole("heading", { level: 1 })).toHaveText(`REQ-${ano}-0001`);
     const codigo = `REQ-${ano}-0001`;
+    await expect(gestor.getByRole("img", { name: `QR Code da requisição ${codigo}` })).toBeVisible();
 
     // Posto confere o código e confirma.
     const posto = await (await browser.newContext()).newPage();

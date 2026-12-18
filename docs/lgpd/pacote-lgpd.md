@@ -131,7 +131,7 @@ O prazo final depende da tabela de temporalidade do município e do advogado.
 
 ## 11. RIPD (relatório de impacto)
 
-Fazer antes do piloto para os tratamentos de maior risco: GPS no abastecimento, fotos, e (antes das etapas 10b e 10c) alunos e pacientes. Modelo e conteúdo: advogado e encarregado.
+Fazer antes do piloto para os tratamentos de maior risco: GPS no abastecimento (rascunho em `docs/lgpd/ripd-gps.md`), fotos, e (antes das etapas 10b e 10c) alunos e pacientes. Modelo e conteúdo: advogado e encarregado.
 
 ## 12. Pendências
 

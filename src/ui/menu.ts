@@ -37,6 +37,9 @@ export const MENU_MOTORISTA: Entrada[] = [
   { icone: "condutor", nome: "Meu cadastro", href: "/m/cadastro" },
 ];
 
+// Guarda da garagem no celular: só a garagem.
+export const MENU_GUARDA: Entrada[] = [{ icone: "chave", nome: "Garagem", href: "/uso/garagem" }];
+
 // Área da equipe FROTTA (docs/telas/equipe.js). 
 export const MENU_EQUIPE: Entrada[] = [
   { icone: "inicio", nome: "Painel", href: "/equipe/painel" },

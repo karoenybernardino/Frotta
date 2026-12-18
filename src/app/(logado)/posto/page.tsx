@@ -8,6 +8,7 @@ import { clienteSessao } from "@/lib/supabase/servidor";
 import { Cabecalho, LINK_NORMAL } from "@/ui/Cabecalho";
 import { Campo } from "@/ui/Campo";
 import { Formulario } from "@/ui/Formulario";
+import { LeitorQr } from "./LeitorQr";
 import { Painel } from "@/ui/Painel";
 
 export const metadata: Metadata = { title: "Posto · FROTTA" };
@@ -45,6 +46,7 @@ export default async function Posto({ searchParams }: { searchParams: Promise<{ 
               {aviso}
             </p>
           )}
+          <LeitorQr />
           <Formulario acao={consultarRequisicao} botao="Conferir código" variante="destaque">
             <Campo rotulo="Código" name="codigo" required placeholder="REQ-2026-0001" autoComplete="off" />
           </Formulario>
