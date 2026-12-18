@@ -34,6 +34,14 @@ describe("presenças no posto", () => {
   });
 });
 
+describe("frota ao vivo", () => {
+  it("veículo sem sinal alerta uma vez por viagem", () => {
+    const r = montarAlertas({ ...base, semSinal: [{ viagem_id: "v9", veiculo: "ABC1D23", motorista: "Motorista Um", dia: "2026-12-10" }] });
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ chave: "sem_sinal:v9", tipo: "Frota ao vivo", href: "/frota-ao-vivo" });
+  });
+});
+
 describe("ordens abertas", () => {
   const ordem = (data_os: string) => ({ id: "os1", numero: "0231", data_os, veiculo_id: "v1" });
   it("15 dias não alerta; 16 alerta como atenção; 31 é grave", () => {

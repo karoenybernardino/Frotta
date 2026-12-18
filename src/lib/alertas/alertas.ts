@@ -9,7 +9,7 @@ export const DIAS_OS_GRAVE = 30;
 
 export type Alerta = {
   chave: string;
-  tipo: "Abastecimento" | "Contrato" | "Manutenção" | "Presença no posto";
+  tipo: "Abastecimento" | "Contrato" | "Manutenção" | "Presença no posto" | "Frota ao vivo";
   gravidade: "Grave" | "Atenção";
   titulo: string;
   texto: string;
@@ -42,6 +42,8 @@ export type Entrada = {
   ordens: { id: string; numero: string; data_os: string; veiculo_id: string }[];
   /** Presenças no posto que não foram "dentro": longe do posto ou sem posição. */
   presencas?: { id: string; posto: string; motorista: string; situacao: "fora" | "sem_posicao"; distancia_m: number | null; dia: string }[];
+  /** Veículos em viagem sem posição recente (Frota ao vivo). */
+  semSinal?: { viagem_id: string; veiculo: string; motorista: string; dia: string }[];
 };
 
 export function montarAlertas(e: Entrada): Alerta[] {
@@ -106,6 +108,19 @@ export function montarAlertas(e: Entrada): Alerta[] {
       secretaria: "",
       quando: p.dia,
       href: "/presencas",
+    });
+  }
+  for (const v of e.semSinal ?? []) {
+    lista.push({
+      chave: `sem_sinal:${v.viagem_id}`,
+      tipo: "Frota ao vivo",
+      gravidade: "Atenção",
+      titulo: "Veículo sem sinal",
+      texto: `${v.veiculo}, com ${v.motorista}. O celular não envia a posição há mais de 5 minutos. Ligue para o motorista se precisar.`,
+      placa: null,
+      secretaria: "",
+      quando: v.dia,
+      href: "/frota-ao-vivo",
     });
   }
   // Grave primeiro, depois o mais recente.

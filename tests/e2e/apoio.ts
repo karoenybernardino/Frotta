@@ -34,7 +34,12 @@ export async function criarEntidade(sigla: string, papeis: string[]) {
       situacao: "ativa",
     }),
   );
+  // Motorista, guarda e responsável precisam de unidade no vínculo.
+  const unidade = randomUUID();
+  const comUnidade = papeis.filter((p) => !["administrador", "gestor_geral", "controle_interno", "posto", "oficina"].includes(p));
+  if (comUnidade.length) ok(await banco.from("unidades").insert({ id: unidade, entidade_id: entidade, nome: "Unidade de Teste" }));
   const codigos: Record<string, string> = {};
+  const ids: Record<string, string> = {};
   for (const [i, papel] of papeis.entries()) {
     codigos[papel] = `${sigla}-${String(Math.floor(Math.random() * 9000) + 1000 + i).slice(-4)}`;
     const { data } = ok(
@@ -42,9 +47,10 @@ export async function criarEntidade(sigla: string, papeis: string[]) {
     );
     const id = data.user!.id;
     ok(await banco.from("usuarios").insert({ id, entidade_id: entidade, codigo_acesso: codigos[papel], nome: `Pessoa ${papel}` }));
-    ok(await banco.from("vinculos").insert({ entidade_id: entidade, usuario_id: id, unidade_id: null, papel }));
+    ok(await banco.from("vinculos").insert({ entidade_id: entidade, usuario_id: id, unidade_id: comUnidade.includes(papel) ? unidade : null, papel }));
+    ids[papel] = id;
   }
-  return { banco, entidade, municipio, codigos };
+  return { banco, entidade, municipio, codigos, ids, unidade };
 }
 
 /** Primeiro acesso: segundo fator, senha própria e tela inicial. */
@@ -62,7 +68,7 @@ export async function entrar(page: Page, codigo: string, comFator = true) {
   await page.getByLabel("Senha nova", { exact: true }).fill(NOVA);
   await page.getByLabel("Repita a senha", { exact: true }).fill(NOVA);
   await page.getByRole("button", { name: "Salvar senha" }).click();
-  await expect(page).toHaveURL(/\/(inicio|posto|oficina)$/);
+  await expect(page).toHaveURL(/\/(inicio|posto|oficina|m)$/);
 }
 
 export async function semViolacoes(page: Page) {
