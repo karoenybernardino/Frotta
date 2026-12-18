@@ -75,6 +75,9 @@ export default async function Fornecedor({ params }: { params: Promise<{ id: str
           <p className="text-[13px]">
             {f.latitude === null ? "Ainda sem localização. Com ela, o sistema confere se o abastecimento foi perto do posto." : `Latitude ${f.latitude}, longitude ${f.longitude}.`}
           </p>
+          <Link href="/presencas" className={LINK_NORMAL}>
+            Ver presenças no posto
+          </Link>
           {gestor && (
             <div className="grid gap-4 min-[900px]:grid-cols-2">
               <Formulario acao={buscarLocalizacao} botao="Buscar o endereço" variante="principal">

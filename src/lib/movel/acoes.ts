@@ -2,6 +2,7 @@
 
 import { exigirPapel } from "@/lib/acesso/sessao";
 import { chamar } from "@/lib/uso/rpc";
+import { z } from "zod";
 import { esquemaOcorrencia, type Ocorrencia } from "./fila";
 
 export type Resultado = { ok: true } | { ok: false; erro: string; definitivo: boolean };
@@ -18,4 +19,26 @@ export async function enviarOcorrencia(o: Ocorrencia): Promise<Resultado> {
   );
   if (erro) return { ok: false, erro: erro.erro ?? "Não foi possível enviar.", definitivo: !erro.erro?.startsWith("Não foi possível") };
   return { ok: true };
+}
+
+const esquemaPresenca = z.object({
+  posto: z.guid("Escolha um posto da lista."),
+  posicao: z.object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180), precisao: z.number().min(0).max(100000) }).nullable(),
+});
+
+export type PresencaResultado = { ok: true; situacao: "dentro" | "fora" | "sem_posicao"; distancia: number | null } | { ok: false; erro: string };
+
+/** Só o resultado fica guardado: a latitude e a longitude do motorista não são gravadas (RIPD do GPS). */
+export async function registrarPresenca(entrada: z.input<typeof esquemaPresenca>): Promise<PresencaResultado> {
+  await exigirPapel("motorista");
+  const d = esquemaPresenca.safeParse(entrada);
+  if (!d.success) return { ok: false, erro: d.error.issues[0]?.message ?? "Dados inválidos." };
+  const { data, erro } = await chamar(
+    "registrar_presenca_posto",
+    { p_fornecedor: d.data.posto, p_latitude: d.data.posicao?.latitude ?? null, p_longitude: d.data.posicao?.longitude ?? null, p_precisao: d.data.posicao?.precisao ?? null },
+    "Só motorista com cadastro registra presença.",
+  );
+  if (erro) return { ok: false, erro: erro.erro ?? "Não foi possível registrar." };
+  const linha = ((data ?? []) as { situacao: "dentro" | "fora" | "sem_posicao"; distancia_m: number | null }[])[0];
+  return linha ? { ok: true, situacao: linha.situacao, distancia: linha.distancia_m } : { ok: false, erro: "Não foi possível registrar." };
 }

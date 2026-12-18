@@ -24,6 +24,9 @@ export default async function Hoje() {
           <Link href="/m/ocorrencia" className={v ? LINK_PRINCIPAL : LINK_NORMAL}>
             Registrar ocorrência
           </Link>
+          <Link href="/m/posto" className={LINK_NORMAL}>
+            Estou no posto
+          </Link>
           <Link href="/m/cadastro" className={LINK_NORMAL}>
             Meu cadastro
           </Link>
