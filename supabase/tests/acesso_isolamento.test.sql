@@ -53,7 +53,9 @@ create temp view tabelas_testadas as
                       -- 9a: isolamento em gestao.test.sql
                       'portal_decisoes', 'decisoes_destino', 'resumos_sim', 'multas', 'vencimentos', 'sinistros', 'sinistro_orcamentos', 'despesas', 'pecas', 'movimentos_peca', 'processos_baixa', 'precos_anp', 'pedidos_lai', 'pedidos_titular', 'chaves_api',
                       -- 10b: isolamento em escolar.test.sql
-                      'rotas_escolares', 'alunos_rota']) as nome;
+                      'rotas_escolares', 'alunos_rota',
+                      -- 10c: isolamento em tfd.test.sql
+                      'viagens_tfd', 'tfd_pacientes']) as nome;
 select is_empty(
   $$select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname not in (select nome from tabelas_testadas)$$,

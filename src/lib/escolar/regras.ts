@@ -1,6 +1,6 @@
 // Transporte escolar (T70 a T72): rótulos, esquemas e a conta por aluno e por km. Sem banco.
 import { z } from "zod";
-import { inteiro, texto } from "@/lib/frota/comum";
+import { data, inteiro, texto } from "@/lib/frota/comum";
 
 export const TURNOS = { manha: "Manhã", tarde: "Tarde", noite: "Noite" } as const;
 export const FONTES = { proprio: "Próprio", fundeb: "FUNDEB", pnate: "PNATE" } as const;
@@ -28,6 +28,19 @@ export const esquemaAluno = z.object({
   nome: texto(3, 60, "Escreva nome e sobrenome.").refine((n) => n.trim().split(/\s+/).length >= 2, "Escreva nome e sobrenome."),
   serie: z.enum(SERIES, "Escolha a série."),
   parada: texto(2, 60, "Escolha a parada."),
+});
+
+export const esquemaTfd = z.object({
+  unidade_id: z.guid("Escolha a secretaria."),
+  veiculo_id: z.guid("Escolha o veículo."),
+  data: data("Informe a data."),
+  hora: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Informe a hora."),
+  destino: texto(3, 80, "Informe o destino."),
+  unidade_saude: texto(3, 80, "Informe a unidade de saúde."),
+  // Só o código interno da Secretaria: CPF e cartão SUS não cabem.
+  codigos: z.string().max(2000).transform((v) => [...new Set(v.split("\n").map((c) => c.trim().toUpperCase()).filter(Boolean))])
+    .pipe(z.array(z.string().regex(/^[A-Z0-9-]{1,10}$/, "Use o código da Secretaria: até 10 letras ou números, sem nome, CPF ou cartão SUS.")).min(1, "Informe o código de pelo menos um paciente.").max(99, "Até 99 pacientes.")),
+  acompanhantes: inteiro(99, "Acompanhantes: só números.").pipe(z.number()),
 });
 
 export type CustoRota = { rota_id: string; rota: string; escola: string; fonte: keyof typeof FONTES; alunos: number; km: number; custo: number };

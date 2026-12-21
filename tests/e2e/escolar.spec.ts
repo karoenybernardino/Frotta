@@ -56,6 +56,16 @@ test.describe("transporte escolar", () => {
     await expect(page.getByRole("cell", { name: "Aluno Ficticio" })).toBeVisible();
     await semViolacoes(page);
 
+    await page.goto("/escolar/tfd");
+    await page.getByLabel("Data", { exact: true }).fill("2030-01-01");
+    await page.getByLabel("Hora", { exact: true }).fill("08:00");
+    await page.getByLabel("Destino (cidade)").fill("Cidade Ficticia");
+    await page.getByLabel("Unidade de saúde").fill("Hospital Ficticio");
+    await page.getByLabel("Códigos dos pacientes").fill("TFD-001");
+    await page.getByRole("button", { name: "Agendar" }).click();
+    await expect(page.getByRole("cell", { name: "TFD-001" })).toBeVisible();
+    await semViolacoes(page);
+
     await page.goto("/escolar/custos");
     await expect(page.getByRole("cell", { name: "Rota Teste" })).toBeVisible();
     await semViolacoes(page);

@@ -4,8 +4,6 @@ import type { NomeIcone } from "./Icone";
 export type ItemMenu = { nome: string; href?: string };
 export type Entrada = ItemMenu & { icone: NomeIcone; itens?: ItemMenu[] };
 
-const telas = (...nomes: string[]): ItemMenu[] => nomes.map((nome) => ({ nome }));
-
 // Ordem e nomes do quadro aprovado (docs/telas/moldura.js).
 export const MENU: Entrada[] = [
   { icone: "inicio", nome: "Início", href: "/inicio" },
@@ -18,7 +16,7 @@ export const MENU: Entrada[] = [
   { icone: "chave", nome: "Manutenção", itens: [{ nome: "Ordens de serviço", href: "/ordens-servico" }, { nome: "Solicitações e cotações", href: "/manutencao/pedidos" }, { nome: "Planos preventivos", href: "/planos" }, { nome: "Pneus", href: "/pneus" }, { nome: "Veículo substituto", href: "/substituicoes" }, { nome: "Estoque de peças", href: "/pecas" }] },
   { icone: "multa", nome: "Multas, licenças e sinistros", itens: [{ nome: "Multas", href: "/multas" }, { nome: "Licenciamento e seguro", href: "/licenciamento" }, { nome: "Sinistros", href: "/sinistros" }, { nome: "Outras despesas", href: "/despesas" }] },
   { icone: "tanque", nome: "Combustível próprio", itens: [{ nome: "Tanques e saldo", href: "/tanques" }, { nome: "Entrada por compra", href: "/tanques/entrada" }, { nome: "Saída e transferência", href: "/tanques/saida" }, { nome: "Ajuste de estoque", href: "/tanques/ajuste" }] },
-  { icone: "escola", nome: "Transporte escolar e TFD", itens: [{ nome: "Rotas escolares", href: "/escolar/rotas" }, { nome: "Alunos por rota", href: "/escolar/alunos" }, { nome: "Custo por rota", href: "/escolar/custos" }, ...telas("Viagens TFD")] },
+  { icone: "escola", nome: "Transporte escolar e TFD", itens: [{ nome: "Rotas escolares", href: "/escolar/rotas" }, { nome: "Alunos por rota", href: "/escolar/alunos" }, { nome: "Custo por rota", href: "/escolar/custos" }, { nome: "Viagens TFD", href: "/escolar/tfd" }] },
   { icone: "doc", nome: "Fornecedores e contratos", href: "/fornecedores" },
   { icone: "sim", nome: "Prestação de contas (SIM)", itens: [{ nome: "Fechamento do mês", href: "/fechamento" }, { nome: "Arquivos gerados", href: "/fechamento/arquivos" }, { nome: "Correção de dado enviado", href: "/fechamento/correcao" }] },
   { icone: "rel", nome: "Relatórios", itens: [{ nome: "Central de relatórios", href: "/relatorios" }, { nome: "Pacote de defesa", href: "/relatorios/defesa" }, { nome: "Pedido LAI", href: "/relatorios/lai" }] },
