@@ -12,7 +12,7 @@ import type { Relatorio } from "./dados";
 
 type Banco = NonNullable<Awaited<ReturnType<typeof clienteSessao>>>;
 type Corte = { secretaria: string; veiculo: string };
-type Periodo = Corte & { de: string; mes: string };
+type Periodo = Corte & { de: string; mes: string; condutor?: string };
 
 const periodo = (f: Periodo) => (f.de === f.mes ? nomeMes(f.mes) : `${nomeMes(f.de)} a ${nomeMes(f.mes)}`);
 const soma = (ls: { valor: number | string }[]) => ls.reduce((s, l) => s + Math.round(Number(l.valor) * 100), 0) / 100;
@@ -31,11 +31,11 @@ async function frota(supabase: Banco, f: Corte) {
 export async function relatorioMultas(supabase: Banco, f: Periodo): Promise<Relatorio | null> {
   const [v, r] = await Promise.all([
     frota(supabase, f),
-    supabase.from("multas").select("veiculo_id, auto, data, descricao, pontos, valor, situacao, indicar_ate, pago_em, motivo_recurso, condutores(nome)")
+    supabase.from("multas").select("veiculo_id, condutor_id, auto, data, descricao, pontos, valor, situacao, indicar_ate, pago_em, motivo_recurso, condutores(nome)")
       .gte("data", inicioDoMes(f.de)).lte("data", fimDoMes(f.mes)).order("data").limit(1000),
   ]);
   if (!v || r.error) return null;
-  const ls = r.data.filter((m) => v.entra(m.veiculo_id));
+  const ls = r.data.filter((m) => v.entra(m.veiculo_id) && (!f.condutor || m.condutor_id === f.condutor));
   return {
     titulo: "Multas",
     texto: `Infrações de ${periodo(f)}${f.secretaria ? `, ${f.secretaria}` : ""}.`,

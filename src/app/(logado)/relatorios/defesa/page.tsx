@@ -38,7 +38,9 @@ export default async function Defesa() {
             ))}
           </fieldset>
           <div>
-            <Botao type="submit">Gerar pacote (PDF)</Botao>
+            <Botao type="submit" name="formato" value="pdf">Gerar pacote (PDF)</Botao>{" "}
+            <Botao type="submit" name="formato" value="xlsx">Excel</Botao>{" "}
+            <Botao type="submit" name="formato" value="csv">CSV</Botao>
           </div>
         </form>
       </Painel>
