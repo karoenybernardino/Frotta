@@ -11,6 +11,9 @@ alter table public.pedidos_lai
   add column documento text check (documento ~ '^([0-9]{11}|[0-9]{14})$'),
   add column protocolo text;
 create unique index pedidos_lai_protocolo_idx on public.pedidos_lai (entidade_id, protocolo);
+
+-- O brasão e o timbrado dos PDFs do portal são lidos pelo servidor, sem sessão.
+grant select on public.entidade_timbrado, public.anexos to service_role;
 drop trigger auditar on public.pedidos_lai;
 create trigger auditar after insert or update on public.pedidos_lai for each row
   execute function app.auditar_sem('solicitante', 'contato', 'descricao', 'resposta', 'documento');

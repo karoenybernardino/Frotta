@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { criarEntidade, semBanco, semViolacoes } from "./apoio";
+import { criarEntidade, entrar, semBanco, semViolacoes } from "./apoio";
 
 test.describe("portal da transparência", () => {
   test.skip(semBanco, "sem Supabase local nesta máquina");
 
-  test("desligado sai do ar; ligado mostra a frota, baixa os dados e recebe pedido", async ({ page }) => {
+  test("desligado sai do ar; ligado mostra a frota, baixa os dados e recebe pedido", async ({ browser, page }) => {
     test.setTimeout(180_000);
-    const { banco, entidade } = await criarEntidade("PTL", ["prefeito"]);
+    const { banco, entidade, codigos } = await criarEntidade("PTL", ["prefeito"]);
     const { data } = await banco.from("entidades").select("cnpj").eq("id", entidade).single();
     const base = `/transparencia/${data!.cnpj}`;
 
@@ -14,7 +14,12 @@ test.describe("portal da transparência", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Portal fora do ar");
     expect((await page.request.get(`${base}/dados/veiculos`)).status()).toBe(404);
 
-    expect((await banco.from("portal_decisoes").insert({ entidade_id: entidade, ligado: true, motivo: "Teste" })).error).toBeNull();
+    // Só o prefeito liga, pela tela (T08).
+    const prefeito = await (await browser.newContext()).newPage();
+    await entrar(prefeito, codigos.prefeito!, false);
+    await prefeito.getByLabel("Motivo").fill("Publicar a frota");
+    await prefeito.getByRole("button", { name: "Ligar o portal" }).click();
+    await expect(prefeito.getByRole("link", { name: "Ver a página pública" })).toHaveAttribute("href", base);
     for (const [rota, titulo] of [["", "Veículos da frota"], ["/gastos", "Gastos da frota"], ["/contratos", "Contratos da frota"], ["/informacao", "Pedir informação e ajuda"]]) {
       await page.goto(base + rota);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(titulo!);

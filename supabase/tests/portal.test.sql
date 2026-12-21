@@ -32,7 +32,7 @@ set local role anon;
 select is(jsonb_array_length(public.portal_dados('00000000001249', 'veiculos')), 1, 'só os veículos da entidade');
 select is(public.portal_dados('00000000001320', 'veiculos'), null, 'a outra continua fora do ar');
 select is(public.portal_dados('00000000001249', 'usuarios'), null, 'recurso desconhecido');
-select ok(public.portal_dados('00000000001249', 'fornecedores')::text not like '%00000000191"%'
+select ok(public.portal_dados('00000000001249', 'fornecedores')::text not like '%"00000000191"%'
   and public.portal_dados('00000000001249', 'fornecedores')::text not like '%Rua Particular%', 'pessoa física sem CPF nem endereço');
 select ok(public.portal_dados('00000000001249', 'fornecedores')::text like '%Rua Fictícia, 1%', 'empresa com endereço');
 select lives_ok(format('select public.portal_dados(%L, %L)', '00000000001249', r), r || ' monta')
