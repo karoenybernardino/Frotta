@@ -14,6 +14,8 @@ Copia os dados, recria o banco pelas migrations, devolve os dados e compara cont
 
 Gasto por fornecedor e por empenho, manutenções e uso paravam em 1.000 linhas. Agora leem em páginas. Os arquivos do SIM já liam em páginas.
 
+A trilha de auditoria passava de 3 segundos: as regras de suporte rodavam em toda linha (`20270108000000_suporte_uma_vez.sql`).
+
 ## Falta, antes do piloto
 
 - Ensaiar no Supabase de verdade, com o backup do plano pago.

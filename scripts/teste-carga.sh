@@ -64,7 +64,8 @@ select count(*) from (select a.*, f.nome from public.abastecimentos a join publi
 select count(*) from (select fornecedor_id, empenho, valor_total from public.abastecimentos
   where cancelado_em is null and data between date_trunc('month', current_date - interval '1 month') and date_trunc('month', current_date) - interval '1 day'
   order by data, id limit 1000 offset 5000) x;
-\echo 'trilha mais recente'
+\echo 'trilha: total e primeira página'
+select count(*) from public.auditoria;
 select count(*) from (select * from public.auditoria order by criado_em desc limit 50) x;
 SQL
 echo "Carga: todas as consultas dentro de 3 segundos."
