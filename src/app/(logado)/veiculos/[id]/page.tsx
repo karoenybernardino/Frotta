@@ -110,6 +110,7 @@ export default async function Veiculo({ params, searchParams }: { params: Promis
             ["Medidor", MEDIDORES[v.medidor as keyof typeof MEDIDORES]],
             ["Última leitura (km)", (s?.ultima_leitura ?? v.odometro).toLocaleString("pt-BR")],
             ["Tanque (litros)", v.capacidade_tanque],
+            ["Lugares", v.lugares],
             ["Entrou na frota", br(v.data_entrada)],
             ["No SIM", v.ja_no_sim ? "Já enviado ao TCE-CE" : "Ainda não enviado"],
           ]}

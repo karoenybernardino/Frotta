@@ -44,6 +44,7 @@ export const esquemaVeiculo = z
     odometro: inteiro(999999, "O hodômetro tem até 6 números."),
     horimetro: talvez(inteiro(999999, "O horímetro tem até 6 números.")),
     capacidade_tanque: talvez(inteiro(9999, "Capacidade do tanque inválida.").pipe(z.number().min(1, "Capacidade do tanque inválida."))),
+    lugares: talvez(inteiro(100, "Lugares de 1 a 100.").pipe(z.number().min(1, "Lugares de 1 a 100."))),
     data_entrada: data("Informe quando o veículo entrou na frota."),
     ja_no_sim: z.stringbool().default(false),
   })

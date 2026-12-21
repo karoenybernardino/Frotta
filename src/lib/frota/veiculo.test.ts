@@ -13,7 +13,7 @@ describe("cadastro do veículo", () => {
   it("normaliza placa, chassi e documento", () => {
     expect(esquemaVeiculo.parse(CRLV)).toMatchObject({
       placa: "ABC1D23", chassi: "9BWZZZ377VT004251", doc_proprietario: "00000000000191", uf_emplacamento: "CE",
-      horimetro: null, valor_aquisicao: null, valor_mercado: null, adesivado: false, odometro: 10,
+      horimetro: null, lugares: null, valor_aquisicao: null, valor_mercado: null, adesivado: false, odometro: 10,
     });
   });
 

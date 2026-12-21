@@ -104,6 +104,7 @@ export function CamposVeiculo({ v = {} }: { v?: Valores }) {
           <Campo rotulo="Hodômetro no cadastro (km)" required inputMode="numeric" maxLength={6} {...t("odometro")} />
           <Campo rotulo="Horímetro no cadastro" inputMode="numeric" maxLength={6} {...t("horimetro")} />
           <Campo rotulo="Capacidade do tanque (litros)" inputMode="numeric" maxLength={4} {...t("capacidade_tanque")} />
+          <Campo rotulo="Lugares (passageiros)" inputMode="numeric" maxLength={3} dica="Usado no transporte escolar." {...t("lugares")} />
         </>,
       )}
     </>
