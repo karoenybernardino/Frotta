@@ -4,6 +4,7 @@ import { exigirPapel } from "@/lib/acesso/sessao";
 import { tratarAlerta } from "@/lib/alertas/acoes";
 import { TIPOS_ALERTA, type Alerta } from "@/lib/alertas/alertas";
 import { carregarAlertas, type AlertaTratado } from "@/lib/alertas/dados";
+import { linkWhatsapp } from "@/lib/alertas/whatsapp";
 import { dataHora } from "@/lib/auditoria/auditoria";
 import { hoje } from "@/lib/entidade/regras";
 import { br } from "@/lib/frota/comum";
@@ -128,6 +129,9 @@ export default async function Alertas({ searchParams }: { searchParams: Promise<
                               Abrir
                             </Link>
                           )}
+                          <a href={linkWhatsapp(a)} target="_blank" rel="noopener noreferrer" className="text-[13px] underline" aria-label={`Enviar por WhatsApp: ${a.titulo}`}>
+                            Enviar por WhatsApp
+                          </a>
                           {gestor && (
                             <details>
                               <summary className="cursor-pointer text-[13px] underline">Tratar</summary>

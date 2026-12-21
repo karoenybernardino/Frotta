@@ -5,6 +5,7 @@ import { mesPedido } from "@/lib/fechamento/fechamento";
 import { ultimosMeses } from "@/lib/painel/painel";
 import type { clienteSessao } from "@/lib/supabase/servidor";
 import { relatorioAbastecimento, relatorioSim, type Relatorio } from "./dados";
+import { relatorioPrecos, relatorioScore } from "./desempenho";
 import { relatorioDespesas, relatorioMultas, relatorioPecas, relatorioSinistros, relatorioVencimentos } from "./operacao";
 import { relatorioAlertas, relatorioCusto, relatorioOciosos, relatorioPortal } from "./gestao";
 
@@ -24,6 +25,8 @@ export const RELATORIOS = {
   sinistros: { nome: "Sinistros", arquivo: "sinistros", papeis: EQUIPE_GESTAO, filtros: ["de", "mes", "secretaria", "veiculo"] },
   despesas: { nome: "Outras despesas do veículo", arquivo: "outras-despesas", papeis: EQUIPE_GESTAO, filtros: ["de", "mes", "secretaria", "veiculo"] },
   pecas: { nome: "Estoque de peças", arquivo: "estoque-de-pecas", papeis: EQUIPE_GESTAO, filtros: [] },
+  precos: { nome: "Preço pago × ANP", arquivo: "preco-anp", papeis: [...EQUIPE_GESTAO, "fiscal_contrato"], filtros: ["de", "mes"] },
+  score: { nome: "Score de motoristas", arquivo: "score-motoristas", papeis: [...EQUIPE_GESTAO, "responsavel_transporte"], filtros: ["de", "mes", "secretaria"] },
   portal: { nome: "Decisões do Portal da Transparência", arquivo: "portal-transparencia", papeis: COM_PREFEITO, filtros: [] },
 } as const;
 
@@ -38,7 +41,7 @@ export function lerFiltros(p: Record<string, string | undefined>, padrao: IdRela
   const dia = hoje();
   const mes = mesPedido(p.mes, dia);
   // Alertas olham três meses; o custo, o mês. "de" depois do "até" volta para o "até".
-  const de = p.de ? mesPedido(p.de, dia) : rel === "alertas" ? ultimosMeses(mes, 3)[0]! : mes;
+  const de = p.de ? mesPedido(p.de, dia) : ["alertas", "precos", "score"].includes(rel) ? ultimosMeses(mes, 3)[0]! : mes;
   const filtros = RELATORIOS[rel].filtros as readonly string[];
   return {
     rel,
@@ -72,6 +75,8 @@ export function montar(supabase: Banco, f: Filtros): Promise<Relatorio | null> {
   if (f.rel === "sinistros") return relatorioSinistros(supabase, f);
   if (f.rel === "despesas") return relatorioDespesas(supabase, f);
   if (f.rel === "pecas") return relatorioPecas(supabase);
+  if (f.rel === "precos") return relatorioPrecos(supabase, f);
+  if (f.rel === "score") return relatorioScore(supabase, f);
   if (f.rel === "portal") return relatorioPortal(supabase);
   return relatorioAbastecimento(supabase, f.mes, f.secretaria, f.veiculo);
 }

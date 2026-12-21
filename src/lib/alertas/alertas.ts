@@ -59,6 +59,8 @@ export type Entrada = {
   licencas?: { id: string; veiculo_id: string; rotulo: string; vence: string }[];
   inserviveis?: { id: string; codigo: string; veiculo_id: string; data: string }[];
   pecas?: { id: string; nome: string; saldo: number; minimo: number }[];
+  /** Preço médio da semana acima da margem sobre a ANP. */
+  precos?: { chave: string; texto: string; dia: string }[];
 };
 
 export function montarAlertas(e: Entrada): Alerta[] {
@@ -79,6 +81,9 @@ export function montarAlertas(e: Entrada): Alerta[] {
         href: `/abastecimentos/${a.id}`,
       });
     }
+  }
+  for (const p of e.precos ?? []) {
+    lista.push({ chave: p.chave, tipo: "Abastecimento", gravidade: "Atenção", titulo: "Preço acima da ANP", texto: p.texto, placa: null, secretaria: "", quando: p.dia, href: "/abastecimentos/preco-anp" });
   }
   for (const c of e.vencimentos) {
     const dias = diasEntre(e.hoje, c.fim);
