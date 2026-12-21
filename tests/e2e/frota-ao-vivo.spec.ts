@@ -1,41 +1,66 @@
-import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { aviso, criarEntidade, entrar, semBanco, semViolacoes } from "./apoio";
+import { aviso, criarEntidade, criarMaquina, entrar, semBanco, semViolacoes } from "./apoio";
 
 test.describe("frota ao vivo e presença no posto", () => {
   test.skip(semBanco, "sem Supabase local nesta máquina");
   let codigos: Record<string, string>;
 
   test.beforeAll(async () => {
-    const e = await criarEntidade("FAV", ["gestor_geral", "motorista"]);
-    codigos = e.codigos;
-    const gravar = async (tabela: string, linha: Record<string, unknown>) => {
-      const { error } = await e.banco.from(tabela).insert(linha);
-      expect(error).toBeNull();
-    };
-    const veiculo = randomUUID();
-    const condutor = randomUUID();
-    await gravar("veiculos", { id: veiculo, entidade_id: e.entidade, marca: "Marca", modelo: "Modelo Vivo", ano_fabricacao: 2024, ano_modelo: 2024, combustivel: "D", tipo_veiculo: "Z", vinculacao: "P", data_entrada: "2026-01-02", odometro: 1000 });
-    await gravar("condutores", { id: condutor, entidade_id: e.entidade, unidade_id: e.unidade, usuario_id: e.ids.motorista, nome: "Motorista Fictício", matricula: "1001", vinculo: "efetivo", cpf: "52998224725", rg: "1234567", cnh_numero: "12345678901", cnh_categoria: "D", primeira_habilitacao: "2010-01-01", cnh_validade: "2035-01-01" });
-    await gravar("viagens", { entidade_id: e.entidade, veiculo_id: veiculo, condutor_id: condutor, odometro_saida: 1000 });
-    await gravar("fornecedores", { entidade_id: e.entidade, tipo: "posto", tipo_doc: "1", documento: "00000000000191", nome: "Posto Fictício Um", latitude: -3.73, longitude: -38.52 });
+    ({ codigos } = await criarEntidade("FAV", ["gestor_geral", "motorista"]));
   });
 
   test("o motorista envia a posição e marca presença; o gestor vê o veículo", async ({ browser }) => {
+    test.setTimeout(150_000);
+    // O gestor prepara pela tela: a chave de serviço não grava nas tabelas da frota.
+    const gestor = await (await browser.newContext()).newPage();
+    await entrar(gestor, codigos.gestor_geral!);
+    await criarMaquina(gestor, "Modelo Vivo", "P");
+
+    await gestor.goto("/condutores/novo");
+    await gestor.getByLabel("Nome completo").fill("Motorista Fictício");
+    await gestor.getByLabel("Matrícula").fill("1001");
+    await gestor.getByLabel("Vínculo", { exact: true }).selectOption("efetivo");
+    await gestor.getByLabel("Secretaria", { exact: true }).selectOption({ label: "Unidade de Teste" });
+    await gestor.getByLabel("CPF", { exact: true }).fill("529.982.247-25");
+    await gestor.getByLabel("RG", { exact: true }).fill("2003001");
+    await gestor.getByLabel("Número da CNH").fill("12345678901");
+    await gestor.getByLabel("Categoria da CNH").selectOption("D");
+    await gestor.getByLabel("Primeira habilitação").fill("2004-03-15");
+    await gestor.getByLabel("Validade da CNH").fill("2035-01-01");
+    await gestor.getByLabel("Login do motorista (opcional)").selectOption({ label: "Pessoa motorista" });
+    await gestor.getByRole("button", { name: "Cadastrar condutor" }).click();
+    await expect(gestor.getByRole("heading", { level: 1 })).toHaveText("Motorista Fictício");
+
+    await gestor.goto("/uso/garagem");
+    const veiculo = await gestor.getByLabel("Veículo", { exact: true }).locator("option", { hasText: "Modelo Vivo" }).textContent();
+    await gestor.getByLabel("Veículo", { exact: true }).selectOption({ label: veiculo!.trim() });
+    await gestor.getByLabel("Quem leva").selectOption({ label: "Motorista Fictício" });
+    await gestor.getByLabel("Hodômetro (km)").first().fill("0");
+    await gestor.getByRole("button", { name: "Registrar saída" }).click();
+    await expect(aviso(gestor, "Saída registrada.")).toBeVisible();
+
+    await gestor.goto("/fornecedores/novo");
+    await gestor.getByLabel("Nome", { exact: true }).fill("Posto Fictício Um");
+    await gestor.getByLabel("Número do documento").fill("00.000.000/0001-91");
+    await gestor.getByRole("button", { name: "Salvar fornecedor" }).click();
+    await expect(gestor.getByRole("heading", { level: 1 })).toHaveText("Posto Fictício Um");
+    await gestor.getByLabel("Latitude").fill("-3.73");
+    await gestor.getByLabel("Longitude").fill("-38.52");
+    await gestor.getByRole("button", { name: "Salvar coordenadas" }).click();
+    await expect(aviso(gestor, "Localização do posto salva.")).toBeVisible();
+
     const celular = await browser.newContext({ permissions: ["geolocation"], geolocation: { latitude: -3.73, longitude: -38.52, accuracy: 5 } });
     const motorista = await celular.newPage();
-    await entrar(motorista, codigos.motorista!);
+    await entrar(motorista, codigos.motorista!, false); // motorista não tem segundo fator
     await expect(motorista.getByRole("status").filter({ hasText: "sua localização está sendo enviada" })).toBeVisible();
     await motorista.goto("/m/posto");
     await motorista.getByLabel("Posto", { exact: true }).selectOption({ label: "Posto Fictício Um" });
     await motorista.getByRole("button", { name: "Estou no posto" }).click();
     await expect(aviso(motorista, "você está no posto")).toBeVisible();
     await semViolacoes(motorista);
-    // Volta a /m para o envio rodar de novo.
+    // Volta a /m para o envio da posição rodar.
     await motorista.goto("/m");
 
-    const gestor = await (await browser.newContext()).newPage();
-    await entrar(gestor, codigos.gestor_geral!);
     await expect(async () => {
       await gestor.goto("/frota-ao-vivo");
       await expect(gestor.getByRole("button", { name: /Modelo Vivo.*Motorista Fictício.*Parado/ })).toBeVisible({ timeout: 2000 });
