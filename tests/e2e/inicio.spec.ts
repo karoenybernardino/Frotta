@@ -32,10 +32,10 @@ test.describe("início, alertas e relatórios", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Arquivos SIM do mês");
     await expect(page.getByRole("row", { name: /994/ })).toContainText("Nada no mês");
 
-    const csv = await page.request.get("/relatorios/csv?rel=sim&mes=2026-11");
+    const csv = await page.request.get("/relatorios/baixar?rel=sim&mes=2026-11");
     expect(csv.status()).toBe(200);
     expect(csv.headers()["content-type"]).toContain("text/csv");
     expect(await csv.text()).toContain("Tabela;Arquivo;Registros;Situação");
-    expect((await page.request.get("/relatorios/csv?mes=lixo")).status()).toBe(400);
+    expect((await page.request.get("/relatorios/baixar?mes=lixo")).status()).toBe(400);
   });
 });
