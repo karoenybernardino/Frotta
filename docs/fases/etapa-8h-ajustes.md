@@ -30,5 +30,5 @@ Celular da prefeitura envia a posição só durante a viagem, pelo PWA do motori
 2. Encarregado de cada entidade revisar e assinar o RIPD (seção 7).
 3. Conferir o espaço do banco no plano gratuito durante o piloto (decisão 0008, volume).
 
-**Ainda não feito:** fundo de ruas no mapa (precisa de provedor aprovado); filtro por secretaria e "seguir o selecionado" da tela de referência; rastreio com o app em segundo plano (app nativo); alerta de "sem sinal" na central de alertas; teste Playwright (precisa liberar a localização no navegador).
+**Ainda não feito:** fundo de ruas no mapa (precisa de provedor aprovado); rastreio com o app em segundo plano (app nativo); nada mais da lista anterior: filtro por secretaria, "seguir o selecionado", alerta de "sem sinal" na central, presença do dia no detalhe do abastecimento e teste Playwright (`tests/e2e/frota-ao-vivo.spec.ts`) entraram depois.
 

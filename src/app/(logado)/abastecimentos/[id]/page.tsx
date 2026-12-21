@@ -40,6 +40,14 @@ export default async function Abastecimento({ params }: { params: Promise<{ id: 
   if (!a) notFound();
   const v = a.veiculos as { placa: string | null; marca: string; modelo: string };
   const fornecedor = um(a.fornecedores as { nome: string } | { nome: string }[] | null);
+  // Presenças no mesmo posto e dia (horário de Fortaleza). O RLS só entrega ao gestor e ao controle interno.
+  const presencas = await supabase
+    .from("presencas_posto")
+    .select("id, situacao, distancia_m, registrada_em, condutores(nome)")
+    .eq("fornecedor_id", a.fornecedor_id)
+    .gte("registrada_em", `${a.data}T00:00:00-03:00`)
+    .lte("registrada_em", `${a.data}T23:59:59-03:00`)
+    .order("registrada_em");
   const gestor = pessoa.papeis.includes("gestor_geral");
   const cancelado = a.cancelado_em !== null;
   const alertas = (a.alertas as string[]).map((c) => ALERTAS[c as AlertaCodigo] ?? c);
@@ -81,6 +89,23 @@ export default async function Abastecimento({ params }: { params: Promise<{ id: 
           <SeloEvidencia categorias={provas.data?.provas ?? []} detalhado />
         </p>
       </Painel>
+
+      {(presencas.data?.length ?? 0) > 0 && (
+        <Painel aria-labelledby="t-presenca" className="grid gap-2 p-5">
+          <h2 id="t-presenca" className="text-lg">
+            Presença no posto neste dia
+          </h2>
+          <ul className="grid gap-1">
+            {presencas.data!.map((p) => (
+              <li key={p.id}>
+                {dataHora(p.registrada_em)}, {um(p.condutores as { nome: string } | { nome: string }[] | null)?.nome ?? "Motorista"}:{" "}
+                {p.situacao === "dentro" ? "no posto" : p.situacao === "fora" ? "longe do posto" : "sem posição"}
+                {p.distancia_m === null ? "" : `, a ${p.distancia_m} m`}.
+              </li>
+            ))}
+          </ul>
+        </Painel>
+      )}
 
       <Documentos dono="abastecimento" donoId={id} podeGerar={gestor && !cancelado} titulo="Comprovante em PDF" />
       <Anexos dono="abastecimento" donoId={id} podeEnviar={gestor && !cancelado} />

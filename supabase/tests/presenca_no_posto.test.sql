@@ -75,6 +75,10 @@ select public.tst_entrar('a8');
 select is((select count(*)::integer from public.minhas_presencas()), 0, 'o colega não vê as do outro motorista na lista dele');
 select is((select count(*)::integer from public.presencas_posto), 0, 'o colega não vê as do outro motorista');
 
+select public.tst_entrar('a2');
+select lives_ok($$update public.fornecedores set latitude = -3.74, longitude = -38.53 where id = public.tst_id('b2')$$, 'o gestor grava a localização do posto');
+select is((select latitude from public.fornecedores where id = public.tst_id('b2')), -3.740000::numeric, 'e ela fica gravada');
+
 select public.tst_entrar('b2');
 select is((select count(*)::integer from public.presencas_posto), 0, 'a outra entidade não vê nada');
 

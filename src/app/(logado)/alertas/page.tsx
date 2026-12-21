@@ -19,7 +19,7 @@ import { Situacao } from "@/ui/Situacao";
 export const metadata: Metadata = { title: "Central de alertas · FROTTA" };
 
 type Filtros = { s?: string; tipo?: string; gravidade?: string; secretaria?: string };
-const TIPOS = ["Abastecimento", "Contrato", "Manutenção", "Presença no posto"];
+const TIPOS = ["Abastecimento", "Contrato", "Manutenção", "Presença no posto", "Frota ao vivo"];
 
 export default async function Alertas({ searchParams }: { searchParams: Promise<Filtros> }) {
   const pessoa = await exigirPapel("gestor_geral", "controle_interno");
