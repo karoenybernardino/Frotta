@@ -8,7 +8,7 @@ export const DIAS_OS = 15;
 export const DIAS_OS_GRAVE = 30;
 /** CNH vencendo: 3 meses antes (requisitos). */
 export const DIAS_CNH = 90;
-export const TIPOS_ALERTA = ["Abastecimento", "Contrato", "Documento", "Manutenção", "Presença no posto", "Frota ao vivo", "Tanque", "Veículo"] as const;
+export const TIPOS_ALERTA = ["Abastecimento", "Contrato", "Documento", "Multa", "Peça", "Sinistro", "Manutenção", "Presença no posto", "Frota ao vivo", "Tanque", "Veículo"] as const;
 
 export type Alerta = {
   chave: string;
@@ -54,6 +54,11 @@ export type Entrada = {
   revisoes?: { id: string; veiculo_id: string; item: string; vencida: boolean }[];
   cotas?: { id: string; quem: string; veiculo_id: string | null; litros: number; consumido: number }[];
   ajustes?: { id: string; tanque: string; litros: number; dia: string; grave: boolean }[];
+  /** Multas sem pagamento nem recurso: `prazo` é o dia-limite para indicar ou pagar. */
+  multas?: { id: string; auto: string; veiculo_id: string; prazo: string; indicar: boolean }[];
+  licencas?: { id: string; veiculo_id: string; rotulo: string; vence: string }[];
+  inserviveis?: { id: string; codigo: string; veiculo_id: string; data: string }[];
+  pecas?: { id: string; nome: string; saldo: number; minimo: number }[];
 };
 
 export function montarAlertas(e: Entrada): Alerta[] {
@@ -178,6 +183,36 @@ export function montarAlertas(e: Entrada): Alerta[] {
     novo({
       chave: `ajuste:${a.id}`, tipo: "Tanque", gravidade: a.grave ? "Grave" : "Atenção", titulo: "Ajuste de estoque no tanque",
       texto: `${a.tanque}: ${a.litros.toLocaleString("pt-BR")} litros.`, quando: a.dia, href: "/tanques",
+    });
+  }
+  for (const m of e.multas ?? []) {
+    const dias = diasEntre(e.hoje, m.prazo);
+    if (dias > DIAS_VENCIMENTO) continue;
+    novo({
+      chave: `multa:${m.id}:${m.indicar ? "indicar" : "pagar"}`, tipo: "Multa", gravidade: dias <= DIAS_VENCIMENTO_GRAVE ? "Grave" : "Atenção",
+      titulo: dias < 0 ? "Prazo da multa vencido" : m.indicar ? "Indicar o condutor" : "Pagar ou recorrer",
+      texto: `Auto ${m.auto}, prazo ${m.prazo.split("-").reverse().join("/")}.`, quando: m.prazo, href: `/multas/${m.id}`, veiculo_id: m.veiculo_id,
+    });
+  }
+  for (const l of e.licencas ?? []) {
+    const dias = diasEntre(e.hoje, l.vence);
+    if (dias > DIAS_VENCIMENTO) continue;
+    novo({
+      chave: `vencimento:${l.id}`, tipo: "Documento", gravidade: dias <= DIAS_VENCIMENTO_GRAVE ? "Grave" : "Atenção",
+      titulo: dias < 0 ? `${l.rotulo} vencido` : `${l.rotulo} vencendo`, texto: `Vence em ${l.vence.split("-").reverse().join("/")}.`,
+      quando: l.vence, href: "/licenciamento", veiculo_id: l.veiculo_id,
+    });
+  }
+  for (const s of e.inserviveis ?? []) {
+    novo({
+      chave: `inservivel:${s.id}`, tipo: "Sinistro", gravidade: "Grave", titulo: "Reparo pode não compensar",
+      texto: `${s.codigo}: sem seguro, o menor orçamento passa de 40% do valor de mercado.`, quando: s.data, href: `/sinistros/${s.id}`, veiculo_id: s.veiculo_id,
+    });
+  }
+  for (const p of e.pecas ?? []) {
+    novo({
+      chave: `peca:${p.id}:${e.hoje.slice(0, 7)}`, tipo: "Peça", gravidade: "Atenção", titulo: "Peça abaixo do mínimo",
+      texto: `${p.nome}: saldo ${p.saldo.toLocaleString("pt-BR")}, mínimo ${p.minimo.toLocaleString("pt-BR")}.`, quando: e.hoje, href: "/pecas",
     });
   }
   // Grave primeiro, depois o mais recente.

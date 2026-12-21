@@ -5,6 +5,7 @@ import { mesPedido } from "@/lib/fechamento/fechamento";
 import { ultimosMeses } from "@/lib/painel/painel";
 import type { clienteSessao } from "@/lib/supabase/servidor";
 import { relatorioAbastecimento, relatorioSim, type Relatorio } from "./dados";
+import { relatorioDespesas, relatorioMultas, relatorioPecas, relatorioSinistros, relatorioVencimentos } from "./operacao";
 import { relatorioAlertas, relatorioCusto, relatorioOciosos, relatorioPortal } from "./gestao";
 
 type Banco = NonNullable<Awaited<ReturnType<typeof clienteSessao>>>;
@@ -18,6 +19,11 @@ export const RELATORIOS = {
   custo: { nome: "Custo por veículo", arquivo: "custo-por-veiculo", papeis: COM_PREFEITO, filtros: ["de", "mes", "secretaria", "veiculo"] },
   ociosos: { nome: "Ociosos e antieconômicos", arquivo: "ociosos", papeis: COM_PREFEITO, filtros: ["secretaria", "veiculo"] },
   alertas: { nome: "Alertas e irregularidades", arquivo: "alertas", papeis: EQUIPE_GESTAO, filtros: ["de", "mes", "secretaria", "veiculo"] },
+  multas: { nome: "Multas", arquivo: "multas", papeis: EQUIPE_GESTAO, filtros: ["de", "mes", "secretaria", "veiculo"] },
+  vencimentos: { nome: "Licenciamento e seguro", arquivo: "vencimentos", papeis: EQUIPE_GESTAO, filtros: ["secretaria", "veiculo"] },
+  sinistros: { nome: "Sinistros", arquivo: "sinistros", papeis: EQUIPE_GESTAO, filtros: ["de", "mes", "secretaria", "veiculo"] },
+  despesas: { nome: "Outras despesas do veículo", arquivo: "outras-despesas", papeis: EQUIPE_GESTAO, filtros: ["de", "mes", "secretaria", "veiculo"] },
+  pecas: { nome: "Estoque de peças", arquivo: "estoque-de-pecas", papeis: EQUIPE_GESTAO, filtros: [] },
   portal: { nome: "Decisões do Portal da Transparência", arquivo: "portal-transparencia", papeis: COM_PREFEITO, filtros: [] },
 } as const;
 
@@ -61,6 +67,11 @@ export function montar(supabase: Banco, f: Filtros): Promise<Relatorio | null> {
   if (f.rel === "custo") return relatorioCusto(supabase, f);
   if (f.rel === "ociosos") return relatorioOciosos(supabase, f);
   if (f.rel === "alertas") return relatorioAlertas(supabase, f);
+  if (f.rel === "multas") return relatorioMultas(supabase, f);
+  if (f.rel === "vencimentos") return relatorioVencimentos(supabase, f);
+  if (f.rel === "sinistros") return relatorioSinistros(supabase, f);
+  if (f.rel === "despesas") return relatorioDespesas(supabase, f);
+  if (f.rel === "pecas") return relatorioPecas(supabase);
   if (f.rel === "portal") return relatorioPortal(supabase);
   return relatorioAbastecimento(supabase, f.mes, f.secretaria, f.veiculo);
 }

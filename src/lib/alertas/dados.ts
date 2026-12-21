@@ -2,6 +2,7 @@ import "server-only";
 import { um } from "@/lib/frota/comum";
 import { custosVeiculos } from "@/lib/gestao/dados";
 import { antieconomico, DIAS_REMANEJAR, diasParado, naFrota } from "@/lib/gestao/gestao";
+import { codigoSinistro, inservivel } from "@/lib/ocorrencias/ocorrencias";
 import { situacaoPlano, type LinhaPlano } from "@/lib/preventivo/preventivo";
 import type { clienteSessao } from "@/lib/supabase/servidor";
 import { DIAS_CNH, DIAS_OS, DIAS_VENCIMENTO, montarAlertas, somarDias, type Alerta } from "./alertas";
@@ -40,6 +41,14 @@ export async function carregarAlertas(supabase: Banco, hoje: string): Promise<{ 
     supabase.from("movimentos_tanque").select("id, data, litros, acima_de_2pct, tanques(nome)").eq("tipo", "ajuste")
       .gte("data", somarDias(hoje, -DIAS_VENCIMENTO)).limit(200),
   ]);
+  const [multas, licencas, sinistros, pecas] = await Promise.all([
+    supabase.from("multas").select("id, auto, veiculo_id, indicar_ate, situacao").in("situacao", ["indicar", "pagar"]).limit(500),
+    supabase.from("vencimentos").select("id, veiculo_id, tipo, vence_em").eq("ativo", true).lte("vence_em", ate).limit(500),
+    supabase.from("sinistros").select("id, ano, numero, data, veiculo_id, seguro_acionado, veiculos(valor_mercado), sinistro_orcamentos(valor)")
+      .is("encerrado_em", null).eq("seguro_acionado", false).limit(200),
+    supabase.rpc("saldos_pecas"),
+  ]);
+  if (multas.error || licencas.error || sinistros.error || pecas.error) return null;
   if (cnhs.error || !custos || planos.error || cotas.error || unidades.error || ajustes.error) return null;
   const nomeUnidade = new Map(unidades.data.map((u) => [u.id, u.nome]));
 
@@ -65,6 +74,17 @@ export async function carregarAlertas(supabase: Banco, hoje: string): Promise<{ 
       ...cessoes.data.map((c) => ({ chave: `cessao:${c.id}`, rotulo: `Termo de cessão ${c.numero}.`, fim: c.fim_previsto, veiculo_id: c.veiculo_id, href: `/cedidos/${c.id}` })),
     ],
     ordens: ordensAbertas,
+    multas: multas.data.map((m) => ({ id: m.id, auto: m.auto, veiculo_id: m.veiculo_id, prazo: m.indicar_ate, indicar: m.situacao === "indicar" })),
+    licencas: licencas.data.map((l) => ({ id: l.id, veiculo_id: l.veiculo_id, rotulo: l.tipo === "seguro" ? "Seguro" : "Licenciamento", vence: l.vence_em })),
+    inserviveis: sinistros.data.flatMap((s) => {
+      const valores = (s.sinistro_orcamentos as { valor: number }[]).map((o) => Number(o.valor));
+      const mercado = um(s.veiculos as { valor_mercado: number | null } | { valor_mercado: number | null }[] | null)?.valor_mercado;
+      return inservivel(valores.length ? Math.min(...valores) : null, mercado ? Number(mercado) : null, s.seguro_acionado)
+        ? [{ id: s.id, codigo: codigoSinistro(s), veiculo_id: s.veiculo_id, data: s.data }]
+        : [];
+    }),
+    pecas: ((pecas.data ?? []) as { id: string; nome: string; saldo: number; minimo: number }[])
+      .filter((p) => Number(p.saldo) < Number(p.minimo)).map((p) => ({ id: p.id, nome: p.nome, saldo: Number(p.saldo), minimo: Number(p.minimo) })),
     cnhs: cnhs.data.map((c) => ({ id: c.id, nome: c.nome, validade: c.cnh_validade })),
     parados: custos.filter((l) => naFrota(l) && diasParado(l, hoje) > DIAS_REMANEJAR).map((l) => ({ veiculo_id: l.veiculo_id, dias: diasParado(l, hoje) })),
     antieconomicos: custos.filter(antieconomico).map((l) => ({ veiculo_id: l.veiculo_id, fracao: Math.floor((l.manutencao_ano / l.valor_mercado!) * 100) })),

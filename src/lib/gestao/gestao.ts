@@ -31,10 +31,11 @@ export type LinhaCusto = {
   ultimo_uso: string;
   manutencao_ano: number;
   valor_mercado: number | null;
+  despesas: number;
 };
 
 // Em centavos, para a soma não carregar erro de fração.
-export const total = (l: LinhaCusto) => (Math.round(l.combustivel * 100) + Math.round(l.manutencao * 100) + Math.round(l.locacao * 100)) / 100;
+export const total = (l: LinhaCusto) => (Math.round(l.combustivel * 100) + Math.round(l.manutencao * 100) + Math.round(l.locacao * 100) + Math.round(l.despesas * 100)) / 100;
 export const somaTotal = (ls: LinhaCusto[]) => ls.reduce((s, l) => s + Math.round(total(l) * 100), 0) / 100;
 export const custoPorKm = (l: LinhaCusto) => (l.km > 0 && total(l) > 0 ? total(l) / l.km : null);
 
