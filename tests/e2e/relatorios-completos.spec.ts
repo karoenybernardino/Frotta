@@ -17,7 +17,9 @@ test.describe("relatórios da 9e", () => {
         expect(r.status(), `${rel} ${formato}`).toBe(200);
       }
     }
-    await page.goto("/relatorios?rel=trilha");
+    // Sem mês no endereço, o relatório abre o mês passado; o download de agora está no mês corrente.
+    const mes = new Date().toLocaleDateString("en-CA", { timeZone: "America/Fortaleza" }).slice(0, 7);
+    await page.goto(`/relatorios?rel=trilha&mes=${mes}`);
     await expect(page.getByRole("cell", { name: "Relatório frota" }).first()).toBeVisible();
     await semViolacoes(page);
   });
