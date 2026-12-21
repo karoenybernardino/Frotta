@@ -5,6 +5,7 @@ import { mesPedido } from "@/lib/fechamento/fechamento";
 import { ultimosMeses } from "@/lib/painel/painel";
 import type { clienteSessao } from "@/lib/supabase/servidor";
 import { relatorioAbastecimento, relatorioSim, type Relatorio } from "./dados";
+import { relatorioEscolar } from "./escolar";
 import { relatorioPrecos, relatorioScore } from "./desempenho";
 import { relatorioDespesas, relatorioMultas, relatorioPecas, relatorioSinistros, relatorioVencimentos } from "./operacao";
 import { relatorioAlertas, relatorioCusto, relatorioOciosos, relatorioPortal } from "./gestao";
@@ -27,6 +28,7 @@ export const RELATORIOS = {
   pecas: { nome: "Estoque de peças", arquivo: "estoque-de-pecas", papeis: EQUIPE_GESTAO, filtros: [] },
   precos: { nome: "Preço pago × ANP", arquivo: "preco-anp", papeis: [...EQUIPE_GESTAO, "fiscal_contrato"], filtros: ["de", "mes"] },
   score: { nome: "Score de motoristas", arquivo: "score-motoristas", papeis: [...EQUIPE_GESTAO, "responsavel_transporte"], filtros: ["de", "mes", "secretaria"] },
+  escolar: { nome: "Transporte escolar", arquivo: "transporte-escolar", papeis: [...EQUIPE_GESTAO, "responsavel_transporte"], filtros: ["de", "mes"] },
   portal: { nome: "Decisões do Portal da Transparência", arquivo: "portal-transparencia", papeis: COM_PREFEITO, filtros: [] },
 } as const;
 
@@ -77,6 +79,7 @@ export function montar(supabase: Banco, f: Filtros): Promise<Relatorio | null> {
   if (f.rel === "pecas") return relatorioPecas(supabase);
   if (f.rel === "precos") return relatorioPrecos(supabase, f);
   if (f.rel === "score") return relatorioScore(supabase, f);
+  if (f.rel === "escolar") return relatorioEscolar(supabase, f);
   if (f.rel === "portal") return relatorioPortal(supabase);
   return relatorioAbastecimento(supabase, f.mes, f.secretaria, f.veiculo);
 }
