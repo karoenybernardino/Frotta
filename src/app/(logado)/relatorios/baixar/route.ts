@@ -23,8 +23,10 @@ export async function GET(pedido: Request) {
   const f = lerFiltros(p);
   if (!pessoa.entidadeId || !podeVer(f.rel, pessoa.papeis)) return new Response("Sem permissão para este relatório.", { status: 403 });
   const falhou = () => new Response("Não foi possível gerar o relatório.", { status: 500 });
-  const r = await montar((await clienteSessao())!, f);
+  const supabase = (await clienteSessao())!;
+  const r = await montar(supabase, f);
   if (!r) return falhou();
+  if ((await supabase.rpc("registrar_exportacao", { p_relatorio: f.rel })).error) return new Response("Não foi possível registrar na trilha.", { status: 500 });
 
   const tudo = [r.cabecalho, ...r.linhas, ...(r.total ? [r.total] : [])];
   let corpo: BodyInit;

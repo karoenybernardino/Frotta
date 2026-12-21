@@ -27,6 +27,7 @@ export const ACOES = {
   "acesso.redefinido": "Gerou novo acesso",
   "cpf.consultado": "Consultou o CPF",
   "entidade.situacao": "Mudou a situação",
+  "relatorio.exportado": "Baixou relatório",
 } as const;
 
 type Acao = keyof typeof ACOES;
@@ -204,6 +205,7 @@ export function item(r: Registro, nomes: Map<string, string>) {
   const com = (rotulo: string, nome: string | undefined) => (nome ? `${rotulo} ${nome}` : rotulo);
   switch (r.alvo_tabela) {
     case null:
+      if (r.acao === "relatorio.exportado") return `Relatório ${r.alvo_id ?? ""}`;
       return r.acao === "suporte.consulta" ? "Dados da entidade" : "Acesso ao sistema";
     case "usuarios":
       return com("Usuário", nomes.get(r.alvo_id ?? ""));

@@ -21,9 +21,11 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
   const usa = RELATORIOS[f.rel].filtros as readonly string[];
   const supabase = (await clienteSessao())!;
   // O prefeito não lê a frota: para ele a lista de filtro vem vazia e o filtro some.
-  const [relatorio, frota] = await Promise.all([
+  const [relatorio, frota, condutores, fornecedores] = await Promise.all([
     montar(supabase, f),
     supabase.from("veiculos_situacao").select("id, placa, modelo, uo_nome").order("placa").limit(1000),
+    usa.includes("condutor") ? supabase.from("condutores").select("id, nome").order("nome").limit(1000) : null,
+    usa.includes("fornecedor") ? supabase.from("fornecedores").select("id, nome").order("nome").limit(1000) : null,
   ]);
   if (!relatorio || frota.error) throw new Error("Não foi possível gerar o relatório.");
   const secretarias = [...new Set(frota.data.flatMap((u) => u.uo_nome ?? []))].sort();
@@ -64,6 +66,19 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
                 </option>
               ))}
             </Escolha>
+          )}
+          {([["condutor", "Condutor", condutores?.data, f.condutor], ["fornecedor", "Fornecedor", fornecedores?.data, f.fornecedor]] as const).map(
+            ([campo, rotulo, lista, atual]) =>
+              lista && lista.length > 0 ? (
+                <Escolha key={campo} rotulo={rotulo} name={campo} defaultValue={atual}>
+                  <option value="">Todos</option>
+                  {lista.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.nome}
+                    </option>
+                  ))}
+                </Escolha>
+              ) : null,
           )}
           <Botao type="submit" className="min-h-[42px]">
             Ver relatório
