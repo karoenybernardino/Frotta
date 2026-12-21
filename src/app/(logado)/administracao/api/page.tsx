@@ -47,14 +47,17 @@ export default async function Api() {
             k.revogada_em ? (
               <Situacao key="s" nivel="neutro" texto="Revogada" />
             ) : (
-              <details key="s">
-                <summary className="cursor-pointer underline" aria-label={`Revogar ${k.nome}`}>
-                  Ativa, revogar
-                </summary>
-                <Formulario acao={revogarChaveApi} botao="Revogar" variante="normal">
-                  <input type="hidden" name="id" value={k.id} />
-                </Formulario>
-              </details>
+              <div key="s" className="grid gap-1">
+                <Situacao nivel="ok" texto="Ativa" />
+                <details>
+                  <summary className="cursor-pointer underline" aria-label={`Revogar ${k.nome}`}>
+                    Revogar
+                  </summary>
+                  <Formulario acao={revogarChaveApi} botao="Confirmar" variante="normal">
+                    <input type="hidden" name="id" value={k.id} />
+                  </Formulario>
+                </details>
+              </div>
             ),
           ],
         }))}
