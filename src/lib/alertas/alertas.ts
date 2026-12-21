@@ -6,10 +6,13 @@ export const DIAS_VENCIMENTO = 30;
 export const DIAS_VENCIMENTO_GRAVE = 7;
 export const DIAS_OS = 15;
 export const DIAS_OS_GRAVE = 30;
+/** CNH vencendo: 3 meses antes (requisitos). */
+export const DIAS_CNH = 90;
+export const TIPOS_ALERTA = ["Abastecimento", "Contrato", "Documento", "Manutenção", "Presença no posto", "Frota ao vivo", "Tanque", "Veículo"] as const;
 
 export type Alerta = {
   chave: string;
-  tipo: "Abastecimento" | "Contrato" | "Manutenção" | "Presença no posto" | "Frota ao vivo";
+  tipo: (typeof TIPOS_ALERTA)[number];
   gravidade: "Grave" | "Atenção";
   titulo: string;
   texto: string;
@@ -44,6 +47,13 @@ export type Entrada = {
   presencas?: { id: string; posto: string; motorista: string; situacao: "fora" | "sem_posicao"; distancia_m: number | null; dia: string }[];
   /** Veículos em viagem sem posição recente (Frota ao vivo). */
   semSinal?: { viagem_id: string; veiculo: string; motorista: string; dia: string }[];
+  cnhs?: { id: string; nome: string; validade: string }[];
+  /** Parado há mais de 2 meses (`dias`) ou manutenção no ano >= 30% do valor de mercado (`fracao`, em %). */
+  parados?: { veiculo_id: string; dias: number }[];
+  antieconomicos?: { veiculo_id: string; fracao: number }[];
+  revisoes?: { id: string; veiculo_id: string; item: string; vencida: boolean }[];
+  cotas?: { id: string; quem: string; veiculo_id: string | null; litros: number; consumido: number }[];
+  ajustes?: { id: string; tanque: string; litros: number; dia: string; grave: boolean }[];
 };
 
 export function montarAlertas(e: Entrada): Alerta[] {
@@ -121,6 +131,53 @@ export function montarAlertas(e: Entrada): Alerta[] {
       secretaria: "",
       quando: v.dia,
       href: "/frota-ao-vivo",
+    });
+  }
+  const novo = (a: Omit<Alerta, "placa" | "secretaria"> & { veiculo_id?: string | null }) => {
+    const { veiculo_id, ...resto } = a;
+    const v = e.veiculo(veiculo_id ?? null);
+    lista.push({ ...resto, placa: v?.placa ?? null, secretaria: v?.secretaria ?? "" });
+  };
+  const ano = e.hoje.slice(0, 4);
+  for (const c of e.cnhs ?? []) {
+    const dias = diasEntre(e.hoje, c.validade);
+    if (dias > DIAS_CNH) continue;
+    novo({
+      chave: `cnh:${c.id}:${c.validade}`, tipo: "Documento", gravidade: dias < 0 ? "Grave" : "Atenção",
+      titulo: dias < 0 ? "CNH vencida" : "CNH vencendo", texto: `CNH de ${c.nome}, validade ${c.validade.split("-").reverse().join("/")}.`,
+      quando: c.validade, href: `/condutores/${c.id}`,
+    });
+  }
+  // A chave leva o ano: tratar em um ano não esconde o do ano seguinte.
+  for (const p of e.parados ?? []) {
+    novo({
+      chave: `parado:${p.veiculo_id}:${ano}`, tipo: "Veículo", gravidade: "Atenção", titulo: `Parado há ${p.dias} dias`,
+      texto: "Sem abastecer, viajar ou entrar em ordem de serviço. Avalie remanejar.", quando: e.hoje, href: "/ociosos", veiculo_id: p.veiculo_id,
+    });
+  }
+  for (const a of e.antieconomicos ?? []) {
+    novo({
+      chave: `antieconomico:${a.veiculo_id}:${ano}`, tipo: "Veículo", gravidade: "Grave", titulo: "Antieconômico",
+      texto: `A manutenção no ano chegou a ${a.fracao}% do valor de mercado.`, quando: e.hoje, href: "/ociosos", veiculo_id: a.veiculo_id,
+    });
+  }
+  for (const r of e.revisoes ?? []) {
+    novo({
+      chave: `revisao:${r.id}:${ano}`, tipo: "Manutenção", gravidade: r.vencida ? "Grave" : "Atenção",
+      titulo: r.vencida ? "Revisão vencida" : "Revisão perto de vencer", texto: r.item, quando: e.hoje, href: "/planos", veiculo_id: r.veiculo_id,
+    });
+  }
+  for (const c of e.cotas ?? []) {
+    if (c.consumido <= c.litros) continue;
+    novo({
+      chave: `cota:${c.id}:${e.hoje.slice(0, 7)}`, tipo: "Abastecimento", gravidade: "Atenção", titulo: "Cota do mês ultrapassada",
+      texto: `${c.quem}: ${c.consumido.toLocaleString("pt-BR")} de ${c.litros.toLocaleString("pt-BR")} litros.`, quando: e.hoje, href: "/cotas", veiculo_id: c.veiculo_id,
+    });
+  }
+  for (const a of e.ajustes ?? []) {
+    novo({
+      chave: `ajuste:${a.id}`, tipo: "Tanque", gravidade: a.grave ? "Grave" : "Atenção", titulo: "Ajuste de estoque no tanque",
+      texto: `${a.tanque}: ${a.litros.toLocaleString("pt-BR")} litros.`, quando: a.dia, href: "/tanques",
     });
   }
   // Grave primeiro, depois o mais recente.

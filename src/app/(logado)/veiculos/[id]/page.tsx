@@ -125,6 +125,7 @@ export default async function Veiculo({ params, searchParams }: { params: Promis
             ["Data de aquisição", v.data_aquisicao && br(v.data_aquisicao)],
             ["Nota fiscal", v.nota_fiscal],
             ["Valor de aquisição", v.valor_aquisicao && Number(v.valor_aquisicao).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })],
+            ["Valor de mercado", v.valor_mercado && Number(v.valor_mercado).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })],
           ]}
         />
       )}

@@ -14,7 +14,7 @@ describe("cadastro de usuário", () => {
   it("exige unidade nos perfis de unidade e recusa perfil inventado", () => {
     expect(esquemaUsuario.safeParse({ ...base, papel: "fiscal_contrato" }).success).toBe(false);
     expect(esquemaUsuario.safeParse({ ...base, papel: "fiscal_contrato", unidade: UNIDADE }).success).toBe(true);
-    expect(esquemaUsuario.safeParse({ ...base, papel: "prefeito" }).success).toBe(false);
+    expect(esquemaUsuario.safeParse({ ...base, papel: "superusuario" }).success).toBe(false);
   });
 
   it("recusa CPF incompleto", () => {

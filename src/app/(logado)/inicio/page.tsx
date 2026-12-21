@@ -7,8 +7,11 @@ import { DIAS_OS, diasEntre } from "@/lib/alertas/alertas";
 import { hoje } from "@/lib/entidade/regras";
 import { conferirMes } from "@/lib/fechamento/dados";
 import { CODIGOS, diasParaPrazo, mesPedido, nomeMes, TABELAS_FROTA } from "@/lib/fechamento/fechamento";
-import { br } from "@/lib/frota/comum";
-import { colunas, decimal1, kmPorLitro, mediaFrota, porSecretaria, reaisInteiros, soma, ultimosMeses, variacao, type LinhaConsumo } from "@/lib/painel/painel";
+import { br, um } from "@/lib/frota/comum";
+import { custosVeiculos, fimDoMes, inicioDoMes } from "@/lib/gestao/dados";
+import { ocioso, somaTotal } from "@/lib/gestao/gestao";
+import { situacaoPlano, type LinhaPlano } from "@/lib/preventivo/preventivo";
+import { colunas, decimal1, decimal2, kmPorLitro, mediaFrota, porSecretaria, reaisInteiros, soma, ultimosMeses, variacao, type LinhaConsumo } from "@/lib/painel/painel";
 import { prazoDeEnvio } from "@/lib/sim/prazo";
 import { clienteSessao } from "@/lib/supabase/servidor";
 import { LINK_NORMAL, LINK_PRINCIPAL } from "@/ui/Cabecalho";
@@ -23,6 +26,7 @@ const ABAS = [["", "Tudo"], ["e", "Erros do SIM"], ["a", "Alertas"], ["p", "Praz
 export default async function Inicio({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   const pessoa = await exigirSessao();
   if (pessoa.tabela === "equipe") redirect("/equipe/clientes");
+  if (pessoa.papeis.length > 0 && pessoa.papeis.every((p) => p === "prefeito")) redirect("/prefeito");
   if (pessoa.papeis.includes("posto")) redirect("/posto");
   if (pessoa.papeis.includes("oficina")) redirect("/oficina");
   if (pessoa.papeis.length > 0 && pessoa.papeis.every((p) => p === "motorista")) redirect("/m");
@@ -35,16 +39,20 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
   const anterior = ultimosMeses(mes, 2)[0]!;
   const fecha = pessoa.papeis.some((p) => p === "gestor_geral" || p === "controle_interno");
   const gestor = pessoa.papeis.includes("gestor_geral");
+  const fiscal = pessoa.papeis.includes("fiscal_contrato");
 
-  const [gastos, consumo, veiculos, ordens, conferido, alertas] = await Promise.all([
+  const [gastos, consumo, veiculos, ordens, conferido, alertas, custos, planos, notas] = await Promise.all([
     supabase.from("gasto_veiculo_mes").select("referencia, veiculo_id, valor::text").in("referencia", ultimosMeses(mes).map(Number)).limit(5000),
     supabase.from("consumo_veiculo_mes").select("veiculo_id, referencia, abastecimentos, litros::text, valor::text, km_inicial, km_final, litros_rodados::text").eq("referencia", Number(mes)).limit(1000),
     supabase.from("veiculos_situacao").select("id, situacao, uo_nome").limit(1000),
     supabase.from("ordens_servico").select("id, data_os").eq("situacao", "aberta").limit(1000),
     fecha ? conferirMes(supabase, mes) : Promise.resolve(null),
     fecha ? carregarAlertas(supabase, dia) : Promise.resolve(null),
+    fecha ? custosVeiculos(supabase, inicioDoMes(mes), fimDoMes(mes)) : Promise.resolve(null),
+    fecha ? supabase.rpc("planos_com_leitura") : Promise.resolve(null),
+    fiscal ? supabase.from("notas_posto").select("id, numero, valor_nota::text, valor_sistema::text, fornecedores(nome)").eq("situacao", "divergente").order("criado_em", { ascending: false }).limit(8) : Promise.resolve(null),
   ]);
-  if (gastos.error || consumo.error || veiculos.error || ordens.error || (fecha && (!conferido || !alertas))) throw new Error("Não foi possível carregar o início.");
+  if (gastos.error || consumo.error || veiculos.error || ordens.error || (fecha && (!conferido || !alertas || !custos || planos?.error)) || notas?.error) throw new Error("Não foi possível carregar o início.");
 
   const secretariaDe = new Map(veiculos.data.map((v) => [v.id, v.uo_nome ?? ""]));
   const doMes = gastos.data.filter((g) => String(g.referencia) === mes);
@@ -71,6 +79,26 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
   const fila = itens.filter((i) => !filtro || i.tipo === filtro).slice(0, 8);
   const dias = diasParaPrazo(mes, dia);
   const certas = CODIGOS.filter((c) => !erros.some((e) => e.tabela === c)).length;
+
+  // Retrato do mês para o painel do prefeito. Falhar aqui não impede o Início.
+  if (fecha) {
+    const graves = alertas!.abertos.filter((a) => a.gravidade === "Grave");
+    await supabase.rpc("registrar_conferencia", {
+      p_referencia: Number(mes),
+      p_prontas: certas,
+      p_correcoes: erros.length,
+      p_alertas: graves.slice(0, 20).map((a) => ({ placa: a.placa ?? "", titulo: a.titulo, secretaria: a.secretaria })),
+      p_total_graves: graves.length,
+    });
+  }
+  const comKm = (custos ?? []).filter((l) => l.km > 0);
+  const km = comKm.reduce((s, l) => s + l.km, 0);
+  const porKm = km ? somaTotal(comKm) / km : null;
+  const parados = (custos ?? []).filter((l) => ocioso(l, dia)).length;
+  const situacoes = ((planos?.data ?? []) as LinhaPlano[]).map((p) => situacaoPlano(p).nivel);
+  const emDia = situacoes.filter((n) => n === "ok" || n === "aviso").length;
+  const documentos = (alertas?.abertos ?? []).filter((a) => a.tipo === "Documento" || a.tipo === "Contrato").length;
+  const parte = (n: number) => (naFrota.length ? `${Math.round((n / naFrota.length) * 100)}% da frota` : "sem veículo");
 
   return (
     <>
@@ -119,6 +147,52 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
           </div>
         ))}
       </dl>
+
+      {fecha && (
+        <dl className="grid grid-cols-2 gap-3 min-[900px]:grid-cols-4">
+          {[
+            ["Custo por km", porKm === null ? "sem dado" : `R$ ${decimal2(porKm)}`, `combustível, manutenção e locação em ${nomeMes(mes)}`],
+            ["Frota ociosa", String(parados), `${parte(parados)}; em uso ${parte(emUso)}; em manutenção ${parte(ordens.data.length)}`],
+            ["Preventivas em dia", situacoes.length ? `${emDia} de ${situacoes.length}` : "sem plano", "planos preventivos ativos"],
+            ["Documentos pendentes", String(documentos), "CNH, contratos e termos vencendo"],
+          ].map(([rotulo, numero, nota]) => (
+            <div key={rotulo} className="grid min-w-0 gap-1 rounded-[14px] border border-border bg-surface p-4">
+              <dt className="text-xs font-semibold text-muted">{rotulo}</dt>
+              <dd className="text-2xl font-semibold tabular-nums">{numero}</dd>
+              <dd className="text-xs text-muted">{nota}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {notas?.data && (
+        <Painel aria-labelledby="t-notas">
+          <header className="flex items-center justify-between border-b border-border p-4">
+            <h2 id="t-notas" className="text-lg">
+              Notas com diferença
+            </h2>
+            <Link href="/notas-posto" className={LINK_NORMAL}>
+              Conferir notas
+            </Link>
+          </header>
+          {notas.data.length === 0 ? (
+            <p className="p-5 text-muted">Nenhuma nota com diferença.</p>
+          ) : (
+            <ul>
+              {notas.data.map((n) => (
+                <li key={n.id} className="grid gap-0.5 border-b border-border p-3 text-[13px] last:border-0">
+                  <b>
+                    Nota {n.numero}, {um(n.fornecedores as { nome: string } | { nome: string }[] | null)?.nome}
+                  </b>
+                  <span className="text-xs text-muted">
+                    Nota R$ {decimal2(n.valor_nota as unknown as string)}, sistema R$ {decimal2(n.valor_sistema as unknown as string)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Painel>
+      )}
 
       {fecha && (
         <div className="grid items-start gap-4 min-[960px]:grid-cols-[1.4fr_1fr]">

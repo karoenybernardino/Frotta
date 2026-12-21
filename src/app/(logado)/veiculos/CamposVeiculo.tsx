@@ -91,6 +91,7 @@ export function CamposVeiculo({ v = {} }: { v?: Valores }) {
           <Campo rotulo="Data de aquisição" type="date" {...t("data_aquisicao")} />
           <Campo rotulo="Nota fiscal" maxLength={30} {...t("nota_fiscal")} />
           <Campo rotulo="Valor de aquisição (R$)" inputMode="decimal" {...t("valor_aquisicao")} />
+          <Campo rotulo="Valor de mercado hoje (R$)" inputMode="decimal" dica="Base do alerta de veículo antieconômico." {...t("valor_mercado")} />
         </>,
       )}
       {passo(

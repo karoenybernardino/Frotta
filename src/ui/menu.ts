@@ -11,7 +11,7 @@ export const MENU: Entrada[] = [
   { icone: "inicio", nome: "Início", href: "/inicio" },
   { icone: "sino", nome: "Alertas", href: "/alertas" },
   { icone: "certo", nome: "Assinaturas", href: "/assinaturas" },
-  { icone: "frota", nome: "Frota", itens: [{ nome: "Veículos", href: "/veiculos" }, { nome: "Locados", href: "/locados" }, { nome: "Cedidos", href: "/cedidos" }, { nome: "Destinação e baixa", href: "/destinacao" }, { nome: "Transferências", href: "/transferencias" }, ...telas("Ociosos e antieconômicos", "Baixa e leilão")] },
+  { icone: "frota", nome: "Frota", itens: [{ nome: "Veículos", href: "/veiculos" }, { nome: "Locados", href: "/locados" }, { nome: "Cedidos", href: "/cedidos" }, { nome: "Destinação e baixa", href: "/destinacao" }, { nome: "Transferências", href: "/transferencias" }, { nome: "Ociosos e antieconômicos", href: "/ociosos" }, ...telas("Baixa e leilão")] },
   { icone: "condutor", nome: "Condutores", itens: [{ nome: "Lista de condutores", href: "/condutores" }, ...telas("Score de motoristas")] },
   { icone: "uso", nome: "Uso dos veículos", itens: [{ nome: "Solicitações", href: "/uso/solicitacoes" }, { nome: "Escala", href: "/uso/escala" }, { nome: "Mapa diário", href: "/uso/mapa" }, { nome: "Garagem", href: "/uso/garagem" }, { nome: "Reservas", href: "/uso/reservas" }, { nome: "Frota ao vivo", href: "/frota-ao-vivo" }] },
   { icone: "bomba", nome: "Abastecimento", itens: [{ nome: "Lançamentos", href: "/abastecimentos" }, { nome: "Requisições", href: "/requisicoes" }, { nome: "Notas fiscais", href: "/notas-posto" }, { nome: "Cotas", href: "/cotas" }, { nome: "Presenças no posto", href: "/presencas" }, ...telas("Preço pago × ANP")] },
@@ -21,7 +21,7 @@ export const MENU: Entrada[] = [
   { icone: "escola", nome: "Transporte escolar e TFD", itens: telas("Rotas escolares", "Alunos por rota", "Custo por rota", "Viagens TFD") },
   { icone: "doc", nome: "Fornecedores e contratos", href: "/fornecedores" },
   { icone: "sim", nome: "Prestação de contas (SIM)", itens: [{ nome: "Fechamento do mês", href: "/fechamento" }, { nome: "Arquivos gerados", href: "/fechamento/arquivos" }, { nome: "Correção de dado enviado", href: "/fechamento/correcao" }] },
-  { icone: "rel", nome: "Relatórios", itens: [...telas("Central de relatórios"), { nome: "Relatório de abastecimento", href: "/relatorios" }, ...telas("Pacote de defesa", "Pedido LAI")] },
+  { icone: "rel", nome: "Relatórios", itens: [...telas("Central de relatórios"), { nome: "Relatórios", href: "/relatorios" }, ...telas("Pacote de defesa", "Pedido LAI")] },
 ];
 
 // Portal de fora (posto e oficina): só a própria tela.
@@ -35,6 +35,13 @@ export const MENU_MOTORISTA: Entrada[] = [
   { icone: "inicio", nome: "Hoje", href: "/m" },
   { icone: "multa", nome: "Ocorrência", href: "/m/ocorrencia" },
   { icone: "condutor", nome: "Meu cadastro", href: "/m/cadastro" },
+];
+
+// Prefeito (ou presidente da Câmara): só consulta.
+export const MENU_PREFEITO: Entrada[] = [
+  { icone: "inicio", nome: "Painel", href: "/prefeito" },
+  { icone: "frota", nome: "Ociosos", href: "/ociosos" },
+  { icone: "rel", nome: "Relatórios", href: "/relatorios" },
 ];
 
 // Guarda da garagem no celular: só a garagem.

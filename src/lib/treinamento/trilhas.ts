@@ -3,7 +3,7 @@
 export type Licao = { id: string; titulo: string; passos: string[] };
 export type Modulo = { id: string; titulo: string; licoes: Licao[] };
 export type Trilha = { id: TrilhaId; perfil: string; modulos: Modulo[] };
-export type TrilhaId = "gestor" | "operador" | "fiscal" | "motorista" | "controle" | "posto" | "oficina";
+export type TrilhaId = "gestor" | "operador" | "fiscal" | "motorista" | "controle" | "posto" | "oficina" | "prefeito";
 
 export const TRILHAS: Trilha[] = [
   {
@@ -104,6 +104,20 @@ export const TRILHAS: Trilha[] = [
     ],
   },
   {
+    id: "prefeito",
+    perfil: "Prefeito ou Presidente",
+    modulos: [
+      {
+        id: "painel",
+        titulo: "Acompanhar a frota",
+        licoes: [
+          { id: "prefeito-painel", titulo: "O que o painel mostra?", passos: ["Em Painel, veja o custo da frota no mês, por secretaria, e quantos veículos estão em uso ou ociosos.", "Alertas graves e o envio ao SIM trazem a data em que o gestor conferiu."] },
+          { id: "prefeito-portal", titulo: "Como ligar ou desligar o Portal da Transparência?", passos: ["No fim do Painel, escreva o motivo e use Ligar ou Desligar.", "A decisão fica no histórico, com data e nome, e não se apaga."] },
+        ],
+      },
+    ],
+  },
+  {
     id: "controle",
     perfil: "Controle interno",
     modulos: [
@@ -131,6 +145,7 @@ const DO_PAPEL: Record<string, TrilhaId> = {
   controle_interno: "controle",
   posto: "posto",
   oficina: "oficina",
+  prefeito: "prefeito",
 };
 
 export const trilhasDe = (papeis: string[]): Trilha[] => {

@@ -39,6 +39,7 @@ export const esquemaVeiculo = z
     data_aquisicao: talvez(data()),
     nota_fiscal: opcional(30),
     valor_aquisicao: talvez(decimal(2, "Digite o valor como 85.000,00.")),
+    valor_mercado: talvez(decimal(2, "Digite o valor como 60.000,00.")),
     medidor: z.enum(["km", "h", "2"]),
     odometro: inteiro(999999, "O hodômetro tem até 6 números."),
     horimetro: talvez(inteiro(999999, "O horímetro tem até 6 números.")),

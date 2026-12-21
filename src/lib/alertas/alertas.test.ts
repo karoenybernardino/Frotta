@@ -75,3 +75,22 @@ describe("abastecimento", () => {
 });
 
 it("diasEntre atravessa o fim do ano", () => expect(diasEntre("2026-12-31", "2027-01-02")).toBe(2));
+
+describe("alertas da etapa 9a", () => {
+  const vazio = { hoje: "2026-03-10", veiculo: () => ({ placa: "ABC1D23", secretaria: "Saúde" }), abastecimentos: [], vencimentos: [], ordens: [] };
+  it("CNH avisa a partir de 90 dias e fica grave quando vence", () => {
+    const r = montarAlertas({ ...vazio, cnhs: [{ id: "a", nome: "Fictício", validade: "2026-06-08" }, { id: "b", nome: "Fictício", validade: "2026-06-09" }, { id: "c", nome: "Fictício", validade: "2026-03-09" }] });
+    expect(r.map((a) => [a.chave, a.gravidade])).toEqual([["cnh:c:2026-03-09", "Grave"], ["cnh:a:2026-06-08", "Atenção"]]);
+  });
+  it("cota só alerta acima do limite; parado e antieconômico levam o veículo", () => {
+    const r = montarAlertas({
+      ...vazio,
+      cotas: [{ id: "a", quem: "Saúde", veiculo_id: null, litros: 100, consumido: 100 }, { id: "b", quem: "Obras", veiculo_id: null, litros: 100, consumido: 100.5 }],
+      parados: [{ veiculo_id: "v", dias: 61 }],
+      antieconomicos: [{ veiculo_id: "v", fracao: 31 }],
+    });
+    expect(r.map((a) => a.chave)).toEqual(["antieconomico:v:2026", "cota:b:2026-03", "parado:v:2026"]);
+    expect(r[0]!.placa).toBe("ABC1D23");
+    for (const a of r) expect(a.chave).toMatch(/^[a-z0-9_:.-]{5,120}$/);
+  });
+});

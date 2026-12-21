@@ -3,14 +3,14 @@ import { createHash, randomUUID } from "node:crypto";
 import { dataHora } from "@/lib/auditoria/auditoria";
 import type { Modelo } from "@/lib/entidade/regras";
 import { clienteSessao } from "@/lib/supabase/servidor";
-import { gerarPdf, type Imagem } from "./pdf";
+import { gerarPdf, type DadosDocumento, type Imagem } from "./pdf";
 
 export type Pedido = { tipo: string; donoTipo: string; donoId: string; titulo: string; paragrafos: string[] };
 
 const FALHOU = { erro: "Não foi possível gerar o PDF. Confira as imagens do timbrado e tente de novo." };
 
-// Um documento no timbrado da entidade: protocolo no banco, PDF, Storage.
-export async function emitir(entidadeId: string, pedido: Pedido): Promise<{ erro: string } | { protocolo: string }> {
+/** Nome, textos e imagens do papel timbrado. Null se alguma leitura falhar. */
+export async function carregarTimbrado(entidadeId: string): Promise<DadosDocumento["timbrado"] | null> {
   const supabase = (await clienteSessao())!;
   const balde = supabase.storage.from("anexos");
   const [entidade, timbrado, anexos] = await Promise.all([
@@ -24,7 +24,7 @@ export async function emitir(entidadeId: string, pedido: Pedido): Promise<{ erro
       .is("removido_em", null)
       .order("criado_em", { ascending: false }),
   ]);
-  if (entidade.error || timbrado.error || anexos.error) return FALHOU;
+  if (entidade.error || timbrado.error || anexos.error) return null;
 
   const imagem = async (categoria: string): Promise<Imagem | undefined> => {
     const anexo = anexos.data.find((a) => a.categoria === categoria);
@@ -33,9 +33,23 @@ export async function emitir(entidadeId: string, pedido: Pedido): Promise<{ erro
     if (error) throw error;
     return { tipo: anexo.tipo, bytes: new Uint8Array(await data.arrayBuffer()) };
   };
-
   try {
     const [brasao, cabecalho, imagemRodape] = await Promise.all([imagem("brasao"), imagem("cabecalho"), imagem("rodape")]);
+    const t = (timbrado.data ?? { modelo: "centro", linha2: "", rodape: "" }) as { modelo: Modelo; linha2: string; rodape: string };
+    return { ...t, nome: entidade.data.nome, brasao, cabecalho, imagemRodape };
+  } catch {
+    return null;
+  }
+}
+
+// Um documento no timbrado da entidade: protocolo no banco, PDF, Storage.
+export async function emitir(entidadeId: string, pedido: Pedido): Promise<{ erro: string } | { protocolo: string }> {
+  const supabase = (await clienteSessao())!;
+  const balde = supabase.storage.from("anexos");
+  const timbrado = await carregarTimbrado(entidadeId);
+  if (!timbrado) return FALHOU;
+
+  try {
     const emitido = await supabase.rpc("emitir_documento", {
       p_tipo: pedido.tipo,
       p_dono_tipo: pedido.donoTipo,
@@ -44,9 +58,8 @@ export async function emitir(entidadeId: string, pedido: Pedido): Promise<{ erro
     });
     if (emitido.error) return FALHOU;
     const doc = emitido.data as { id: string; protocolo: string; versao: number; codigo: string; criado_em: string };
-    const t = (timbrado.data ?? { modelo: "centro", linha2: "", rodape: "" }) as { modelo: Modelo; linha2: string; rodape: string };
     const bytes = await gerarPdf({
-      timbrado: { ...t, nome: entidade.data.nome, brasao, cabecalho, imagemRodape },
+      timbrado,
       titulo: pedido.titulo,
       paragrafos: pedido.paragrafos,
       protocolo: doc.protocolo,

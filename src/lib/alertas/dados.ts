@@ -1,7 +1,10 @@
 import "server-only";
 import { um } from "@/lib/frota/comum";
+import { custosVeiculos } from "@/lib/gestao/dados";
+import { antieconomico, DIAS_REMANEJAR, diasParado, naFrota } from "@/lib/gestao/gestao";
+import { situacaoPlano, type LinhaPlano } from "@/lib/preventivo/preventivo";
 import type { clienteSessao } from "@/lib/supabase/servidor";
-import { DIAS_OS, DIAS_VENCIMENTO, montarAlertas, somarDias, type Alerta } from "./alertas";
+import { DIAS_CNH, DIAS_OS, DIAS_VENCIMENTO, montarAlertas, somarDias, type Alerta } from "./alertas";
 
 type Banco = NonNullable<Awaited<ReturnType<typeof clienteSessao>>>;
 export type AlertaTratado = Alerta & { justificativa: string; tratado_em: string; por: string };
@@ -28,6 +31,18 @@ export async function carregarAlertas(supabase: Banco, hoje: string): Promise<{ 
   ]);
   if (abastecimentos.error || contratos.error || locacoes.error || cessoes.error || ordens.error || veiculos.error || tratados.error || presencas.error || frota.error) return null;
 
+  const [cnhs, custos, planos, cotas, unidades, ajustes] = await Promise.all([
+    supabase.from("condutores").select("id, nome, cnh_validade").eq("ativo", true).lte("cnh_validade", somarDias(hoje, DIAS_CNH)).limit(500),
+    custosVeiculos(supabase, `${hoje.slice(0, 4)}-01-01`, hoje),
+    supabase.rpc("planos_com_leitura"),
+    supabase.rpc("cotas_com_consumo"),
+    supabase.from("unidades").select("id, nome"),
+    supabase.from("movimentos_tanque").select("id, data, litros, acima_de_2pct, tanques(nome)").eq("tipo", "ajuste")
+      .gte("data", somarDias(hoje, -DIAS_VENCIMENTO)).limit(200),
+  ]);
+  if (cnhs.error || !custos || planos.error || cotas.error || unidades.error || ajustes.error) return null;
+  const nomeUnidade = new Map(unidades.data.map((u) => [u.id, u.nome]));
+
   const porId = new Map(veiculos.data.map((v) => [v.id, { placa: v.placa ?? v.modelo, secretaria: v.uo_nome ?? "" }]));
   const vistas = new Set<string>();
   const ordensAbertas = ordens.data.flatMap((l) => {
@@ -50,6 +65,21 @@ export async function carregarAlertas(supabase: Banco, hoje: string): Promise<{ 
       ...cessoes.data.map((c) => ({ chave: `cessao:${c.id}`, rotulo: `Termo de cessão ${c.numero}.`, fim: c.fim_previsto, veiculo_id: c.veiculo_id, href: `/cedidos/${c.id}` })),
     ],
     ordens: ordensAbertas,
+    cnhs: cnhs.data.map((c) => ({ id: c.id, nome: c.nome, validade: c.cnh_validade })),
+    parados: custos.filter((l) => naFrota(l) && diasParado(l, hoje) > DIAS_REMANEJAR).map((l) => ({ veiculo_id: l.veiculo_id, dias: diasParado(l, hoje) })),
+    antieconomicos: custos.filter(antieconomico).map((l) => ({ veiculo_id: l.veiculo_id, fracao: Math.floor((l.manutencao_ano / l.valor_mercado!) * 100) })),
+    revisoes: ((planos.data ?? []) as (LinhaPlano & { id: string; veiculo_id: string; item: string })[]).flatMap((p) => {
+      const { nivel } = situacaoPlano(p);
+      return nivel === "erro" || nivel === "aviso" ? [{ id: p.id, veiculo_id: p.veiculo_id, item: p.item, vencida: nivel === "erro" }] : [];
+    }),
+    cotas: ((cotas.data ?? []) as { id: string; veiculo_id: string | null; unidade_id: string | null; litros_mes: number; consumido: number }[]).map((c) => ({
+      id: c.id, veiculo_id: c.veiculo_id, litros: c.litros_mes, consumido: c.consumido,
+      quem: c.veiculo_id ? (porId.get(c.veiculo_id)?.placa ?? "Veículo") : (nomeUnidade.get(c.unidade_id!) ?? "Secretaria"),
+    })),
+    ajustes: ajustes.data.map((m) => ({
+      id: m.id, dia: m.data, litros: Number(m.litros), grave: m.acima_de_2pct,
+      tanque: um(m.tanques as { nome: string } | { nome: string }[] | null)?.nome ?? "Tanque",
+    })),
     semSinal: ((frota.data ?? []) as { viagem_id: string; veiculo: string; motorista: string; situacao: string }[])
       .filter((v) => v.situacao === "sem_sinal").map((v) => ({ viagem_id: v.viagem_id, veiculo: v.veiculo, motorista: v.motorista, dia: hoje })),
     presencas: presencas.data.map((p) => ({
