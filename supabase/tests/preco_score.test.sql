@@ -29,7 +29,7 @@ insert into public.vinculos (entidade_id, usuario_id, unidade_id, papel) values
   (public.tst_id('0a'), public.tst_id('a2'), null, 'gestor_geral'),
   (public.tst_id('0a'), public.tst_id('a3'), public.tst_id('d2'), 'responsavel_transporte'),
   (public.tst_id('0a'), public.tst_id('a7'), public.tst_id('d1'), 'motorista'),
-  (public.tst_id('0a'), public.tst_id('a8'), null, 'fiscal_contrato'),
+  (public.tst_id('0a'), public.tst_id('a8'), public.tst_id('d1'), 'fiscal_contrato'),
   (public.tst_id('0b'), public.tst_id('b2'), null, 'gestor_geral');
 insert into public.equipe (usuario_id, codigo_acesso, nome, papel, troca_senha_obrigatoria)
 values (public.tst_id('e1'), 'FRT-9001', 'Equipe Fictícia', 'implantacao', false);
