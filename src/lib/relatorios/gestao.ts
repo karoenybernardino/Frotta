@@ -24,17 +24,17 @@ export async function relatorioCusto(supabase: Banco, f: Corte & { de: string; m
   if (!todos) return null;
   const ls = cortar(todos, f).sort((a, b) => total(b) - total(a) || nome(a).localeCompare(nome(b)));
   const periodo = f.de === f.mes ? nomeMes(f.mes) : `${nomeMes(f.de)} a ${nomeMes(f.mes)}`;
-  const coluna = (campo: "combustivel" | "manutencao" | "locacao") => decimal2(ls.reduce((s, l) => s + Math.round(l[campo] * 100), 0) / 100);
+  const coluna = (campo: "combustivel" | "manutencao" | "locacao" | "despesas") => decimal2(ls.reduce((s, l) => s + Math.round(l[campo] * 100), 0) / 100);
   return {
     titulo: "Custo por veículo",
-    texto: `Combustível, manutenção e locação em ${periodo}${f.secretaria ? `, ${f.secretaria}` : ""}.`,
-    cabecalho: ["Placa", "Veículo", "Secretaria", "Combustível (R$)", "Manutenção (R$)", "Locação (R$)", "Total (R$)", "Km", "R$ por km"],
-    numericas: [3, 4, 5, 6, 7, 8],
+    texto: `Combustível, manutenção, locação e outras despesas em ${periodo}${f.secretaria ? `, ${f.secretaria}` : ""}.`,
+    cabecalho: ["Placa", "Veículo", "Secretaria", "Combustível (R$)", "Manutenção (R$)", "Locação (R$)", "Outras (R$)", "Total (R$)", "Km", "R$ por km"],
+    numericas: [3, 4, 5, 6, 7, 8, 9],
     linhas: ls.map((l) => {
       const porKm = custoPorKm(l);
-      return [l.placa ?? "Sem placa", nome(l), l.secretaria ?? "", decimal2(l.combustivel), decimal2(l.manutencao), decimal2(l.locacao), decimal2(total(l)), n0(l.km), porKm === null ? "sem dado" : decimal2(porKm)];
+      return [l.placa ?? "Sem placa", nome(l), l.secretaria ?? "", decimal2(l.combustivel), decimal2(l.manutencao), decimal2(l.locacao), decimal2(l.despesas), decimal2(total(l)), n0(l.km), porKm === null ? "sem dado" : decimal2(porKm)];
     }),
-    total: ls.length ? ["Total da lista", "", "", coluna("combustivel"), coluna("manutencao"), coluna("locacao"), decimal2(somaTotal(ls)), n0(ls.reduce((s, l) => s + l.km, 0)), ""] : undefined,
+    total: ls.length ? ["Total da lista", "", "", coluna("combustivel"), coluna("manutencao"), coluna("locacao"), coluna("despesas"), decimal2(somaTotal(ls)), n0(ls.reduce((s, l) => s + l.km, 0)), ""] : undefined,
     nota: "Km é a diferença entre a maior e a menor leitura do período. Locação cobrada por hora não entra no total. Combustível de tanque próprio também não.",
   };
 }

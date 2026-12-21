@@ -85,6 +85,25 @@ export const CATEGORIAS = {
     foto: { rotulo: "Foto", tipos: IMAGENS, limite: 10 * MB },
     outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
   },
+  multa: {
+    notificacao: { rotulo: "Notificação", tipos: QUALQUER, limite: 10 * MB },
+    comprovante: { rotulo: "Comprovante de pagamento", tipos: QUALQUER, limite: 10 * MB },
+    outro: { rotulo: "Outro anexo", tipos: QUALQUER, limite: 10 * MB },
+  },
+  sinistro: {
+    bo: { rotulo: "Boletim de ocorrência", tipos: QUALQUER, limite: 10 * MB },
+    croqui: { rotulo: "Croqui", tipos: QUALQUER, limite: 10 * MB },
+    foto: { rotulo: "Foto", tipos: IMAGENS, limite: 10 * MB },
+    orcamento: { rotulo: "Orçamento", tipos: QUALQUER, limite: 10 * MB },
+  },
+  processo_baixa: {
+    laudo: { rotulo: "Laudo", tipos: QUALQUER, limite: 10 * MB },
+    avaliacao: { rotulo: "Avaliação", tipos: QUALQUER, limite: 10 * MB },
+    leilao: { rotulo: "Edital e ata do leilão", tipos: QUALQUER, limite: 10 * MB },
+  },
+  peca: {
+    nota_fiscal: { rotulo: "Nota fiscal", tipos: QUALQUER, limite: 10 * MB },
+  },
 } as const;
 
 export type Dono = keyof typeof CATEGORIAS;

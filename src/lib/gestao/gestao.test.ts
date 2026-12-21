@@ -3,7 +3,7 @@ import { antieconomico, custoPorKm, naFrota, ocioso, somaTotal, total, type Linh
 
 const base: LinhaCusto = {
   veiculo_id: "v", placa: "ABC1D23", marca: "Marca", modelo: "Modelo", secretaria: "Saúde", situacao: "1", vinculacao: "P",
-  combustivel: 0.1, manutencao: 0.2, locacao: 0, km: 100, ultimo_uso: "2026-03-01", manutencao_ano: 0, valor_mercado: 10_000,
+  combustivel: 0.1, manutencao: 0.2, locacao: 0, km: 100, ultimo_uso: "2026-03-01", manutencao_ano: 0, valor_mercado: 10_000, despesas: 0,
 };
 
 describe("painéis: custo e candidatos", () => {
@@ -22,7 +22,7 @@ describe("painéis: custo e candidatos", () => {
   it("antieconômico a partir de 30% do valor de mercado", () => {
     expect(antieconomico({ ...base, manutencao_ano: 2999.99 })).toBe(false);
     expect(antieconomico({ ...base, manutencao_ano: 3000 })).toBe(true);
-    expect(antieconomico({ ...base, manutencao_ano: 3000, valor_mercado: null })).toBe(false);
+    expect(antieconomico({ ...base, manutencao_ano: 3000, valor_mercado: null, despesas: 0 })).toBe(false);
   });
   it("cedido, sucata, alienado e devolvido saem da frota", () => {
     expect([null, "1", "3"].map((situacao) => naFrota({ situacao }))).toEqual([true, true, true]);
