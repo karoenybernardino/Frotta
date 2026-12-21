@@ -21,7 +21,7 @@ export const MENU: Entrada[] = [
   { icone: "escola", nome: "Transporte escolar e TFD", itens: telas("Rotas escolares", "Alunos por rota", "Custo por rota", "Viagens TFD") },
   { icone: "doc", nome: "Fornecedores e contratos", href: "/fornecedores" },
   { icone: "sim", nome: "Prestação de contas (SIM)", itens: [{ nome: "Fechamento do mês", href: "/fechamento" }, { nome: "Arquivos gerados", href: "/fechamento/arquivos" }, { nome: "Correção de dado enviado", href: "/fechamento/correcao" }] },
-  { icone: "rel", nome: "Relatórios", itens: [...telas("Central de relatórios"), { nome: "Relatórios", href: "/relatorios" }, ...telas("Pacote de defesa", "Pedido LAI")] },
+  { icone: "rel", nome: "Relatórios", itens: [{ nome: "Central de relatórios", href: "/relatorios" }, { nome: "Pacote de defesa", href: "/relatorios/defesa" }, { nome: "Pedido LAI", href: "/relatorios/lai" }] },
 ];
 
 // Portal de fora (posto e oficina): só a própria tela.
