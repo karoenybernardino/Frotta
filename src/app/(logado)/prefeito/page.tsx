@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { exigirPapel } from "@/lib/acesso/sessao";
 import { dataHora } from "@/lib/auditoria/auditoria";
 import { hoje } from "@/lib/entidade/regras";
@@ -35,10 +36,11 @@ export default async function Prefeito() {
   const mes = mesPedido(undefined, dia);
   const meses = ultimosMeses(mes);
   // Seis chamadas fixas, uma por coluna do gráfico, não crescem com a frota.
-  const [porMes, sim, portal] = await Promise.all([
+  const [porMes, sim, portal, { data: propria }] = await Promise.all([
     Promise.all(meses.map((m) => custosVeiculos(supabase, inicioDoMes(m), fimDoMes(m)))),
     supabase.rpc("painel_sim", { p_referencia: Number(mes) }),
     relatorioPortal(supabase),
+    supabase.from("entidades").select("cnpj").maybeSingle(),
   ]);
   if (porMes.some((m) => !m) || sim.error || !portal) throw new Error("Não foi possível carregar o painel.");
 
@@ -54,6 +56,7 @@ export default async function Prefeito() {
   const prazo = br(prazoDeEnvio(mes));
   const entregue = s?.situacao === "entregue";
   const ligado = portal.linhas[0]?.[1] === "Ligado";
+  const cnpj = propria?.cnpj;
 
   return (
     <>
@@ -183,9 +186,13 @@ export default async function Prefeito() {
           <p className="text-muted">
             {ligado
               ? "Veículos, gastos e contratos da frota ficam abertos a qualquer pessoa, sem dados pessoais. Desligado, a página pública sai do ar e nada é apagado."
-              : "A página pública está fora do ar. Ligado, veículos, gastos e contratos da frota ficam abertos a qualquer pessoa, sem dados pessoais."}{" "}
-            As páginas públicas ainda estão em construção.
+              : "A página pública está fora do ar. Ligado, veículos, gastos e contratos da frota ficam abertos a qualquer pessoa, sem dados pessoais."}
           </p>
+          {ligado && cnpj && (
+            <Link href={`/transparencia/${cnpj}`} className="underline">
+              Ver a página pública
+            </Link>
+          )}
           <div className="max-w-[480px] print:hidden">
             <Formulario key={String(ligado)} acao={definirPortal} botao={ligado ? "Desligar o portal" : "Ligar o portal"} variante="normal">
               <input type="hidden" name="ligar" value={ligado ? "nao" : "sim"} />

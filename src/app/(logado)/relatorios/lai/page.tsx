@@ -68,7 +68,9 @@ export default async function Lai() {
               {p.decisao ? <Situacao nivel="ok" texto={DECISOES[p.decisao as keyof typeof DECISOES]} /> : <Situacao nivel={s.nivel} texto={s.rotulo} />}
             </div>
             <p className="text-xs text-muted">
-              {p.solicitante}, {CANAIS[p.canal as keyof typeof CANAIS]}, {p.contato}. Recebido em {br(p.recebido_em)}, prazo {br(limite)}.
+              {p.protocolo ? `${p.protocolo}. ` : ""}
+              {p.solicitante}, {p.documento ? `documento ${p.documento}, ` : ""}
+              {CANAIS[p.canal as keyof typeof CANAIS]}, {p.contato}. Recebido em {br(p.recebido_em)}, prazo {br(limite)}.
             </p>
             <p className="break-words">{p.descricao}</p>
             {p.prorrogacao && <p className="text-xs">Prorrogado: {p.prorrogacao}</p>}

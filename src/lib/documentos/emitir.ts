@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { dataHora } from "@/lib/auditoria/auditoria";
 import type { Modelo } from "@/lib/entidade/regras";
 import { clienteSessao } from "@/lib/supabase/servidor";
@@ -10,8 +11,9 @@ export type Pedido = { tipo: string; donoTipo: string; donoId: string; titulo: s
 const FALHOU = { erro: "Não foi possível gerar o PDF. Confira as imagens do timbrado e tente de novo." };
 
 /** Nome, textos e imagens do papel timbrado. Null se alguma leitura falhar. */
-export async function carregarTimbrado(entidadeId: string): Promise<DadosDocumento["timbrado"] | null> {
-  const supabase = (await clienteSessao())!;
+// O portal público passa o cliente do servidor (sem RLS): por isso toda leitura filtra a entidade.
+export async function carregarTimbrado(entidadeId: string, cliente?: SupabaseClient): Promise<DadosDocumento["timbrado"] | null> {
+  const supabase = cliente ?? (await clienteSessao())!;
   const balde = supabase.storage.from("anexos");
   const [entidade, timbrado, anexos] = await Promise.all([
     supabase.from("entidades").select("nome").eq("id", entidadeId).single(),
@@ -19,6 +21,7 @@ export async function carregarTimbrado(entidadeId: string): Promise<DadosDocumen
     supabase
       .from("anexos")
       .select("categoria, tipo, caminho")
+      .eq("entidade_id", entidadeId)
       .eq("dono_tipo", "entidade")
       .in("categoria", ["brasao", "cabecalho", "rodape"])
       .is("removido_em", null)
