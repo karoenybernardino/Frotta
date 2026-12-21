@@ -4,8 +4,8 @@
 
 -- O prefeito vale para a entidade toda. Ele não entra em app.unidades_permitidas: não lê as tabelas da frota
 -- (elas têm CPF), só os agregados das funções abaixo.
-alter table public.vinculos drop constraint vinculos_check;
-alter table public.vinculos add constraint vinculos_check
+alter table public.vinculos drop constraint vinculos_papel_sem_unidade;
+alter table public.vinculos add constraint vinculos_papel_sem_unidade
   check (unidade_id is not null or papel in ('administrador', 'gestor_geral', 'controle_interno', 'posto', 'oficina', 'prefeito'));
 
 -- Valor de mercado: base do alerta de antieconomicidade (manutenção no ano >= 30%).
