@@ -1,5 +1,7 @@
 import "server-only";
-import { um } from "@/lib/frota/comum";
+import { comparar, porcento, type LinhaPreco } from "@/lib/anp/anp";
+import { br, um } from "@/lib/frota/comum";
+import { decimal2 } from "@/lib/painel/painel";
 import { custosVeiculos } from "@/lib/gestao/dados";
 import { antieconomico, DIAS_REMANEJAR, diasParado, naFrota } from "@/lib/gestao/gestao";
 import { codigoSinistro, inservivel } from "@/lib/ocorrencias/ocorrencias";
@@ -11,6 +13,7 @@ type Banco = NonNullable<Awaited<ReturnType<typeof clienteSessao>>>;
 export type AlertaTratado = Alerta & { justificativa: string; tratado_em: string; por: string };
 
 const JANELA_ABASTECIMENTO = 90;
+const JANELA_PRECO = 60;
 
 /** Os alertas de hoje, separados em abertos e tratados. Null se alguma leitura falhar. */
 export async function carregarAlertas(supabase: Banco, hoje: string): Promise<{ abertos: Alerta[]; tratados: AlertaTratado[] } | null> {
@@ -41,14 +44,15 @@ export async function carregarAlertas(supabase: Banco, hoje: string): Promise<{ 
     supabase.from("movimentos_tanque").select("id, data, litros, acima_de_2pct, tanques(nome)").eq("tipo", "ajuste")
       .gte("data", somarDias(hoje, -DIAS_VENCIMENTO)).limit(200),
   ]);
-  const [multas, licencas, sinistros, pecas] = await Promise.all([
+  const [multas, licencas, sinistros, pecas, precos] = await Promise.all([
     supabase.from("multas").select("id, auto, veiculo_id, indicar_ate, situacao").in("situacao", ["indicar", "pagar"]).limit(500),
     supabase.from("vencimentos").select("id, veiculo_id, tipo, vence_em").eq("ativo", true).lte("vence_em", ate).limit(500),
     supabase.from("sinistros").select("id, ano, numero, data, veiculo_id, seguro_acionado, veiculos(valor_mercado), sinistro_orcamentos(valor)")
       .is("encerrado_em", null).eq("seguro_acionado", false).limit(200),
     supabase.rpc("saldos_pecas"),
+    supabase.rpc("preco_anp", { p_de: somarDias(hoje, -JANELA_PRECO), p_ate: hoje }),
   ]);
-  if (multas.error || licencas.error || sinistros.error || pecas.error) return null;
+  if (multas.error || licencas.error || sinistros.error || pecas.error || precos.error) return null;
   if (cnhs.error || !custos || planos.error || cotas.error || unidades.error || ajustes.error) return null;
   const nomeUnidade = new Map(unidades.data.map((u) => [u.id, u.nome]));
 
@@ -63,6 +67,12 @@ export async function carregarAlertas(supabase: Banco, hoje: string): Promise<{ 
 
   const todos = montarAlertas({
     hoje,
+    precos: (precos.data as LinhaPreco[]).flatMap((l) => {
+      const c = comparar(l);
+      if (!c.acima) return [];
+      const texto = `${l.posto}: R$ ${decimal2(l.preco)} na semana de ${br(l.semana)}, ${porcento(c.diferenca)} sobre a ANP.`;
+      return [{ chave: `preco:${l.fornecedor_id}:${l.combustivel}:${l.semana}`.toLowerCase(), dia: l.ultimo, texto }];
+    }),
     veiculo: (id) => (id ? porId.get(id) : undefined),
     abastecimentos: abastecimentos.data,
     vencimentos: [

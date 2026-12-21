@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { exigirPapel } from "@/lib/acesso/sessao";
+import { somarDias } from "@/lib/alertas/alertas";
+import { hoje } from "@/lib/entidade/regras";
+import { CRITERIOS, nota, perda, type LinhaScore } from "@/lib/score/score";
 import { clienteSessao } from "@/lib/supabase/servidor";
 import { diaHoraLocal } from "@/lib/uso/uso";
 import { Cabecalho, LINK_NORMAL, LINK_PRINCIPAL } from "@/ui/Cabecalho";
@@ -12,11 +15,14 @@ export const metadata: Metadata = { title: "Hoje · FROTTA" };
 export default async function Hoje() {
   await exigirPapel("motorista");
   const supabase = (await clienteSessao())!;
-  const [viagem, agenda, cadastro] = await Promise.all([supabase.rpc("minha_viagem"), supabase.rpc("minha_agenda"), supabase.rpc("meu_cadastro")]);
-  if (viagem.error || agenda.error || cadastro.error) throw new Error("Não foi possível carregar o seu dia.");
+  const dia = hoje();
+  const [viagem, agenda, cadastro, score] = await Promise.all([supabase.rpc("minha_viagem"), supabase.rpc("minha_agenda"), supabase.rpc("meu_cadastro"), supabase.rpc("score_motoristas", { p_de: somarDias(dia, -90), p_ate: dia })]);
+  if (viagem.error || agenda.error || cadastro.error || score.error) throw new Error("Não foi possível carregar o seu dia.");
   const v = (viagem.data ?? [])[0] as { veiculo: string; saida_em: string; odometro_saida: number } | undefined;
   const eu = (cadastro.data ?? [])[0] as { nome: string } | undefined;
   const itens = (agenda.data ?? []) as { id: string; veiculo: string; inicio: string; fim: string; destino: string; passageiros: number }[];
+
+  const minha = (score.data as LinhaScore[])[0];
 
   return (
     <>
@@ -46,6 +52,21 @@ export default async function Hoje() {
           <p className="text-muted">Nenhum veículo com você agora. A saída é registrada na garagem.</p>
         )}
       </Painel>
+      {minha && (
+        <Painel aria-labelledby="m-score" className="grid gap-2 p-5">
+          <h2 id="m-score" className="text-lg">
+            Sua nota: {nota(minha)} de 100
+          </h2>
+          <p className="text-muted">Últimos 90 dias. Começa em 100 e cada ocorrência tira pontos.</p>
+          <ul>
+            {CRITERIOS.map((c) => (
+              <li key={c.chave}>
+                {c.nome}: {minha[c.chave]}, menos {perda(minha, c)} pontos
+              </li>
+            ))}
+          </ul>
+        </Painel>
+      )}
       <Painel aria-labelledby="m-agenda">
         <h2 id="m-agenda" className="border-b border-border p-4 text-lg">
           Minhas reservas
