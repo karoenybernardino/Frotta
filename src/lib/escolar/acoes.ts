@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { exigirPapel } from "@/lib/acesso/sessao";
 import { primeiroErro } from "@/lib/frota/comum";
 import { chamar, type Estado } from "@/lib/uso/rpc";
-import { esquemaAluno, esquemaRota, PAPEIS_ALUNOS } from "./regras";
+import { esquemaAluno, esquemaRota, esquemaTfd, PAPEIS_ALUNOS } from "./regras";
 
 const SEM_PERMISSAO = "Seu perfil não cuida desta rota, ou o módulo está desligado.";
 
@@ -38,4 +38,20 @@ export async function incluirAluno(_: Estado, f: FormData) {
 export async function retirarAluno(_: Estado, f: FormData) {
   await exigirPapel(...PAPEIS_ALUNOS);
   return executar("retirar_aluno", { p_id: String(f.get("id") ?? "") }, "Aluno retirado da rota.");
+}
+
+export async function agendarTfd(_: Estado, f: FormData) {
+  await exigirPapel(...PAPEIS_ALUNOS);
+  const d = esquemaTfd.safeParse(Object.fromEntries(f));
+  if (!d.success) return primeiroErro(d.error);
+  const v = d.data;
+  return executar("agendar_tfd", {
+    p_unidade: v.unidade_id, p_veiculo: v.veiculo_id, p_data: v.data, p_hora: v.hora, p_destino: v.destino,
+    p_unidade_saude: v.unidade_saude, p_codigos: v.codigos, p_acompanhantes: v.acompanhantes,
+  }, "Viagem agendada.");
+}
+
+export async function cancelarTfd(_: Estado, f: FormData) {
+  await exigirPapel(...PAPEIS_ALUNOS);
+  return executar("cancelar_tfd", { p_id: String(f.get("id") ?? "") }, "Viagem cancelada.");
 }
