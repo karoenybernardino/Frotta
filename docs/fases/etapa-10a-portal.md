@@ -6,7 +6,7 @@ Base: `docs/requisitos.md` (RF17), quadros `w01`, `w02`, `w05`, `w06`. O liga e 
 
 1. Endereço público: `/transparencia/{CNPJ da entidade}`. CNPJ é público, único e não muda; a sigla não é única.
 2. Leitura só pela função `portal_dados` (anon), que devolve nulo com o portal desligado. Nenhuma tabela ganha privilégio para anon.
-3. Gastos usam o mesmo cálculo do custo por veículo (`app.custos`, tirado de `custos_veiculos`).
+3. Gastos usam o mesmo cálculo do custo por veículo (`app.custos`, tirado da função da 9a).
 4. Dados abertos em `/transparencia/{CNPJ}/dados/{recurso}`: JSON, CSV, ODS e PDF.
 5. Pedido da LAI entra por `pedir_informacao`, só pelo servidor, com 5 envios por IP a cada 15 minutos. Ganha protocolo `LAI-ano-número` e aparece no T93.
 6. Fornecedor ganha o campo endereço. Pessoa física sai sem CPF e sem endereço.

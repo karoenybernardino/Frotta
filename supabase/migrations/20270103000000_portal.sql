@@ -1,6 +1,7 @@
 -- Etapa 10a: Portal da Transparência (W01, W02, W05, W06).
 -- Plano: docs/fases/etapa-10a-portal.md. Prova: supabase/tests/portal.test.sql.
 -- Compatível com o app anterior: só acrescenta colunas e funções; custos_veiculos devolve o mesmo.
+-- A função da 9a virou app.custos_veiculos_9a na 9b; public.custos_veiculos (com despesas) não muda.
 
 alter table public.fornecedores add column endereco text not null default '' check (length(endereco) <= 120);
 grant insert (endereco), update (endereco) on public.fornecedores to authenticated;
@@ -14,7 +15,7 @@ drop trigger auditar on public.pedidos_lai;
 create trigger auditar after insert or update on public.pedidos_lai for each row
   execute function app.auditar_sem('solicitante', 'contato', 'descricao', 'resposta', 'documento');
 
--- O cálculo de custo passa a servir também ao portal; quem confere o papel continua sendo custos_veiculos.
+-- O cálculo de custo passa a servir também ao portal; quem confere o papel continua sendo a função de fora.
 create function app.custos(p_entidade uuid, p_de date, p_ate date)
 returns table (veiculo_id uuid, placa text, marca text, modelo text, secretaria text, situacao text, vinculacao text,
   combustivel numeric, manutencao numeric, locacao numeric, km integer, ultimo_uso date, manutencao_ano numeric, valor_mercado numeric)
@@ -77,7 +78,7 @@ language sql stable security definer set search_path = '' as $$
   where s.entidade_id = p_entidade
 $$;
 
-create or replace function public.custos_veiculos(p_de date, p_ate date)
+create or replace function app.custos_veiculos_9a(p_de date, p_ate date)
 returns table (veiculo_id uuid, placa text, marca text, modelo text, secretaria text, situacao text, vinculacao text,
   combustivel numeric, manutencao numeric, locacao numeric, km integer, ultimo_uso date, manutencao_ano numeric, valor_mercado numeric)
 language plpgsql stable security definer set search_path = '' as $$
