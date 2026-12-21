@@ -97,12 +97,22 @@ select public.tst_entrar('b2');
 select is((select count(*)::integer from public.frota_ao_vivo()), 0, 'outra entidade não vê nada');
 select is((select count(*)::integer from public.posicoes), 0, 'nem a tabela');
 
+-- Celular sem velocidade nem precisão: fica vazio (não 400 km/h) e o veículo aparece parado.
+set local role authenticated;
+select public.tst_entrar('a7');
+select lives_ok($$select public.enviar_posicao(public.tst_id('a4'), -3.7291, -38.52, null, null, null, now() + interval '1 second')$$, 'aceita sem velocidade');
+select public.tst_entrar('a2');
+select is((select velocidade_kmh from public.posicoes where chave = public.tst_id('a4')), null, 'velocidade vazia');
+select is((select precisao_m from public.posicoes where chave = public.tst_id('a4')), null, 'precisão vazia');
+select is((select situacao from public.frota_ao_vivo()), 'parado', 'sem velocidade: parado');
+reset role;
+
 -- Descarte depois de 90 dias.
 reset role;
 insert into public.posicoes (entidade_id, viagem_id, veiculo_id, condutor_id, latitude, longitude, registrada_em, chave)
 values (public.tst_id('0a'), public.tst_id('e5'), public.tst_id('c1'), public.tst_id('c7'), -3.7, -38.5, now() - interval '91 days', public.tst_id('a3'));
 select is(public.descartar_posicoes_antigas(), 1, 'descarta só a de mais de 90 dias');
-select is((select count(*)::integer from public.posicoes), 2, 'as recentes ficam');
+select is((select count(*)::integer from public.posicoes), 3, 'as recentes ficam');
 
 select * from finish();
 rollback;
