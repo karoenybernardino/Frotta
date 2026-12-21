@@ -11,6 +11,7 @@ import { situacaoPlano, type LinhaPlano } from "@/lib/preventivo/preventivo";
 import { FINALIDADES, SITUACOES, VINCULACOES } from "@/lib/sim/dominios";
 import type { clienteSessao } from "@/lib/supabase/servidor";
 import type { Relatorio } from "./dados";
+import { paginas } from "./paginas";
 
 type Banco = NonNullable<Awaited<ReturnType<typeof clienteSessao>>>;
 export type Corte = { de: string; mes: string; secretaria: string; veiculo: string; condutor: string; fornecedor: string };
@@ -91,11 +92,11 @@ export async function relatorioUso(supabase: Banco, f: Corte): Promise<Relatorio
   const [v, condutores, viagens, agenda] = await Promise.all([
     frota(supabase),
     nomes(supabase, "condutores"),
-    supabase.from("viagens").select("veiculo_id, condutor_id, agendamento_id, saida_em, retorno_em, odometro_saida, odometro_retorno")
-      .gte("saida_em", de).lte("saida_em", ate).order("saida_em").limit(LIMITE),
-    supabase.from("agendamentos").select("id, destino, passageiros").gte("fim", de).lte("inicio", ate).limit(LIMITE),
+    paginas((a, b) => supabase.from("viagens").select("veiculo_id, condutor_id, agendamento_id, saida_em, retorno_em, odometro_saida, odometro_retorno")
+      .gte("saida_em", de).lte("saida_em", ate).order("saida_em").order("id").range(a, b)),
+    paginas((a, b) => supabase.from("agendamentos").select("id, destino, passageiros").gte("fim", de).lte("inicio", ate).order("id").range(a, b)),
   ]);
-  if (!v || !condutores || viagens.error || agenda.error) return null;
+  if (!v || !condutores || !viagens.data || !agenda.data) return null;
   const marcado = new Map(agenda.data.map((a) => [a.id, a]));
   const ls = viagens.data.filter((t) => v.entra(f, t.veiculo_id) && (!f.condutor || t.condutor_id === f.condutor));
   const km = (t: (typeof ls)[number]) => (t.odometro_retorno === null ? null : t.odometro_retorno - t.odometro_saida);
@@ -113,7 +114,7 @@ export async function relatorioUso(supabase: Banco, f: Corte): Promise<Relatorio
     numericas: [5, 6, 7, 8],
     linhas,
     total: linhas.length ? ["Total", "", "", "", "", "", "", "", String(ls.reduce((s, t) => s + (km(t) ?? 0), 0))] : undefined,
-    nota: aviso("Os nomes dos passageiros ficam no pedido de uso.", viagens.data, agenda.data),
+    nota: "Os nomes dos passageiros ficam no pedido de uso.",
   };
 }
 
@@ -121,12 +122,13 @@ export async function relatorioManutencoes(supabase: Banco, f: Corte): Promise<R
   const [v, oficinas, servicos, ordens, planos] = await Promise.all([
     frota(supabase),
     nomes(supabase, "fornecedores"),
-    supabase.from("os_veiculos").select("os_id, veiculo_id, data, valor_total, descricao").is("cancelado_em", null)
-      .gte("data", inicioDoMes(f.de)).lte("data", fimDoMes(f.mes)).order("data").limit(LIMITE),
-    supabase.from("ordens_servico").select("id, numero, fornecedor_id, situacao").gte("data_os", inicioDoMes(f.de)).lte("data_os", fimDoMes(f.mes)).limit(LIMITE),
+    paginas((a, b) => supabase.from("os_veiculos").select("os_id, veiculo_id, data, valor_total, descricao").is("cancelado_em", null)
+      .gte("data", inicioDoMes(f.de)).lte("data", fimDoMes(f.mes)).order("data").order("id").range(a, b)),
+    paginas((a, b) => supabase.from("ordens_servico").select("id, numero, fornecedor_id, situacao")
+      .gte("data_os", inicioDoMes(f.de)).lte("data_os", fimDoMes(f.mes)).order("id").range(a, b)),
     supabase.rpc("planos_com_leitura"),
   ]);
-  if (!v || !oficinas || servicos.error || ordens.error || planos.error) return null;
+  if (!v || !oficinas || !servicos.data || !ordens.data || planos.error) return null;
   const os = new Map(ordens.data.map((o) => [o.id, o]));
   const ls = servicos.data.filter((s) => v.entra(f, s.veiculo_id) && (!f.fornecedor || os.get(s.os_id)?.fornecedor_id === f.fornecedor));
   const linhas = ls.map((s) => {
@@ -149,7 +151,7 @@ export async function relatorioManutencoes(supabase: Banco, f: Corte): Promise<R
     numericas: [6],
     linhas,
     total: ls.length ? ["Total das ordens", "", "", "", "", "", decimal2(somar(ls.map((s) => s.valor_total)))] : undefined,
-    nota: aviso("A ordem de serviço não diz se é preventiva ou corretiva. Na preventiva, a data é a da última revisão.", servicos.data, ordens.data, planos.data as unknown[]),
+    nota: aviso("A ordem de serviço não diz se é preventiva ou corretiva. Na preventiva, a data é a da última revisão.", planos.data as unknown[]),
   };
 }
 
@@ -183,18 +185,20 @@ export async function relatorioCondutores(supabase: Banco, f: Corte): Promise<Re
 // Gasto do período: abastecimentos e ordens de serviço, cada um com fornecedor e empenho.
 async function gastos(supabase: Banco, f: Corte) {
   const [abast, servicos, ordens] = await Promise.all([
-    supabase.from("abastecimentos").select("fornecedor_id, empenho, valor_total").is("cancelado_em", null)
-      .gte("data", inicioDoMes(f.de)).lte("data", fimDoMes(f.mes)).limit(LIMITE),
-    supabase.from("os_veiculos").select("os_id, valor_total").is("cancelado_em", null).gte("data", inicioDoMes(f.de)).lte("data", fimDoMes(f.mes)).limit(LIMITE),
-    supabase.from("ordens_servico").select("id, fornecedor_id, empenho_numero").gte("data_os", inicioDoMes(f.de)).lte("data_os", fimDoMes(f.mes)).limit(LIMITE),
+    paginas((a, b) => supabase.from("abastecimentos").select("fornecedor_id, empenho, valor_total").is("cancelado_em", null)
+      .gte("data", inicioDoMes(f.de)).lte("data", fimDoMes(f.mes)).order("data").order("id").range(a, b)),
+    paginas((a, b) => supabase.from("os_veiculos").select("os_id, valor_total").is("cancelado_em", null)
+      .gte("data", inicioDoMes(f.de)).lte("data", fimDoMes(f.mes)).order("id").range(a, b)),
+    paginas((a, b) => supabase.from("ordens_servico").select("id, fornecedor_id, empenho_numero")
+      .gte("data_os", inicioDoMes(f.de)).lte("data_os", fimDoMes(f.mes)).order("id").range(a, b)),
   ]);
-  if (abast.error || servicos.error || ordens.error) return null;
+  if (!abast.data || !servicos.data || !ordens.data) return null;
   const os = new Map(ordens.data.map((o) => [o.id, o]));
   const linhas = [
     ...abast.data.map((a) => ({ tipo: "Abastecimento", fornecedor: a.fornecedor_id as string, empenho: a.empenho as string, valor: a.valor_total })),
     ...servicos.data.map((s) => ({ tipo: "Manutenção", fornecedor: (os.get(s.os_id)?.fornecedor_id ?? "") as string, empenho: (os.get(s.os_id)?.empenho_numero ?? "") as string, valor: s.valor_total })),
   ].filter((l) => !f.fornecedor || l.fornecedor === f.fornecedor);
-  return { linhas, lidas: [abast.data, servicos.data, ordens.data] as unknown[][] };
+  return { linhas };
 }
 
 export async function relatorioFornecedores(supabase: Banco, f: Corte): Promise<Relatorio | null> {
@@ -219,7 +223,7 @@ export async function relatorioFornecedores(supabase: Banco, f: Corte): Promise<
     cabecalho: ["Fornecedor", "Tipo", "CNPJ", "Situação", "Contratos e vigência", "Gasto no período (R$)"],
     numericas: [5],
     linhas,
-    nota: aviso("Gasto de abastecimentos e ordens de serviço. Locação não entra.", fornecedores.data, contratos.data, ...g.lidas),
+    nota: aviso("Gasto de abastecimentos e ordens de serviço. Locação não entra.", fornecedores.data, contratos.data),
   };
 }
 
@@ -237,7 +241,7 @@ export async function relatorioEmpenho(supabase: Banco, f: Corte): Promise<Relat
     numericas: [3, 4],
     linhas,
     total: linhas.length ? ["Total", "", "", String(g.linhas.length), decimal2(somar(g.linhas.map((l) => l.valor)))] : undefined,
-    nota: aviso("Lançamentos cancelados não entram.", ...g.lidas),
+    nota: "Lançamentos cancelados não entram.",
   };
 }
 

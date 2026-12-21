@@ -100,6 +100,9 @@ jobs:
       - run: supabase test db
       # Depois do pgTAP: deixa dados fictícios no banco do runner. Duas conexões, o que o pgTAP não faz.
       - run: bash scripts/teste-concorrencia.sh
+      # Etapa 7b: o app completo sobe para o reset e a restauração funcionarem.
+      - run: bash scripts/teste-carga.sh
+      - run: bash scripts/teste-restauracao.sh
 
   semgrep:
     runs-on: ubuntu-latest
