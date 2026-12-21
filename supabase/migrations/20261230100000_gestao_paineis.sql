@@ -166,7 +166,7 @@ begin
         from public.viagens t where t.entidade_id = v_entidade and t.retorno_em is not null
     ) x
   ), rodado as (
-    select l.v, (max(l.km) - min(l.km)) filter (where l.d between p_de and p_ate) as km from leitura l group by 1
+    select l.v, max(l.km) filter (where l.d between p_de and p_ate) - min(l.km) filter (where l.d between p_de and p_ate) as km from leitura l group by 1
   ), viagem as (
     select t.veiculo_id as v, max((coalesce(t.retorno_em, t.saida_em) at time zone 'America/Fortaleza')::date) as ultimo
     from public.viagens t where t.entidade_id = v_entidade group by 1
