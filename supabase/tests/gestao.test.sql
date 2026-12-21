@@ -55,7 +55,7 @@ insert into public.fornecedores (id, entidade_id, tipo, tipo_doc, documento, nom
 -- c1 e c2 destinados em 10/01 (Saúde); c3 sem destinação; c4 baixado em 30/06; c5 para a leitura do hodômetro; c6 para a trava do abastecimento.
 insert into public.veiculos (id, entidade_id, marca, modelo, ano_fabricacao, ano_modelo, combustivel, tipo_veiculo, vinculacao,
   data_entrada, odometro, capacidade_tanque)
-select public.tst_id(x), public.tst_id('0a'), 'Marca', 'Modelo', 2020, 2020, 'D', 'Z', 'P', make_date(public.tst_ano(), 1, 2), 100, 60
+select public.tst_id(x), public.tst_id('0a'), 'Marca', 'Modelo', 2020, 2020, 'D', 'Z', case when x in ('c1', 'c2') then 'L' else 'P' end, make_date(public.tst_ano(), 1, 2), 100, 60
 from unnest(array['c1', 'c2', 'c3', 'c4', 'c5', 'c6']) x;
 insert into public.destinacoes (id, entidade_id, veiculo_id, uo_id, exercicio, data_inclusao, odometro, finalidade, referencia)
 select public.tst_id('d' || right(v, 1)), public.tst_id('0a'), public.tst_id(v), public.tst_id('f1'), public.tst_ano(),
