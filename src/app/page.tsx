@@ -4,6 +4,7 @@ import Link from "next/link";
 import { LinkAcessibilidade } from "@/ui/Acessibilidade";
 import { Icone, type NomeIcone } from "@/ui/Icone";
 import { SeletorTema } from "@/ui/SeletorTema";
+import { MenuSite } from "./MenuSite";
 import "./site.css";
 
 export const metadata: Metadata = {
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   description: "Registre o dia a dia da frota e gere os arquivos de veículos que o TCE-CE exige no SIM, tabelas 989 a 995.",
 };
 
-const SECOES = [["como", "Como funciona"], ["diferenciais", "Diferenciais"], ["sim", "TCE-CE"], ["app", "App"], ["contratar", "Módulos"], ["perguntas", "Perguntas"]];
+const SECOES = [["topo", "Início"], ["como", "Como funciona"], ["diferenciais", "Diferenciais"], ["sim", "TCE-CE"], ["app", "App"], ["contratar", "Módulos"], ["perguntas", "Perguntas"]];
 
 const CAMINHO = [
   ["Requisição", "O responsável autoriza veículo, combustível e litros. Sai um QR que vale uma vez.", "REQ-2026-0152"],
@@ -120,12 +121,12 @@ export default function Pagina() {
         <div className="in">
           <a href="#topo" aria-label="FROTTA, voltar ao começo">{logo}</a>
           <nav aria-label="Seções">
-            <a href="#topo">Início</a>
             {SECOES.map(([id, rotulo]) => <a key={id} href={`#${id}`}>{rotulo}</a>)}
           </nav>
           <div className="acoes">
             <a className="entrar" href="/entrar"><Icone nome="entrar" className="size-4" />Entrar</a>
             {temContato && <a className="bt des demo" href="#contato">Pedir demonstração</a>}
+            <MenuSite secoes={SECOES} />
           </div>
         </div>
       </header>
@@ -137,8 +138,8 @@ export default function Pagina() {
               <h1 id="h-capa">A frota da prefeitura pronta para o <span className="whitespace-nowrap">TCE-CE</span>.</h1>
               <p className="lead">O FROTTA registra cada saída, abastecimento e manutenção, confere o dado e gera os arquivos de veículos que o SIM exige. Para Prefeituras e Câmaras do Ceará.</p>
               <div className="chamadas">
-                {temContato && <a className="bt des" href="#contato">Pedir demonstração</a>}
                 <a className="bt" href="#como">Ver como funciona</a>
+                {temContato && <a className="bt des" href="#contato">Pedir demonstração</a>}
               </div>
             </div>
             <div className="vitrine">

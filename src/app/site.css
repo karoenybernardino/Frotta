@@ -1,5 +1,5 @@
 /* Site público (S01). Baseado em docs/telas/s01-site.html; tudo fica dentro de .site. */
-html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 150px; }
+html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
 @media (prefers-reduced-motion: reduce) { html:has(.site) { scroll-behavior: auto; } }
 .site {
   font-size: 16px; line-height: 26px; overflow-x: clip;
@@ -142,10 +142,26 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 150px; }
   @media(max-width:700px){.rodape .in{grid-template-columns:minmax(0,1fr)}}
   /* O menu flutua sobre a capa. */
   .capa { margin-top: calc(-1 * var(--topo)); padding-top: calc(var(--topo) + clamp(32px, 4vw, 56px)); }
+  .capa .chamadas { flex-direction: column; align-items: stretch; width: fit-content; }
+  .gaveta { display: none; }
   @media (max-width: 1080px) {
-    --topo: 140px;
-    .topo-s .in { flex-wrap: wrap; row-gap: 0; padding: 0 14px 0 20px; border-radius: 26px; }
+    --topo: 88px;
+    .topo-s { padding-top: 12px; }
+    .topo-s .in { width: calc(100% - 24px); min-height: 64px; gap: 8px; padding: 0 10px 0 20px; position: relative; }
+    .topo-s .in > nav { display: none; }
     .acoes { margin-left: auto; }
-    .topo-s nav { order: 3; width: 100%; margin: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+    .gaveta { display: block; }
+    .gaveta summary { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; list-style: none; }
+    .gaveta summary::-webkit-details-marker { display: none; }
+    .gaveta nav { position: absolute; top: calc(100% + 8px); left: 0; right: 0; display: flex; flex-direction: column; padding: 8px 20px; border: 1px solid #2A4B60; border-radius: 22px; background: #001B2B; box-shadow: 0 24px 48px -20px rgba(0,0,0,.8); }
+    .gaveta nav a { color: var(--text); text-decoration: none; padding: 13px 0; border-bottom: 1px solid var(--border); }
+    .gaveta nav a:last-child { border-bottom: 0; }
+    .gaveta nav a:first-child { color: var(--ambar); }
+  }
+  @media (max-width: 640px) {
+    .in { width: calc(100% - 32px); }
+    .capa .chamadas { width: 100%; }
+    .vitrine .legenda { max-width: none; }
+    .vitrine > .fone { bottom: 40px; }
   }
 }
