@@ -73,9 +73,9 @@ Limites: aluno matriculado para o ano seguinte antes da data de fim também é a
 - Pacote LGPD: ciência registrada, registros de acesso por 6 meses, bases, guarda e mapa de dados.
 - `docs/lgpd/incidentes.md`.
 
-### Promessas que o sistema ainda não cumpre (nada foi alterado; a usuária decide)
+### Promessas que o sistema não cumpria (textos corrigidos em 22/12/2026)
 
-| Onde | Promessa | Situação |
+| Onde | O que dizia | Situação real |
 |---|---|---|
 | Tela de login e telas de acesso | "A frota do município em dia com o TCE-CE" | Nenhum arquivo foi testado no PGI |
 | `SECURITY.md` 08 | "Backup diário, com teste de restauração periódico" | O plano gratuito não tem backup; o ensaio roda só no banco descartável do CI |

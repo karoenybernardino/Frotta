@@ -13,7 +13,7 @@ Tudo o que é novo está marcado com **[novo]**. A fase sugerida de cada item no
 - Novos módulos: RF12 Segurança e auditoria, RF13 Tanque próprio de combustível, RF14 Apoio à contratação e portabilidade, RF15 Transporte escolar, RF16 Transporte de pacientes (TFD), RF17 Portal da Transparência.
 - Novos módulos da análise de concorrentes (decisão de 02/12/2026, ver `docs/escopo-frotta.md`): RF18 Outras despesas do veículo, RF19 Estoque de peças, RF20 Defesa em auditoria e pedidos da LAI, RF21 API pública, RF22 Treinamento.
 - Horímetro para máquinas pesadas em RF01, RF07 e RF08.
-- App do motorista funcionando sem internet (RF06).
+- App do motorista funcionando sem internet (RF06). **Situação em 22/12/2026: só em parte** (ocorrências e posições ficam em fila); ainda não há foto.
 - QR Code de uso único no abastecimento, com GPS e três provas (RF07).
 - Reserva e agenda de veículos (RF06); score de motorista (RF11).
 - Novas regras: preço acima da média da ANP, consumo por hora fora da faixa, abastecimento longe do posto ou fora do município.
@@ -138,7 +138,7 @@ São 23 módulos (11 do PDF + 12 novos). Entre parênteses, a tabela do SIM que 
 - Cotas de consumo por veículo ou por secretaria.
 - Conferência da nota fiscal do posto contra os comprovantes do período pelo fiscal, antes da liquidação.
 - **[novo]** A requisição por autorização gera um QR Code. O posto lê o QR pelo portal e confirma o abastecimento, sem cartão e sem papel. O QR vale para uma única operação e não pode ser reutilizado. O motorista só gera o QR depois de entrar com seu login.
-- **[novo]** Três provas por abastecimento no app: foto do hodômetro, foto da bomba e localização (GPS). O GPS é lido só no momento do abastecimento, não há rastreamento contínuo do veículo (LGPD). O sistema compara a localização com o endereço do posto cadastrado e alerta se estiver longe.
+- **[novo]** Três provas por abastecimento no app: foto do hodômetro, foto da bomba e localização (GPS). No posto, o GPS é lido uma vez; durante a viagem, a posição é gravada a cada 20 segundos, no máximo, e apagada em 90 dias (decisão 0008). As fotos ainda não existem. O sistema compara a localização com o endereço do posto cadastrado e alerta se estiver longe.
 - **[novo]** Selo de evidência em cada abastecimento: mostra quais provas ele tem (QR, GPS, foto do hodômetro, foto da bomba, nota fiscal). Combina com o selo "conferido" da marca.
 - **[novo]** Empenho vinculado ao abastecimento (opcional), para o relatório de gasto por empenho e por posto.
 - **[novo]** Máquinas registram o horímetro no abastecimento; o consumo é calculado em litros por hora. Consumo mostrado em km/l e em L/100 km.

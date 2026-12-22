@@ -11,7 +11,7 @@ O FROTTA guarda dados de prefeituras e de servidores (CPF, CNH) e prova quem lan
 
 ## 02 Autenticação
 
-- Login com **código de acesso** e senha (decisão de 11/12/2026). O código tem 3 letras da entidade e 4 números sorteados (ex.: SVE-4821), é gerado pelo sistema, único, não muda e não é reaproveitado. CPF e e-mail não servem para entrar; o e-mail é usado no convite e na recuperação (senha, ou o próprio código para quem esqueceu). A resposta na tela é a mesma exista ou não o cadastro. O código não é segredo: quem protege é a senha, o bloqueio e o segundo fator. Segundo fator (código no celular) obrigatório para gestor geral, administrador, controle interno e equipe FROTTA; opcional para os demais.
+- Login com **código de acesso** e senha (decisão de 11/12/2026). O código tem 3 letras da entidade e 4 números sorteados (ex.: SVE-4821), é gerado pelo sistema, único, não muda e não é reaproveitado. CPF e e-mail não servem para entrar; ainda não há envio de e-mail: quem esqueceu o código ou a senha fala com o administrador da entidade, que informa o código e gera uma senha provisória. A resposta na tela é a mesma exista ou não o cadastro. O código não é segredo: quem protege é a senha, o bloqueio e o segundo fator. Segundo fator (código no celular) obrigatório para gestor geral, administrador, controle interno e equipe FROTTA; opcional para os demais.
 - Bloqueio temporário após tentativas erradas. Recuperação de senha por canal verificado.
 - Sessões com expiração. O app do motorista guarda a sessão de forma segura no aparelho.
 
@@ -55,7 +55,7 @@ O FROTTA guarda dados de prefeituras e de servidores (CPF, CNH) e prova quem lan
 
 ## 08 Cópia de segurança e continuidade
 
-- Backup diário, com **teste de restauração** periódico.
+- **Hoje não há backup diário:** o plano gratuito não oferece. Antes do piloto, contratar plano com backup diário e ensaiar a restauração nele. Por enquanto o ensaio de restauração roda só no banco descartável do CI.
 - Plano de resposta a incidente e aviso ao cliente e à ANPD quando a lei exigir.
 
 ## 09 Portabilidade

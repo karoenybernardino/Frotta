@@ -10,7 +10,7 @@ export default function LayoutAcesso({ children }: { children: ReactNode }) {
         <img src="/marca/frotta-logo-negativo.svg" alt="FROTTA" width={520} height={92} className="w-60 min-[901px]:w-full [[data-tema=claro]_&]:hidden" />
         <img src="/marca/frotta-logo.svg" alt="FROTTA" width={520} height={92} className="hidden w-60 min-[901px]:w-full [[data-tema=claro]_&]:block" />
         <p className="mt-5 max-w-[26ch] font-titulo text-lg leading-[26px] font-semibold min-[901px]:mt-9 min-[901px]:text-2xl min-[901px]:leading-8">
-          A frota do município em dia com o TCE-CE, do abastecimento ao fechamento do mês.
+          A frota do município organizada para o TCE-CE, do abastecimento ao fechamento do mês.
         </p>
         <div className="mt-6">
           <LinkAcessibilidade />
