@@ -30,7 +30,7 @@ test("com localStorage bloqueado a página abre no escuro, sem quebrar", async (
   page.on("pageerror", (e) => erros.push(e.message));
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-tema", "escuro");
-  await expect(page.getByRole("heading", { level: 1, name: "FROTTA" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /pronta para o TCE-CE/ })).toBeVisible();
   expect(erros).toEqual([]);
 });
 
