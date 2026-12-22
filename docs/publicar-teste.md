@@ -47,3 +47,14 @@ node --env-file=.env.local scripts/primeiro-admin-equipe.mts "Seu nome"
 
 3. Entre em `/equipe/entrar` no endereço da Vercel, com o código e a senha que aparecerem. Troque a senha, ative o segundo fator, cadastre uma entidade fictícia em **Clientes**.
 4. Apague o `.env.local`.
+
+## 5. Demonstração (só com dados fictícios)
+
+1. Depois do merge (o CI aplica a migration da demonstração), com o `.env.local` do passo 4, rode:
+
+```powershell
+node --env-file=.env.local scripts/criar-demonstracao.mts
+```
+
+2. Na Vercel, em Environment Variables (Production), cadastre `FROTTA_DEMO` com o valor `1` e faça **Redeploy**.
+3. A demonstração fica em `/demo`. Não ligue onde houver dado real.

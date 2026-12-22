@@ -26,6 +26,11 @@ export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
       <Link href="/recuperar" className="text-[13px] text-accent-text underline underline-offset-4">
         Esqueci o código ou a senha
       </Link>
+      {process.env.FROTTA_DEMO === "1" && (
+        <Link href="/demo" className="text-[13px] text-accent-text underline underline-offset-4">
+          Ver a demonstração, sem senha
+        </Link>
+      )}
       <Link href="/privacidade" className="text-[13px] text-accent-text underline underline-offset-4">
         Política de privacidade
       </Link>
