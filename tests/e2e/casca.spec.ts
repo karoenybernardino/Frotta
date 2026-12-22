@@ -86,5 +86,5 @@ test("Sair leva a uma página que existe", async ({ page }) => {
   await page.goto("/demonstracao");
   await botaoConta(page).click();
   await page.getByRole("link", { name: "Sair" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "FROTTA" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /pronta para o TCE-CE/ })).toBeVisible();
 });
