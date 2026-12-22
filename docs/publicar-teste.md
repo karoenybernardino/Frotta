@@ -50,7 +50,7 @@ node --env-file=.env.local scripts/primeiro-admin-equipe.mts "Seu nome"
 
 ## 5. Demonstração (só com dados fictícios)
 
-1. Com o `.env.local` do passo 4, rode:
+1. Depois do merge (o CI aplica a migration da demonstração), com o `.env.local` do passo 4, rode:
 
 ```powershell
 node --env-file=.env.local scripts/criar-demonstracao.mts
