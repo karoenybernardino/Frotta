@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { criarEntidade, entrar, semBanco, semViolacoes } from "./apoio";
+import { criarEntidade, entrar, semBanco, semViolacoes, tecladoEZoom } from "./apoio";
 
 test.describe("portal da transparência", () => {
   test.skip(semBanco, "sem Supabase local nesta máquina");
@@ -24,6 +24,7 @@ test.describe("portal da transparência", () => {
       await page.goto(base + rota);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(titulo!);
       await semViolacoes(page);
+      await tecladoEZoom(page);
       await expect(page.getByRole("link", { name: "PNCP" }).first()).toHaveAttribute("href", "https://pncp.gov.br");
     }
     await page.getByRole("link", { name: "Acessibilidade" }).click();

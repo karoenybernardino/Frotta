@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { aviso, criarEntidade, criarMaquina, entrar, semBanco, semViolacoes } from "./apoio";
+import { aviso, criarEntidade, criarMaquina, entrar, semBanco, semViolacoes, tecladoEZoom } from "./apoio";
 
 test.describe("frota ao vivo e presença no posto", () => {
   test.skip(semBanco, "sem Supabase local nesta máquina");
@@ -59,6 +59,7 @@ test.describe("frota ao vivo e presença no posto", () => {
     await motorista.getByRole("button", { name: "Estou no posto" }).click();
     await expect(aviso(motorista, "você está no posto")).toBeVisible();
     await semViolacoes(motorista);
+    await tecladoEZoom(motorista);
     // Volta a /m para o envio da posição rodar.
     await motorista.goto("/m");
 
