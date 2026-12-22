@@ -35,7 +35,9 @@ O FROTTA guarda dados de prefeituras e de servidores (CPF, CNH) e prova quem lan
 - CPF e CNH mascarados para quem não precisa ver. Registro de quem consultou dado pessoal.
 - Portal público e API: sem dados pessoais de condutores.
 - Transporte escolar: só os dados do aluno que forem necessários.
-- **GPS no abastecimento:** coleta pontual, só no momento do abastecimento. Sem rastreamento contínuo. Deve constar na política de privacidade do app e passar pela revisão de LGPD antes do piloto.
+- **Localização do motorista:** Há duas coletas: no posto, uma leitura única que não é guardada como posição; na viagem, entre a saída e o retorno, a posição é gravada a cada 20 segundos, no máximo, e apagada em 90 dias (decisão 0008). Consta na política de privacidade (`/privacidade`); falta a revisão de LGPD antes do piloto.
+- **Registros de acesso:** quem entrou, quando e de qual IP, por no mínimo 6 meses (Marco Civil, art. 15). Ficam na trilha, que ninguém altera nem apaga.
+- **Incidentes:** passo a passo em `docs/lgpd/incidentes.md`.
 - Atendimento a pedido do titular e política de privacidade publicada.
 
 ## 06 Segredos e configuração

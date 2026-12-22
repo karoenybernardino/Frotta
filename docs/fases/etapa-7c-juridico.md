@@ -7,8 +7,8 @@ Origem: revisão feita por IA em 22/12/2026, sem assinatura de advogado. Um PR p
 | A | Posição do motorista | no `main` (PR 53) |
 | B | Pacientes e alunos | no `main` (PR 54) |
 | C | Política de privacidade | no `main` (PR 55) |
-| D | Ajustes (portal, assinatura, nota, titular, recurso LAI, acessibilidade, acessos) | neste PR |
-| E | Documentos | a fazer |
+| D | Ajustes (portal, assinatura, nota, titular, recurso LAI, acessibilidade, acessos) | no `main` (PR 56) |
+| E | Documentos | neste PR |
 
 O site público e o gerador (antes chamados de 7c no plano) continuam pendentes e passam para depois destas correções.
 
@@ -66,6 +66,24 @@ Limites: aluno matriculado para o ano seguinte antes da data de fim também é a
 - O texto omite dados que o sistema guarda: nomes de passageiros e de quem recebe no destino, CPF do usuário do sistema.
 - "Supabase em São Paulo" é o plano; conferir o projeto de produção.
 - "O celular da entidade" é regra da prefeitura; o sistema não confere de quem é o aparelho.
+
+## Parte E
+
+- `SECURITY.md`, pacote LGPD e RIPD do GPS agora dizem que há posição gravada na viagem.
+- Pacote LGPD: ciência registrada, registros de acesso por 6 meses, bases, guarda e mapa de dados.
+- `docs/lgpd/incidentes.md`.
+
+### Promessas que o sistema ainda não cumpre (nada foi alterado; a usuária decide)
+
+| Onde | Promessa | Situação |
+|---|---|---|
+| Tela de login e telas de acesso | "A frota do município em dia com o TCE-CE" | Nenhum arquivo foi testado no PGI |
+| `SECURITY.md` 08 | "Backup diário, com teste de restauração periódico" | O plano gratuito não tem backup; o ensaio roda só no banco descartável do CI |
+| `SECURITY.md` 02 | "Recuperação de senha por canal verificado"; e-mail usado em convite e recuperação | Não há e-mail: o administrador gera senha provisória |
+| `docs/requisitos.md` RF06 e `PRD.md` | App sem internet que guarda registros e fotos; três provas no abastecimento | Fila sem sinal só em parte; não há foto |
+| `docs/requisitos.md` (GPS) | "não há rastreamento" | Há posição na viagem |
+| `ARCHITECTURE.md` | App Expo; GPS só no abastecimento | É PWA; há posição na viagem |
+| `docs/mapa-de-telas.md` T07 | Treinamento com certificado | Só perguntas e respostas |
 
 ## Parte D
 

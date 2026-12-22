@@ -1,6 +1,6 @@
 # Pacote LGPD (rascunho técnico)
 
-02/12/2026. Este é um rascunho técnico para o advogado revisar. **Nada aqui é parecer jurídico.** Bases legais, prazos de retenção e redação de contrato precisam de revisão **antes do piloto**, porque o piloto já usa dado real.
+02/12/2026, atualizado em 22/12/2026. Este é um rascunho técnico para o advogado revisar. **Nada aqui é parecer jurídico.** Bases legais, prazos de retenção e redação de contrato precisam de revisão **antes do piloto**, porque o piloto já usa dado real.
 
 Fontes no projeto: `docs/requisitos.md` (RF12, perfis), `SECURITY.md`, `docs/plano-de-desenvolvimento.md`.
 
@@ -11,8 +11,8 @@ Fontes no projeto: `docs/requisitos.md` (RF12, perfis), `SECURITY.md`, `docs/pla
 | Prefeitura ou Câmara (cliente) | **Controladora** dos dados da sua frota e dos seus servidores |
 | FROTTA | **Operadora**: trata os dados em nome da controladora, conforme o contrato |
 | Fornecedores técnicos (Supabase, Vercel etc.) | **Suboperadores** do FROTTA (seção 6) |
-| Encarregado de dados (DPO) do FROTTA | A definir. Contato publicado no `SECURITY.md` e no site |
-| Encarregado da prefeitura | Recebe os pedidos de titulares e fala com a ANPD |
+| Encarregado de dados (DPO) do FROTTA | A definir. O e-mail de privacidade sai na política quando for configurado |
+| Encarregado da prefeitura | Recebe os pedidos de titulares e fala com a ANPD. O administrador cadastra; o contato é público em `/privacidade/{cnpj}` |
 
 ## 2. Mapa de dados
 
@@ -33,7 +33,12 @@ Dados pessoais que o sistema trata, para quê, e quem vê.
 | Nome, CPF, e-mail, telefone e portaria do responsável pelo envio | Prefeito ou Presidente | Dados da entidade | Exigência do SIM e do envio | Administrador, controle interno | Fora da trilha de auditoria (só quem mudou e quando) |
 | Arquivos anexados (portaria, ofício de referência, timbrado) | Pode citar servidores | Anexos | Comprovar o cadastro | Administrador e controle interno; brasão e timbrado, a entidade toda | Armazenamento privado (decisão 0004). Nada é apagado: remover marca o anexo |
 | E-mail e telefone | Usuário | Cadastro, alertas | Login e avisos | 2 | WhatsApp só se o município ativar |
-| Localização do abastecimento (GPS) | Motorista | Abastecimento (etapa 8c) | Provar que o veículo estava no posto | Gestor, fiscal, controle interno | Coleta **pontual**; sem rastreamento contínuo |
+| Localização do abastecimento (GPS) | Motorista | Abastecimento (etapa 8c) | Provar que o veículo estava no posto | Gestor, fiscal, controle interno | Leitura única; guarda só distância, precisão e resultado. Acontece mesmo sem viagem aberta |
+| Posição, velocidade e direção na viagem | Motorista | Frota ao vivo (decisão 0008) | Saber onde está o veículo em serviço e conferir km | Gestor, controle interno, responsável da secretaria | A cada 20 segundos, no máximo, só entre a saída e o retorno; apagada em 90 dias |
+| Nome, e-mail e telefone do encarregado | Encarregado | Política de privacidade | Exigência da LGPD (art. 41) | Público | Cadastro do administrador |
+| Usuário, versão, data e hora da ciência | Usuário e motorista | Primeiro acesso e app do motorista | Provar que a informação foi dada | A própria pessoa, administrador e controle interno | É ciência, não consentimento |
+| Pedido de revisão da nota e a resposta | Motorista | Score | Revisão de decisão automatizada (art. 20) | O próprio motorista, gestor e controle interno | Texto fora da trilha |
+| Recurso de pedido de informação | Cidadão | LAI | Decidir o recurso | Gestor e controle interno | Texto fora da trilha |
 | Fotos (hodômetro, bomba, painel) | Pode mostrar pessoas ao fundo | Abastecimento, vistoria | Prova do lançamento | Gestor, fiscal, controle interno | Orientar o motorista a não fotografar pessoas |
 | CPF ou CNPJ de proprietário, locador, cedente | Pessoa física ou empresa | Veículos, locados, cedidos | Exigência do SIM (989 a 991) | Gestor | |
 | IP, aparelho e horário | Usuário | Trilha de auditoria | Segurança e prova | Controle interno, administrador | Retenção mínima de 5 anos |
@@ -56,7 +61,13 @@ Proposta de ponto de partida. A confirmar:
 | Frota, abastecimento e manutenção; envio ao TCE | Cumprimento de obrigação legal ou regulatória e execução de políticas públicas |
 | Trilha de auditoria, controle de acesso | Obrigação legal e legítimo interesse de segurança |
 | Alertas por WhatsApp | A definir; pode exigir consentimento do servidor |
-| GPS no abastecimento | A definir; avaliar finalidade, proporcionalidade e transparência ao motorista |
+| Localização no posto e na viagem | Execução de política pública (art. 7º, III, e art. 23) |
+| Transporte escolar | Arts. 7º, III, e 14 |
+| Paciente em viagem de tratamento | Art. 11, II, b |
+| Pedido de informação e seu recurso | Obrigação legal (art. 7º, II) |
+| Registros de acesso | Art. 7º, II, e art. 46; Marco Civil, art. 15 |
+
+São as bases que a política publicada (`/privacidade`) informa. A ciência registrada não é consentimento.
 
 ## 4. Crianças e saúde (revisão obrigatória antes das etapas 10b e 10c)
 
@@ -113,6 +124,8 @@ Toda entrada nova exige uma decisão em `docs/decisoes/`.
 5. **Registrar** o incidente, a causa e a correção.
 6. Contato de segurança publicado e monitorado.
 
+Detalhe, prazos e modelo de aviso: `docs/lgpd/incidentes.md`.
+
 ## 9. Retenção (proposta, a validar)
 
 | Dado | Prazo proposto |
@@ -121,15 +134,19 @@ Toda entrada nova exige uma decisão em `docs/decisoes/`.
 | Lançamentos de frota e provas | Mínimo de 5 anos (auditorias e fiscalizações) |
 | Fotos de abastecimento e vistoria | Mesmo prazo do lançamento |
 | Conta de usuário desligado | Desativar na hora; manter o registro enquanto houver lançamento dele |
-| Logs técnicos | Prazo curto, sem dado pessoal; definir |
+| Registros de acesso (quem, quando, IP) | Registros de acesso, mínimo de 6 meses; hoje ficam na trilha, sem exclusão |
+| Posição na viagem | 90 dias, apagada por tarefa agendada |
+| Aluno | Até sair da rota ou acabar o ano letivo (a entidade informa a data) |
+| Código do paciente | Até a entrega do mês da viagem na prestação de contas |
+| Logs da hospedagem | A verificar no contrato |
 | Ao fim do contrato | Entrega ao cliente em formato aberto; depois, eliminar na data combinada |
 
 O prazo final depende da tabela de temporalidade do município e do advogado.
 
 ## 10. Política de privacidade e termo de uso
 
-- Aceitos no primeiro acesso, com registro da aceitação (versão, data, usuário).
-- Texto de privacidade do **app do motorista** cita a coleta pontual de GPS e as fotos.
+- Política em `/privacidade` e `/privacidade/{cnpj}`; ciência registrada no primeiro acesso e a cada versão (versão, data, usuário). Termo de uso: não existe ainda.
+- O **app do motorista** mostra o aviso de localização antes da primeira viagem. Fotos ainda não são coletadas.
 - Textos finais: advogado.
 
 ## 11. RIPD (relatório de impacto)
