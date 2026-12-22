@@ -15,3 +15,10 @@ async function ler(cnpj: string, recurso: string, mes?: string): Promise<unknown
 
 export const entidadeDoPortal = cache(async (cnpj: string) => (await ler(cnpj, "entidade")) as Entidade | null);
 export const dadosDoPortal = async <R extends Recurso>(cnpj: string, recurso: R, mes?: string) => (await ler(cnpj, recurso, mes)) as Dados[R] | null;
+
+export const siteOficial = cache(async (cnpj: string) => {
+  const supabase = cnpjValido(cnpj) ? await clienteSessao() : null;
+  if (!supabase) return null;
+  const { data } = await supabase.rpc("portal_site_oficial", { p_cnpj: cnpj });
+  return data as string | null;
+});

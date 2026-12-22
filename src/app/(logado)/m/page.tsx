@@ -4,6 +4,10 @@ import { exigirPapel } from "@/lib/acesso/sessao";
 import { registrarCiencia } from "@/lib/privacidade/acoes";
 import { VERSAO, avisoLocalizacao } from "@/lib/privacidade/politica";
 import { Botao } from "@/ui/Botao";
+import { pedirRevisaoScore } from "@/lib/transparencia/acoes";
+import { Formulario } from "@/ui/Formulario";
+import { Campo } from "@/ui/Campo";
+import { dataHora } from "@/lib/auditoria/auditoria";
 import { somarDias } from "@/lib/alertas/alertas";
 import { hoje } from "@/lib/entidade/regras";
 import { CRITERIOS, nota, perda, type LinhaScore } from "@/lib/score/score";
@@ -20,12 +24,13 @@ export default async function Hoje() {
   const pessoa = await exigirPapel("motorista");
   const supabase = (await clienteSessao())!;
   const dia = hoje();
-  const [viagem, agenda, cadastro, score, entidade, dono, ciente] = await Promise.all([supabase.rpc("minha_viagem"), supabase.rpc("minha_agenda"), supabase.rpc("meu_cadastro"), supabase.rpc("score_motoristas", { p_de: somarDias(dia, -90), p_ate: dia }),
+  const [viagem, agenda, cadastro, score, entidade, dono, ciente, revisoes] = await Promise.all([supabase.rpc("minha_viagem"), supabase.rpc("minha_agenda"), supabase.rpc("meu_cadastro"), supabase.rpc("score_motoristas", { p_de: somarDias(dia, -90), p_ate: dia }),
     supabase.from("entidades").select("nome, cnpj").eq("id", pessoa.entidadeId!).maybeSingle(),
     supabase.from("encarregados").select("email").maybeSingle(),
     supabase.from("ciencias").select("id").eq("usuario_id", pessoa.id).eq("tipo", "localizacao").eq("versao", VERSAO).maybeSingle(),
+    supabase.from("revisoes_score").select("id, motivo, pedida_em, resposta").order("pedida_em", { ascending: false }).limit(3),
   ]);
-  if (viagem.error || agenda.error || cadastro.error || score.error || entidade.error || dono.error || ciente.error) throw new Error("Não foi possível carregar o seu dia.");
+  if (viagem.error || agenda.error || cadastro.error || score.error || entidade.error || dono.error || ciente.error || revisoes.error) throw new Error("Não foi possível carregar o seu dia.");
   const v = (viagem.data ?? [])[0] as { veiculo: string; saida_em: string; odometro_saida: number } | undefined;
   const eu = (cadastro.data ?? [])[0] as { nome: string } | undefined;
   const itens = (agenda.data ?? []) as { id: string; veiculo: string; inicio: string; fim: string; destino: string; passageiros: number }[];
@@ -91,6 +96,21 @@ export default async function Hoje() {
               </li>
             ))}
           </ul>
+          <p className="text-[13px] text-muted">A nota serve para orientar e treinar, não para punir.</p>
+          {revisoes.data.map((r) => (
+            <p key={r.id} className="border-t border-border pt-2 text-[13px] break-words">
+              Seu pedido de {dataHora(r.pedida_em)}: {r.motivo}
+              <span className="block font-semibold">{r.resposta ? `Resposta: ${r.resposta}` : "Esperando resposta."}</span>
+            </p>
+          ))}
+          {revisoes.data.every((r) => r.resposta) && (
+            <details>
+              <summary className="cursor-pointer underline">Pedir revisão</summary>
+              <Formulario acao={pedirRevisaoScore} botao="Enviar pedido" variante="normal">
+                <Campo rotulo="Por que a nota está errada?" name="motivo" required minLength={15} maxLength={500} />
+              </Formulario>
+            </details>
+          )}
         </Painel>
       )}
       <Painel aria-labelledby="m-agenda">

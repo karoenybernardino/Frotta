@@ -1,4 +1,5 @@
 import { empresa, pendencias, secoes, type Entidade } from "@/lib/privacidade/politica";
+import { LinkAcessibilidade } from "@/ui/Acessibilidade";
 import { Painel } from "@/ui/Painel";
 import { SeletorTema } from "@/ui/SeletorTema";
 
@@ -56,6 +57,7 @@ export function Politica({ entidade }: { entidade?: Entidade | null }) {
           {s.titulo !== "Seus direitos" && s.paragrafos?.map((p) => <p key={p}>{p}</p>)}
         </Painel>
       ))}
+      <LinkAcessibilidade cnpj={entidade?.cnpj} />
       <div className="print:hidden">
         <SeletorTema />
       </div>

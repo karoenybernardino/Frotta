@@ -24,22 +24,32 @@ export default async function Assinaturas() {
   const pessoa = await exigirSessao();
   const supabase = (await clienteSessao())!;
   const colunas = "id, documento_id, situacao, prazo, recado, cargo, assinada_em, recusa_motivo, criado_em, assinante_id, pedida_por, documentos(titulo, protocolo, versao, codigo), assinante:usuarios!assinaturas_assinante_id_entidade_id_fkey(nome), pedinte:usuarios!assinaturas_pedida_por_entidade_id_fkey(nome)";
-  const [pendentes, pedidas, documentos, pessoas] = await Promise.all([
+  const [pendentes, pedidas, documentos, pessoas, publico] = await Promise.all([
     supabase.from("assinaturas").select(colunas).eq("assinante_id", pessoa.id).eq("situacao", "pendente").order("criado_em"),
     supabase.from("assinaturas").select(colunas).eq("pedida_por", pessoa.id).order("criado_em", { ascending: false }).limit(50),
     supabase.from("documentos").select("id, titulo, protocolo, versao").not("caminho", "is", null).is("cancelado_em", null).order("criado_em", { ascending: false }).limit(50),
     supabase.from("usuarios").select("id, nome").eq("ativo", true).order("nome"),
+    supabase.from("entidade_publico").select("ato_assinatura_numero").maybeSingle(),
   ]);
-  if (pendentes.error || pedidas.error || documentos.error || pessoas.error) throw new Error("Não foi possível carregar as assinaturas.");
+  if (pendentes.error || pedidas.error || documentos.error || pessoas.error || publico.error) throw new Error("Não foi possível carregar as assinaturas.");
   const nome = (x: unknown) => um(x as { nome: string } | { nome: string }[] | null)?.nome ?? "";
 
   return (
     <>
-      <Cabecalho titulo="Assinaturas" texto="Leia o documento antes de assinar. A assinatura registra nome, cargo, data, hora, IP e um código de conferência.">
+      <Cabecalho titulo="Assinaturas" texto="Leia o documento antes de assinar. É assinatura eletrônica com senha (não é certificado digital) e registra nome, cargo, data, hora, IP e um código de conferência.">
         <Link href="/caixa" className={LINK_NORMAL}>
           Caixa de entrada
         </Link>
       </Cabecalho>
+
+      {pessoa.papeis.includes("administrador") && !publico.data?.ato_assinatura_numero && (
+        <p role="note" className="rounded-[10px] border border-border-forte bg-surface-2 p-3 text-[13px]">
+          Falta cadastrar o ato que aceita a assinatura com senha nesta entidade.{" "}
+          <Link href="/administracao/entidade" className="underline">
+            Cadastrar em Dados da entidade
+          </Link>
+        </p>
+      )}
 
       <Painel aria-labelledby="t-assinar" className="grid gap-4 p-5">
         <h2 id="t-assinar" className="text-lg">
@@ -49,6 +59,11 @@ export default async function Assinaturas() {
           <p className="text-muted">Nada por aqui.</p>
         ) : (
           <>
+            {pessoa.papeis.includes("prefeito") && (
+              <p role="note" className="rounded-[10px] border border-border-forte bg-surface-2 p-3 font-semibold">
+                Esta assinatura é feita com senha. Ato oficial do prefeito ou do presidente da Câmara exige certificado digital ICP-Brasil.
+              </p>
+            )}
             <Formulario acao={assinarSelecionados} botao="Assinar selecionados" variante="destaque">
               <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Documentos para assinar">
                 <table className="tabela">

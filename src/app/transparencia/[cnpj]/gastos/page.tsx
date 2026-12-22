@@ -7,6 +7,7 @@ import { Cabecalho } from "@/ui/Cabecalho";
 import { Campo } from "@/ui/Campo";
 import { Painel } from "@/ui/Painel";
 import { Abas, Baixar, Numeros, Tabela } from "../pecas";
+import { Complementar } from "../Complementar";
 
 type Props = { params: Promise<{ cnpj: string }>; searchParams: Promise<Record<string, string | undefined>> };
 
@@ -39,6 +40,7 @@ export default async function Gastos({ params, searchParams }: Props) {
   return (
     <>
       <Cabecalho titulo="Gastos da frota" texto="Quanto o município gastou com combustível, manutenção e locação." />
+      <Complementar cnpj={cnpj} />
       <Numeros
         itens={[
           [`Total em ${nomeDoMes(mes)}`, reais(total.total)],

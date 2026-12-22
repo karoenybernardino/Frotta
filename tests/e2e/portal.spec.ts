@@ -24,7 +24,12 @@ test.describe("portal da transparência", () => {
       await page.goto(base + rota);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(titulo!);
       await semViolacoes(page);
+      await expect(page.getByRole("link", { name: "PNCP" }).first()).toHaveAttribute("href", "https://pncp.gov.br");
     }
+    await page.getByRole("link", { name: "Acessibilidade" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Acessibilidade");
+    await semViolacoes(page);
+    await page.goto(base + "/informacao");
 
     for (const [formato, comeco] of [["json", "{"], ["csv", ""], ["ods", "PK"], ["pdf", "%PDF"]]) {
       const r = await page.request.get(`${base}/dados/veiculos?formato=${formato}`);

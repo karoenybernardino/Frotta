@@ -6,8 +6,8 @@ import { hoje } from "@/lib/entidade/regras";
 import { br } from "@/lib/frota/comum";
 import { situacaoPrazo } from "@/lib/ocorrencias/ocorrencias";
 import { clienteSessao } from "@/lib/supabase/servidor";
-import { prorrogarPedidoLai, registrarPedidoLai, responderPedidoLai } from "@/lib/transparencia/acoes";
-import { CANAIS, DECISOES, prazoLai } from "@/lib/transparencia/regras";
+import { decidirRecursoLai, prorrogarPedidoLai, registrarPedidoLai, registrarRecursoLai, responderPedidoLai } from "@/lib/transparencia/acoes";
+import { CANAIS, DECISOES, PRAZO_RECORRER, PRAZO_RECURSO, prazoLai } from "@/lib/transparencia/regras";
 import { Cabecalho, LINK_NORMAL } from "@/ui/Cabecalho";
 import { Campo } from "@/ui/Campo";
 import { Escolha } from "@/ui/Escolha";
@@ -20,8 +20,12 @@ export const metadata: Metadata = { title: "Pedidos de acesso à informação ·
 export default async function Lai() {
   await exigirPapel("gestor_geral", "controle_interno");
   const supabase = (await clienteSessao())!;
-  const { data, error } = await supabase.from("pedidos_lai").select("*").order("recebido_em", { ascending: false }).limit(100);
-  if (error) throw new Error("Não foi possível carregar os pedidos.");
+  const [pedidos, recursos] = await Promise.all([
+    supabase.from("pedidos_lai").select("*").order("recebido_em", { ascending: false }).limit(100),
+    supabase.from("recursos_lai").select("*").order("criado_em", { ascending: false }).limit(200),
+  ]);
+  const { data, error } = pedidos;
+  if (error || recursos.error) throw new Error("Não foi possível carregar os pedidos.");
   const dia = hoje();
 
   return (
@@ -61,6 +65,8 @@ export default async function Lai() {
       {data.map((p) => {
         const limite = somarDias(p.recebido_em, prazoLai(!!p.prorrogacao));
         const s = situacaoPrazo(diasEntre(dia, limite));
+        const rec = recursos.data.find((r) => r.pedido_id === p.id);
+        const prazoRec = rec && situacaoPrazo(diasEntre(dia, somarDias(rec.recebido_em, PRAZO_RECURSO)));
         return (
           <Painel key={p.id} aria-label={p.assunto} className="grid gap-3 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -76,7 +82,8 @@ export default async function Lai() {
             {p.prorrogacao && <p className="text-xs">Prorrogado: {p.prorrogacao}</p>}
             {p.decisao ? (
               <p className="break-words">
-                Resposta: {p.resposta} {p.fundamento ? `Fundamento: ${p.fundamento}. Cabe recurso em 10 dias.` : ""}
+                Resposta: {p.resposta} {p.fundamento ? `Fundamento: ${p.fundamento}. ` : ""}
+                {p.recurso_aviso}
               </p>
             ) : (
               <>
@@ -109,6 +116,53 @@ export default async function Lai() {
                   </details>
                 )}
               </>
+            )}
+            {rec ? (
+              <div className="grid gap-2 border-t border-border pt-3">
+                <h3 className="font-semibold">Recurso</h3>
+                {rec.decisao ? <Situacao nivel="ok" texto={DECISOES[rec.decisao as keyof typeof DECISOES]} /> : <Situacao nivel={prazoRec!.nivel} texto={prazoRec!.rotulo} />}
+                <p className="text-xs text-muted">
+                  Ciência em {br(rec.ciencia_em)}, recurso em {br(rec.recebido_em)}
+                  {diasEntre(rec.ciencia_em, rec.recebido_em) > PRAZO_RECORRER ? " (fora do prazo de 10 dias)" : ""}. Autoridade: {rec.autoridade}.
+                </p>
+                <p className="break-words">{rec.texto}</p>
+                {rec.decisao ? (
+                  <p className="break-words">Decisão: {rec.resposta}</p>
+                ) : (
+                  <details>
+                    <summary className="cursor-pointer underline" aria-label={`Decidir o recurso: ${p.assunto}`}>
+                      Decidir o recurso
+                    </summary>
+                    <p className="text-xs text-muted">Quem respondeu ao pedido não pode decidir.</p>
+                    <Formulario acao={decidirRecursoLai} botao="Registrar decisão">
+                      <input type="hidden" name="id" value={rec.id} />
+                      <Escolha rotulo="Decisão do recurso" name="decisao" required>
+                        {Object.entries(DECISOES).map(([k, r]) => (
+                          <option key={k} value={k}>
+                            {r}
+                          </option>
+                        ))}
+                      </Escolha>
+                      <Campo rotulo="Justificativa" name="resposta" required minLength={15} maxLength={2000} />
+                    </Formulario>
+                  </details>
+                )}
+              </div>
+            ) : (
+              p.decisao && (
+                <details>
+                  <summary className="cursor-pointer underline" aria-label={`Registrar recurso: ${p.assunto}`}>
+                    Registrar recurso
+                  </summary>
+                  <Formulario acao={registrarRecursoLai} botao="Registrar recurso" variante="normal">
+                    <input type="hidden" name="id" value={p.id} />
+                    <Campo rotulo="Cidadão soube da resposta em" name="ciencia" type="date" max={dia} required />
+                    <Campo rotulo="Recurso recebido em" name="recebido" type="date" max={dia} defaultValue={dia} required />
+                    <Campo rotulo="Texto do recurso" name="texto" required minLength={15} maxLength={2000} />
+                    <Campo rotulo="Autoridade que decide" name="autoridade" required minLength={3} maxLength={120} />
+                  </Formulario>
+                </details>
+              )
             )}
           </Painel>
         );
