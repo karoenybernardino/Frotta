@@ -205,8 +205,9 @@ export async function tecladoEZoom(page: Page) {
       return { id: el.dataset.tecla, visivel: e.outlineStyle !== "none" || e.boxShadow !== "none", quem: el.outerHTML.slice(0, 120) };
     });
     if (!atual) continue;
+    // Vale a primeira parada no campo: no botão do calendário quem desenha o foco é o navegador, dentro do campo.
+    if (!vistos.has(atual.id) && !atual.visivel) semFoco.push(atual.quem);
     vistos.add(atual.id);
-    if (!atual.visivel) semFoco.push(atual.quem);
   }
   const faltaram = await page.evaluate(
     (ids) => [...document.querySelectorAll<HTMLElement>("[data-tecla]")].filter((el) => !ids.includes(el.dataset.tecla!)).map((el) => el.outerHTML.slice(0, 120)),
