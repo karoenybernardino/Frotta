@@ -148,4 +148,4 @@ jobs:
           BANCO: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           if [ -z "$BANCO" ]; then echo "::notice::Sem SUPABASE_DB_URL: nada a aplicar."; exit 0; fi
-          echo y | supabase db push --remote="$BANCO"
+          supabase db push --remote="$BANCO" --yes
