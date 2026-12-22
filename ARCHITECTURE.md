@@ -88,6 +88,8 @@ Regras:
 
 ## 09 App do motorista: tecnologia (verificado em 02/12/2026)
 
+**Situação em 22/12/2026:** o app do motorista é a própria aplicação web instalável (PWA, decisão 0008), não Expo. Há posição gravada durante a viagem. O que segue é o estudo para um eventual aplicativo nativo.
+
 **Recomendação: Expo (React Native) com TypeScript.** Motivos: mesma linguagem do sistema web, então os esquemas Zod e as regras de validação são reaproveitados; as fontes consultadas tratam o Expo como o caminho padrão do React Native em 2026; a documentação oficial confirma o que o app precisa.
 
 | Necessidade | Situação na documentação do Expo |
