@@ -1,5 +1,5 @@
-/* Site público (S01). Gerado a partir de docs/telas/s01-site.html; tudo fica dentro de .site. */
-html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
+/* Site público (S01). Baseado em docs/telas/s01-site.html; tudo fica dentro de .site. */
+html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 150px; }
 @media (prefers-reduced-motion: reduce) { html:has(.site) { scroll-behavior: auto; } }
 .site {
   font-size: 16px; line-height: 26px; overflow-x: clip;
@@ -21,16 +21,19 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .sec{padding:clamp(52px,6vw,80px) 0}
   h2+p{margin-top:20px}
   
-  .topo-s{position:sticky;top:0;z-index:20;background:#001B2B;border-bottom:1px solid #12344A}
-  .topo-s .in{display:flex;align-items:center;gap:28px;min-height:72px}
-  .topo-s img{width:118px;display:block}
-  .topo-s nav{display:flex;gap:26px;margin-left:auto}
-  .topo-s nav a{color:var(--text-muted);font-size:14px;text-decoration:none;padding:10px 0}
-  .topo-s nav a:hover{color:#fff}
-  .acoes{display:flex;align-items:center;gap:10px}
-  .acoes .bt{min-height:40px;padding:0 16px;font-size:13px}
+  --topo: 100px;
+  .topo-s{position:sticky;top:0;z-index:20;height:var(--topo);padding-top:16px}
+  .topo-s .in{display:flex;align-items:center;gap:28px;min-height:72px;padding:0 14px 0 32px;border:1px solid #2A4B60;border-radius:999px;background:rgba(0,27,43,.78);backdrop-filter:blur(14px);box-shadow:0 18px 40px -24px rgba(0,0,0,.8)}
+  .topo-s img{width:112px;display:block}
+  .topo-s nav{display:flex;gap:28px;margin-inline:auto}
+  .topo-s nav a{color:var(--text);font-size:14px;text-decoration:none;padding:10px 0}
+  .topo-s nav a:hover,.topo-s nav a:first-child{color:var(--ambar)}
+  .acoes{display:flex;align-items:center;gap:8px}
+  .acoes .entrar{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;color:var(--text);font-size:14px;text-decoration:none}
+  .acoes .entrar:hover{color:var(--ambar)}
+  .acoes .bt{min-height:44px;padding:0 24px;font-size:14px;border-radius:999px;font-weight:600}
   @media(max-width:520px){.topo-s .demo{display:none}}
-  
+
   .capa{position:relative;padding:clamp(40px,5vw,72px) 0;background:radial-gradient(70% 55% at 6% 0%,#0F5470,transparent 70%),radial-gradient(55% 40% at 78% 100%,rgba(242,169,59,.28),transparent 72%),#00111C}
   .capa .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px 56px;align-items:center}
   .capa .lead{margin-top:20px;font-size:16px;line-height:1.65}
@@ -137,9 +140,12 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .rodape img{width:130px}.rodape p{margin-top:14px;color:var(--text-muted);font-size:13px;line-height:21px}
   .rodape ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.rodape a{color:var(--text-muted);text-decoration:none}.rodape a:hover{color:#fff}
   @media(max-width:700px){.rodape .in{grid-template-columns:minmax(0,1fr)}}
+  /* O menu flutua sobre a capa. */
+  .capa { margin-top: calc(-1 * var(--topo)); padding-top: calc(var(--topo) + clamp(32px, 4vw, 56px)); }
   @media (max-width: 1080px) {
-    .topo-s .in { flex-wrap: wrap; row-gap: 0; }
+    --topo: 140px;
+    .topo-s .in { flex-wrap: wrap; row-gap: 0; padding: 0 14px 0 20px; border-radius: 26px; }
     .acoes { margin-left: auto; }
-    .topo-s nav { order: 3; width: 100%; margin: 0; overflow-x: auto; white-space: nowrap; }
+    .topo-s nav { order: 3; width: 100%; margin: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
   }
 }

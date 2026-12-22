@@ -120,10 +120,11 @@ export default function Pagina() {
         <div className="in">
           <a href="#topo" aria-label="FROTTA, voltar ao começo">{logo}</a>
           <nav aria-label="Seções">
+            <a href="#topo">Início</a>
             {SECOES.map(([id, rotulo]) => <a key={id} href={`#${id}`}>{rotulo}</a>)}
           </nav>
           <div className="acoes">
-            <a className="bt" href="/entrar">Entrar</a>
+            <a className="entrar" href="/entrar"><Icone nome="entrar" className="size-4" />Entrar</a>
             {temContato && <a className="bt des demo" href="#contato">Pedir demonstração</a>}
           </div>
         </div>
