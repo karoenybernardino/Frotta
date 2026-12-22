@@ -72,6 +72,12 @@ select throws_ok($$select public.enviar_posicao(public.tst_id('aa'), -3.73, -38.
 select public.tst_entrar('a7');
 select throws_ok($$select public.enviar_posicao(public.tst_id('aa'), 95, -38.52, 5, 0, 0, now())$$, 'P0001', 'A posição do aparelho não é válida.', 'latitude fora da faixa');
 select throws_ok($$select public.enviar_posicao(public.tst_id('aa'), -3.73, -38.52, 5, 0, 0, now() - interval '2 hours')$$, 'P0001', null, 'posição velha demais');
+-- Saída há 2 horas: para provar a trava da saída, puxa a viagem para 10 minutos atrás.
+reset role;
+update public.viagens set saida_em = now() - interval '10 minutes' where id = public.tst_id('e5');
+set local role authenticated;
+select public.tst_entrar('a7');
+select throws_ok($$select public.enviar_posicao(public.tst_id('ac'), -3.73, -38.52, 5, 0, 0, now() - interval '11 minutes')$$, 'P0001', 'A posição é anterior à saída desta viagem.', 'posição anterior à saída é recusada');
 select lives_ok($$select public.enviar_posicao(public.tst_id('a1'), -3.7300, -38.52, 5, 20, 90, now() - interval '1 minute')$$, 'envia a primeira posição');
 select lives_ok($$select public.enviar_posicao(public.tst_id('a2'), -3.7291, -38.52, 5, 30, 90, now())$$, 'envia a segunda');
 select lives_ok($$select public.enviar_posicao(public.tst_id('a2'), -3.7291, -38.52, 5, 30, 90, now())$$, 'reenviar a mesma chave não dá erro');
@@ -110,9 +116,25 @@ reset role;
 -- Descarte depois de 90 dias.
 reset role;
 insert into public.posicoes (entidade_id, viagem_id, veiculo_id, condutor_id, latitude, longitude, registrada_em, chave)
-values (public.tst_id('0a'), public.tst_id('e5'), public.tst_id('c1'), public.tst_id('c7'), -3.7, -38.5, now() - interval '91 days', public.tst_id('a3'));
+values (public.tst_id('0a'), public.tst_id('e5'), public.tst_id('c1'), public.tst_id('c7'), -3.7, -38.5, now() - interval '91 days', public.tst_id('a3')),
+  (public.tst_id('0a'), public.tst_id('e5'), public.tst_id('c1'), public.tst_id('c7'), -3.7, -38.5, now() - interval '89 days', public.tst_id('a5'));
 select is(public.descartar_posicoes_antigas(), 1, 'descarta só a de mais de 90 dias');
-select is((select count(*)::integer from public.posicoes), 3, 'as recentes ficam');
+select is((select count(*)::integer from public.posicoes), 4, 'as recentes ficam, inclusive a de 89 dias');
+select results_eq($$select apagadas, ok from public.limpezas_posicoes where executada_em = now()$$, $$values (1, true)$$, 'a execução fica registrada');
+
+select table_privs_are('public', 'limpezas_posicoes', 'authenticated', array['SELECT'], 'limpezas: só leitura');
+select table_privs_are('public', 'limpezas_posicoes', 'anon', array[]::text[], 'limpezas: anon sem privilégio');
+set local role authenticated;
+select public.tst_entrar('a2');
+select is((select count(*)::integer from public.limpezas_posicoes), 0, 'gestor de entidade não vê as execuções');
+reset role;
+insert into auth.users (id, email) values (public.tst_id('e9'), 'e9@exemplo.test');
+insert into auth.sessions (id, user_id) values (public.tst_id('e9'), public.tst_id('e9'));
+insert into public.equipe (usuario_id, codigo_acesso, nome, papel, troca_senha_obrigatoria) values (public.tst_id('e9'), 'FRT-0099', 'Equipe Fictícia', 'suporte', false);
+set local role authenticated;
+select public.tst_entrar('e9');
+select ok((select count(*) from public.limpezas_posicoes) >= 1, 'a equipe FROTTA vê');
+reset role;
 
 select * from finish();
 rollback;

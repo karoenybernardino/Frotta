@@ -4,6 +4,7 @@ import { entrar } from "@/lib/acesso/acoes";
 import { Campo } from "@/ui/Campo";
 import { CampoSenha } from "@/ui/CampoSenha";
 import { Formulario } from "@/ui/Formulario";
+import { LimparFilas } from "@/ui/LimparFilas";
 
 export const metadata: Metadata = { title: "Entrar · FROTTA" };
 
@@ -11,6 +12,7 @@ export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
   const { motivo } = await searchParams;
   return (
     <div className="grid gap-5">
+      <LimparFilas />
       <h1 className="text-2xl leading-8">Entrar</h1>
       {motivo === "inatividade" && (
         <p role="status" className="text-[13px] text-muted">
