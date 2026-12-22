@@ -18,6 +18,7 @@ export const PAPEIS = {
 
 export type Papel = keyof typeof PAPEIS;
 
+// O fiscal escolhe: com unidade vê só a dela; sem unidade lê a entidade toda.
 // Estes perfis valem para a entidade toda (posto e oficina são de fora e ligam a um fornecedor); os outros pedem uma unidade.
 const PAPEIS_GERAIS: Papel[] = ["administrador", "gestor_geral", "controle_interno", "posto", "oficina", "prefeito"];
 
@@ -29,9 +30,9 @@ const perfil = {
 };
 
 type Perfil = { papel: Papel; unidade: string };
-const comUnidade = (d: Perfil) => PAPEIS_GERAIS.includes(d.papel) || d.unidade !== "";
+const comUnidade = (d: Perfil) => PAPEIS_GERAIS.includes(d.papel) || d.papel === "fiscal_contrato" || d.unidade !== "";
 const FALTA_UNIDADE = { message: "Este perfil precisa de uma unidade.", path: ["unidade"] };
-const ajustar = <T extends Perfil>(d: T) => ({ ...d, unidade: PAPEIS_GERAIS.includes(d.papel) ? null : d.unidade });
+const ajustar = <T extends Perfil>(d: T) => ({ ...d, unidade: PAPEIS_GERAIS.includes(d.papel) ? null : d.unidade || null });
 
 export const esquemaUsuario = z
   .object({

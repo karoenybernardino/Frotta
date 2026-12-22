@@ -120,7 +120,7 @@ select throws_ok($$insert into public.vinculos (entidade_id, usuario_id, unidade
   values (public.tst_id('0a'), public.tst_id('a2'), public.tst_id('d3'), 'fiscal_contrato')$$,
   '23503', null, 'vínculo não aponta para unidade de outra entidade');
 select throws_ok($$insert into public.vinculos (entidade_id, usuario_id, unidade_id, papel)
-  values (public.tst_id('0a'), public.tst_id('a2'), null, 'fiscal_contrato')$$,
+  values (public.tst_id('0a'), public.tst_id('a2'), null, 'responsavel_transporte')$$,
   '23514', null, 'papel de unidade exige unidade');
 
 -- Modelo de tabela de lançamento de módulo opcional.

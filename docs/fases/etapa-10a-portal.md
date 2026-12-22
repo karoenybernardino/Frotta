@@ -13,7 +13,7 @@ Base: `docs/requisitos.md` (RF17), quadros `w01`, `w02`, `w05`, `w06`. O liga e 
 
 ## Diferenças para os quadros (o sistema não tem o dado)
 
-- W05: sem valor contratado, empenhado, pago, licitação, objeto e fiscal. Mostra o executado (lançado na vigência).
+- W05: sem valor contratado, empenhado, pago, licitação, objeto e fiscal. Mostra o executado (lançado na vigência). Decisão da usuária em 22/12/2026: fica só o executado.
 - W02: abastecimento e manutenção sem número de nota fiscal; locação sem empenho e nota.
 - W06: atendimento é o rodapé do timbrado; não há cadastro de horário e telefone da ouvidoria.
 - Ficha do veículo e downloads são arquivos; não há a janela de pré-visualização.
