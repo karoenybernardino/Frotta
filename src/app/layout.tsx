@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Barlow, Sora } from "next/font/google";
 import { headers } from "next/headers";
+import { Suspense } from "react";
 import { scriptTema } from "@/lib/tema";
+import { Carregando } from "@/ui/Carregando";
 import { ManterTema } from "@/ui/SeletorTema";
 import "./globals.css";
 
@@ -24,6 +26,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <ManterTema />
         {children}
+        <Suspense>
+          <Carregando />
+        </Suspense>
       </body>
     </html>
   );

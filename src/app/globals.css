@@ -75,3 +75,16 @@ h1, h2 { font-family: var(--font-titulo); font-weight: 600; }
   & :is(th, td):first-child { padding-left: 20px; }
   & :is(th, td):last-child { padding-right: 20px; }
 }
+
+/* Carregamento e movimento (DESIGN_SYSTEM.md, 11). Sem animação, a gota aparece pronta. */
+.carregando { position: fixed; inset: 0; z-index: 50; pointer-events: none; display: grid; place-content: center; justify-items: center; gap: 12px; background: var(--veu); color: #FFFFFF; }
+@media (prefers-reduced-motion: no-preference) {
+  .carregando path { stroke-dasharray: 1; animation: desenhar 1.4s ease-in-out infinite; }
+  .carregando .sinal { animation-name: conferir; }
+  @keyframes desenhar { 0% { stroke-dashoffset: 1; } 55%, 100% { stroke-dashoffset: 0; } }
+  @keyframes conferir { 0%, 45% { stroke-dashoffset: 1; opacity: 0; } 75%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+  /* backwards: depois de entrar não sobra transform, que prenderia elementos fixos. */
+  .entra { animation: entrar .24s ease-out backwards; }
+  @keyframes entrar { from { transform: translateY(8px); } }
+  :is(button, .bt, [role="button"]):not(:disabled):active { transform: scale(.97); }
+}

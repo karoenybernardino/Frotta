@@ -136,10 +136,55 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
   .contato{background:radial-gradient(60% 70% at 0% 100%,rgba(242,169,59,.2),transparent 70%),radial-gradient(70% 70% at 100% 0%,#0F5470,transparent 70%),#00111C}
   .caixa{padding:clamp(20px,3vw,34px);border:1px solid var(--border);border-radius:16px;background:var(--surface)}
   .rodape{background:#001B2B;border-top:1px solid #12344A;padding:48px 0 32px;font-size:14px}
-  .rodape .in{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:32px}
+  .rodape .in{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1.3fr));gap:32px}
   .rodape img{width:130px}.rodape p{margin-top:14px;color:var(--text-muted);font-size:13px;line-height:21px}
+  .rodape h2{font:600 15px/22px var(--font-sora),sans-serif;margin-bottom:14px}
+  .rodape li button{padding:0;border:0;background:none;color:var(--text-muted);font:inherit;cursor:pointer}.rodape li button:hover{color:#fff}
+  .rodape .direitos{grid-column:1/-1;margin:0;padding-top:20px;border-top:1px solid var(--border)}
   .rodape ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.rodape a{color:var(--text-muted);text-decoration:none}.rodape a:hover{color:#fff}
-  @media(max-width:700px){.rodape .in{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:900px){.rodape .in{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:520px){.rodape .in{grid-template-columns:minmax(0,1fr)}}
+  .cookies{inset:auto 16px 16px auto;width:min(380px,100% - 32px);margin:0;padding:22px;border:1px solid var(--border-forte);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:0 24px 48px -20px rgba(0,0,0,.8)}
+  .cookies h2{font-size:17px;color:var(--text)}.cookies p{margin-top:8px}.cookies dt{margin-top:14px;font-weight:600;font-size:14px}.cookies dd{margin:2px 0 0;font-size:13px;line-height:20px;color:var(--text-muted)}.cookies .bt{margin-top:18px;width:100%;cursor:pointer}
+
+  /* Blog e termos */
+  .texto{max-width:860px;padding:48px 0 72px;display:grid;gap:16px}
+  .texto h1{font-size:clamp(32px,4vw,46px);max-width:22ch}.texto h2{font-size:22px;line-height:28px;max-width:none}.texto section{display:grid;gap:8px;margin-top:16px}
+  .texto .aviso{padding:12px 16px;border:1px solid var(--border-forte);border-radius:10px;background:var(--surface-2);font-weight:600}
+  .filtros{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .filtros a{padding:9px 16px;border:1px solid var(--border-forte);border-radius:999px;color:var(--text);font-size:14px;text-decoration:none}
+  .filtros a[aria-current]{background:var(--ambar);border-color:var(--ambar);color:var(--petroleo)}
+  .artigos{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .artigos li{position:relative;padding:22px;border:1px solid var(--border);border-radius:14px;background:var(--surface);display:grid;gap:8px;align-content:start}
+  .artigos li:hover{border-color:var(--ambar)}
+  .artigos span{font-size:12px;color:var(--text-muted)}.artigos h2{font-size:19px;line-height:25px}.artigos p{font-size:14px;line-height:22px;color:var(--text-muted)}
+  .artigos a{color:var(--text);text-decoration:none}.artigos a::after{content:"";position:absolute;inset:0}
+  @media(max-width:700px){.artigos{grid-template-columns:minmax(0,1fr)}}
+
+  /* Movimento do site. Quem pede menos movimento vê tudo parado; a caixa "Pausar animações" congela o que repete. */
+  .faixa{overflow:hidden;padding:14px 0;background:var(--surface);border-block:1px solid var(--border)}
+  .faixa div{display:flex;width:max-content}
+  .faixa span{display:inline-flex;align-items:center;gap:40px;padding-right:40px;white-space:nowrap;font:600 17px/24px var(--font-barlow),sans-serif}
+  .faixa span::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--ambar)}
+  .aviso-vivo,.pausa{display:none}
+  @media (prefers-reduced-motion: no-preference) {
+    .capa .in>div>*{animation:sobe .7s cubic-bezier(.2,.7,.2,1) backwards}
+    .capa .lead{animation-delay:.1s}.capa .chamadas{animation-delay:.2s}
+    .capa .vitrine{animation-delay:.25s}
+    .vitrine>.fone{animation:flutua 6s ease-in-out infinite}
+    .celulares .fone{animation:flutua 7s ease-in-out infinite}.celulares .fone+.fone{animation-delay:-3.5s}
+    .aviso-vivo{display:flex;align-items:center;gap:8px;position:absolute;left:-12px;top:52%;padding:10px 16px;border:1px solid var(--border-forte);border-radius:999px;background:var(--surface);font-size:13px;box-shadow:0 16px 32px -12px rgba(0,0,0,.7);transform:scale(0);animation:pipoca 12s ease infinite}
+    .aviso-vivo:nth-of-type(2){top:8%;animation-delay:4s}.aviso-vivo:nth-of-type(3){top:72%;animation-delay:8s}
+    .aviso-vivo svg{color:var(--ambar)}
+    .faixa div{animation:corre 32s linear infinite}
+    .pausa{display:inline-flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:var(--text-muted);cursor:pointer}
+    &:has(.pausa input:checked) :is(.fone,.aviso-vivo,.faixa div){animation-play-state:paused}
+    @supports (animation-timeline: view()) {
+      /* Só desloca, não esconde: o texto nunca fica sem contraste. */
+      .sec :is(h2,.caminho li,.travas li,.controle li,.tabelas,.leis li,.grupos>div,.colunas>div,.modulos>li,.faq details,.janela){animation:surge linear backwards;animation-timeline:view();animation-range:entry 0% entry 90%}
+    }
+  }
+  @media(max-width:640px){.aviso-vivo{left:0}}
   /* O menu flutua sobre a capa. */
   .capa { margin-top: calc(-1 * var(--topo)); padding-top: calc(var(--topo) + clamp(32px, 4vw, 56px)); }
   .capa .chamadas { flex-direction: column; align-items: stretch; width: fit-content; }
@@ -165,3 +210,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
     .vitrine > .fone { bottom: 40px; }
   }
 }
+@keyframes sobe{from{transform:translateY(24px)}}
+@keyframes flutua{50%{transform:translateY(-10px)}}
+@keyframes surge{from{transform:translateY(40px) scale(.97)}}
+@keyframes pipoca{0%{transform:translateY(14px) scale(0)}4%,26%{transform:none}30%,100%{transform:translateY(-10px) scale(0)}}
+@keyframes corre{to{transform:translateX(-50%)}}

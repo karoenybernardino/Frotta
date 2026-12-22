@@ -1,11 +1,8 @@
 /* eslint-disable @next/next/no-img-element -- imagens estáticas já no tamanho final. */
 import type { Metadata } from "next";
-import Link from "next/link";
-import { LinkAcessibilidade } from "@/ui/Acessibilidade";
 import { Icone, type NomeIcone } from "@/ui/Icone";
-import { SeletorTema } from "@/ui/SeletorTema";
 import { MenuSite } from "./MenuSite";
-import "./site.css";
+import { RodapeSite } from "./SiteBase";
 
 export const metadata: Metadata = {
   title: "FROTTA: gestão de frota para Prefeituras e Câmaras do Ceará",
@@ -13,6 +10,10 @@ export const metadata: Metadata = {
 };
 
 const SECOES = [["topo", "Início"], ["como", "Como funciona"], ["diferenciais", "Diferenciais"], ["sim", "TCE-CE"], ["app", "App"], ["contratar", "Módulos"], ["perguntas", "Perguntas"]];
+
+// Avisos que aparecem sobre as telas de exemplo e a faixa que corre: enfeite, o conteúdo está no resto da página.
+const AVISOS = ["QR conferido no posto", "Preço acima do contrato", "Arquivo 994 pronto"];
+const FAIXA = ["Requisição com QR", "Tabelas 989 a 995", "Multas e prazos", "Manutenção planejada", "Trilha de auditoria", "Transporte escolar"];
 
 const CAMINHO = [
   ["Requisição", "O responsável autoriza veículo, combustível e litros. Sai um QR que vale uma vez.", "REQ-2026-0152"],
@@ -145,10 +146,16 @@ export default function Pagina() {
             <div className="vitrine">
               <figure className="janela"><img src="/marca/site/site-inicio.jpg" width={1920} height={1200} alt="Tela inicial do FROTTA: a lista do que resolver no mês e a situação de cada tabela do SIM." /></figure>
               <figure className="fone"><img src="/marca/site/site-app.jpg" width={780} height={1560} alt="App do motorista: veículo do dia, botão Iniciar saída e as viagens de hoje." /></figure>
+              {AVISOS.map((a) => <span key={a} className="aviso-vivo" aria-hidden="true"><Icone nome="certo" className="size-4" />{a}</span>)}
               <p className="legenda">Telas ilustrativas, com dados de exemplo.</p>
+              <label className="pausa"><input type="checkbox" /> Pausar animações</label>
             </div>
           </div>
         </section>
+
+        <div className="faixa noite" aria-hidden="true">
+          <div>{[...FAIXA, ...FAIXA].map((t, i) => <span key={i}>{t}</span>)}</div>
+        </div>
 
         <section className="sec" id="como" aria-labelledby="h-como">
           <div className="in">
@@ -239,7 +246,7 @@ export default function Pagina() {
           </div>
         </section>
 
-        <section className="sec" aria-labelledby="h-seg">
+        <section className="sec" id="seguranca" aria-labelledby="h-seg">
           <div className="in">
             <h2 id="h-seg">Quem lançou, quando e com que prova</h2>
             <p className="lead">É a pergunta que o controle interno e o Tribunal fazem. O sistema guarda a resposta.</p>
@@ -280,18 +287,7 @@ export default function Pagina() {
         )}
       </main>
 
-      <footer className="rodape noite">
-        <div className="in">
-          <div>{logo}<p>Gestão de frota para Prefeituras e Câmaras do Ceará.</p></div>
-          <ul>
-            <li><a href="/entrar">Entrar no sistema</a></li>
-            <li><a href="/conferir">Conferir assinatura de documento</a></li>
-            <li><Link href="/privacidade">Política de privacidade</Link></li>
-            <li><LinkAcessibilidade /></li>
-          </ul>
-          <SeletorTema />
-        </div>
-      </footer>
+      <RodapeSite />
     </div>
   );
 }
