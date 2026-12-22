@@ -15,7 +15,7 @@ concurrency:
 # Portado do LicCONT, ações fixadas por SHA. Imagens do Semgrep e do Gitleaks:
 # o Dependabot não atualiza; revisar à mão. Nomes dos jobs = checagens
 # obrigatórias em docs/decisoes/0002-protecao-do-main.md.
-# Sem o job de migrações em produção: entra na Etapa 2, com o banco de produção.
+# `migracoes` (decisão 0003): só no main, depois dos 7 jobs; sem o segredo SUPABASE_DB_URL não faz nada.
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -128,3 +128,24 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
             git /repo --redact --verbose ${INTERVALO:+--log-opts="$INTERVALO"}
+
+  migracoes:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [lint, tipos, vitest, playwright, pgtap, semgrep, gitleaks]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: migracoes
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 3.0.0
+      - name: Aplicar migrations
+        env:
+          BANCO: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$BANCO" ]; then echo "::notice::Sem SUPABASE_DB_URL: nada a aplicar."; exit 0; fi
+          echo y | supabase db push --remote="$BANCO"
