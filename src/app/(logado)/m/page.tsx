@@ -7,13 +7,14 @@ import { CRITERIOS, nota, perda, type LinhaScore } from "@/lib/score/score";
 import { clienteSessao } from "@/lib/supabase/servidor";
 import { diaHoraLocal } from "@/lib/uso/uso";
 import { Cabecalho, LINK_NORMAL, LINK_PRINCIPAL } from "@/ui/Cabecalho";
+import { LimparFilas } from "@/ui/LimparFilas";
 import { Painel } from "@/ui/Painel";
 import { Rastreio } from "./Rastreio";
 
 export const metadata: Metadata = { title: "Hoje · FROTTA" };
 
 export default async function Hoje() {
-  await exigirPapel("motorista");
+  const pessoa = await exigirPapel("motorista");
   const supabase = (await clienteSessao())!;
   const dia = hoje();
   const [viagem, agenda, cadastro, score] = await Promise.all([supabase.rpc("minha_viagem"), supabase.rpc("minha_agenda"), supabase.rpc("meu_cadastro"), supabase.rpc("score_motoristas", { p_de: somarDias(dia, -90), p_ate: dia })]);
@@ -39,7 +40,7 @@ export default async function Hoje() {
           </Link>
         </div>
       </Cabecalho>
-      {v && <Rastreio />}
+      {v ? <Rastreio pessoa={pessoa.id} saidaEm={v.saida_em} /> : <LimparFilas />}
       <Painel aria-labelledby="m-viagem" className="grid gap-2 p-5">
         <h2 id="m-viagem" className="text-lg">
           Viagem em curso

@@ -2,25 +2,28 @@
 
 import { useEffect, useRef, useState } from "react";
 import { enviarPosicao, type PosicaoViagem } from "@/lib/movel/acoes";
+import { chaveDaFila, limparFilas } from "@/lib/movel/posicoes";
 
-const CHAVE = "frotta.posicoes";
 const INTERVALO_MS = 20_000;
 const MAX_PENDENTES = 100;
 
-const ler = (): PosicaoViagem[] => {
+const ler = (chave: string): PosicaoViagem[] => {
   try {
-    return JSON.parse(localStorage.getItem(CHAVE) ?? "[]") as PosicaoViagem[];
+    return JSON.parse(localStorage.getItem(chave) ?? "[]") as PosicaoViagem[];
   } catch {
     return [];
   }
 };
 
 /** Enquanto há viagem em curso e esta tela está aberta, envia a posição à prefeitura e avisa o motorista. Fora da viagem não monta. */
-export function Rastreio() {
+export function Rastreio({ pessoa, saidaEm }: { pessoa: string; saidaEm: string }) {
   const [estado, setEstado] = useState<"enviando" | "negada" | "sem-suporte" | "acabou">("enviando");
   const ultimo = useRef(0);
 
   useEffect(() => {
+    const chave = chaveDaFila(pessoa, saidaEm);
+    limparFilas(localStorage, chave); // fila de outra pessoa ou de viagem anterior não é enviada
+    let montado = true;
     if (!navigator.geolocation) {
       void Promise.resolve().then(() => setEstado("sem-suporte"));
       return;
@@ -44,13 +47,17 @@ export function Rastreio() {
           direcao: p.coords.heading === null || Number.isNaN(p.coords.heading) ? null : p.coords.heading,
           registrada_em: new Date(p.timestamp).toISOString(),
         };
-        const fila = [...ler(), nova].slice(-MAX_PENDENTES);
+        const fila = [...ler(chave), nova].slice(-MAX_PENDENTES);
         const sobra: PosicaoViagem[] = [];
         for (const item of fila) {
           try {
             const r = await enviarPosicao(item);
             if (!r.ok && r.definitivo) {
-              if (r.erro === "Não há viagem sua em curso.") setEstado("acabou");
+              if (r.erro === "Não há viagem sua em curso.") {
+                setEstado("acabou");
+                montado = false;
+                limparFilas(localStorage);
+              }
               continue; // o servidor entendeu e recusou: descarta
             }
             if (!r.ok) sobra.push(item);
@@ -58,17 +65,18 @@ export function Rastreio() {
             sobra.push(item); // sem internet: tenta de novo na próxima leitura
           }
         }
-        localStorage.setItem(CHAVE, JSON.stringify(sobra));
+        if (montado) localStorage.setItem(chave, JSON.stringify(sobra));
       },
       (e) => e.code === e.PERMISSION_DENIED && setEstado("negada"),
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 30_000 },
     );
     return () => {
+      montado = false;
       navigator.geolocation.clearWatch(id);
       document.removeEventListener("visibilitychange", aoVoltar);
       void trava?.release();
     };
-  }, []);
+  }, [pessoa, saidaEm]);
 
   if (estado === "acabou") return null;
   return (
