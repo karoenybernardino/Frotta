@@ -143,7 +143,8 @@ Limites para implementar:
 ## 11 Movimento
 
 - Entradas e saídas de 150 a 250 ms. Brilho discreto em foco e em estado de sucesso.
-- Nada de movimento contínuo no sistema de trabalho.
+- Nada de movimento contínuo no sistema de trabalho (a tela de carregamento é a exceção).
+- Site público: movimento contínuo permitido, desde que a pessoa possa pausar (22/12/2026).
 - Respeitar `prefers-reduced-motion`: sem animação, só mudança de estado.
 - Animação de carregamento da marca: a gota se desenha e o sinal âmbar aparece ao concluir (`MARCA-FROTTA.md`).
 
