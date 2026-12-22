@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { criarEntidade, entrar, semBanco, semViolacoes } from "./apoio";
+import { criarEntidade, entrar, semBanco, semViolacoes, tecladoEZoom } from "./apoio";
 
 test.describe("caixa de entrada e assinatura", () => {
   test.skip(semBanco, "sem Supabase local nesta máquina");
@@ -62,5 +62,6 @@ test.describe("caixa de entrada e assinatura", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Assinaturas");
     await expect(page.getByText("Nada por aqui.").first()).toBeVisible();
     await semViolacoes(page);
+    await tecladoEZoom(page);
   });
 });

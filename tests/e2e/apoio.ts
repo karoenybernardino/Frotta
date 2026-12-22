@@ -170,3 +170,52 @@ export async function prepararCombustivel(
   await page.context().close();
   return { veiculo, estado };
 }
+
+/**
+ * Roteiro de acessibilidade, parte automática: Tab alcança todos os controles, o foco sempre aparece
+ * e com zoom de 200% (metade da largura de 1280) nada obriga a rolar para o lado.
+ */
+export async function tecladoEZoom(page: Page) {
+  const antes = page.viewportSize()!;
+  await page.waitForLoadState("networkidle");
+  const esperados = await page.evaluate(() => {
+    const grupos = new Set<string>();
+    let n = 0;
+    for (const el of document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex]')) {
+      if (el.tabIndex < 0 || el.matches(":disabled, input[type=hidden]") || !el.checkVisibility({ visibilityProperty: true })) continue;
+      // Num grupo de opções o Tab para uma vez só, na marcada.
+      if (el instanceof HTMLInputElement && el.type === "radio") {
+        if (grupos.has(el.name) || (!el.checked && document.querySelector(`input[name="${el.name}"]:checked`))) continue;
+        grupos.add(el.name);
+      }
+      el.dataset.tecla = String(n++);
+    }
+    (document.activeElement as HTMLElement | null)?.blur();
+    return n;
+  });
+  const vistos = new Set<string>();
+  const semFoco: string[] = [];
+  // Data e hora têm várias paradas dentro do mesmo campo: por isso a folga.
+  for (let i = 0; i < esperados * 4 + 10 && vistos.size < esperados; i++) {
+    await page.keyboard.press("Tab");
+    const atual = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el?.dataset.tecla) return null;
+      const e = getComputedStyle(el);
+      return { id: el.dataset.tecla, visivel: e.outlineStyle !== "none" || e.boxShadow !== "none", quem: el.outerHTML.slice(0, 120) };
+    });
+    if (!atual) continue;
+    vistos.add(atual.id);
+    if (!atual.visivel) semFoco.push(atual.quem);
+  }
+  const faltaram = await page.evaluate(
+    (ids) => [...document.querySelectorAll<HTMLElement>("[data-tecla]")].filter((el) => !ids.includes(el.dataset.tecla!)).map((el) => el.outerHTML.slice(0, 120)),
+    [...vistos],
+  );
+  expect(faltaram, "o Tab não alcança").toEqual([]);
+  expect([...new Set(semFoco)], "foco sem destaque").toEqual([]);
+
+  await page.setViewportSize({ width: 640, height: 360 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "rola para o lado no zoom de 200%").toBeLessThanOrEqual(0);
+  await page.setViewportSize(antes);
+}
