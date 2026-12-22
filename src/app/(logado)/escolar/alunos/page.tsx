@@ -48,6 +48,14 @@ export default async function Alunos({ searchParams }: { searchParams: Promise<{
           </Formulario>
         </Painel>
       )}
+      {ligado && (
+        <details className="text-[13px]">
+          <summary className="cursor-pointer underline">Aviso para as famílias, na matrícula do transporte</summary>
+          <p className="pt-2">
+            Para organizar a rota, a Secretaria registra o nome, a série e a parada do aluno. Esses dados não são publicados e saem do sistema quando ele deixa a rota ou acaba o ano letivo.
+          </p>
+        </details>
+      )}
       {!rota ? (
         <p className="text-muted">Cadastre uma rota primeiro.</p>
       ) : (

@@ -45,6 +45,11 @@ export default async function LayoutPortal({ children, params }: { children: Rea
           <SeletorTema />
         </div>
         <p>Sistema de gestão de frota FROTTA</p>
+        <p>
+          <Link href={`/privacidade/${cnpj}`} className="underline">
+            Política de privacidade
+          </Link>
+        </p>
       </footer>
     </div>
   );

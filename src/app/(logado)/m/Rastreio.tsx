@@ -16,7 +16,7 @@ const ler = (chave: string): PosicaoViagem[] => {
 };
 
 /** Enquanto há viagem em curso e esta tela está aberta, envia a posição à prefeitura e avisa o motorista. Fora da viagem não monta. */
-export function Rastreio({ pessoa, saidaEm }: { pessoa: string; saidaEm: string }) {
+export function Rastreio({ pessoa, saidaEm, politica }: { pessoa: string; saidaEm: string; politica: string }) {
   const [estado, setEstado] = useState<"enviando" | "negada" | "sem-suporte" | "acabou">("enviando");
   const ultimo = useRef(0);
 
@@ -83,7 +83,10 @@ export function Rastreio({ pessoa, saidaEm }: { pessoa: string; saidaEm: string 
     <p role="status" className="sticky top-0 z-10 rounded-[10px] border border-border-forte bg-surface-2 p-3 text-sm font-semibold">
       {estado === "enviando" && "Viagem em andamento: sua localização está sendo enviada à prefeitura. Mantenha esta tela aberta."}
       {estado === "negada" && "A localização está bloqueada, então a prefeitura não vê a viagem. Libere a localização nas permissões do navegador."}
-      {estado === "sem-suporte" && "Este aparelho não informa a localização. Avise o gestor."}
+      {estado === "sem-suporte" && "Este aparelho não informa a localização. Avise o gestor."}{" "}
+      <a href={politica} className="underline">
+        Política de privacidade
+      </a>
     </p>
   );
 }

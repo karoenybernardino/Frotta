@@ -52,6 +52,7 @@ test.describe("frota ao vivo e presença no posto", () => {
     const celular = await browser.newContext({ permissions: ["geolocation"], geolocation: { latitude: -3.73, longitude: -38.52, accuracy: 5 } });
     const motorista = await celular.newPage();
     await entrar(motorista, codigos.motorista!, false); // motorista não tem segundo fator
+    await motorista.getByRole("button", { name: "Estou ciente" }).click(); // aviso de localização antes da primeira viagem
     await expect(motorista.getByRole("status").filter({ hasText: "sua localização está sendo enviada" })).toBeVisible();
     await motorista.goto("/m/posto");
     await motorista.getByLabel("Posto", { exact: true }).selectOption({ label: "Posto Fictício Um" });
