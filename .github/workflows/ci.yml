@@ -103,6 +103,8 @@ jobs:
       # Etapa 7b: o app completo sobe para o reset e a restauração funcionarem.
       - run: bash scripts/teste-carga.sh
       - run: bash scripts/teste-restauracao.sh
+      # Por último: 5 prefeituras usando ao mesmo tempo.
+      - run: bash scripts/teste-5-prefeituras.sh
 
   semgrep:
     runs-on: ubuntu-latest
