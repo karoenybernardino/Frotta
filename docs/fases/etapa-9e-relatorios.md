@@ -11,5 +11,5 @@ Relação da frota, conferência de nota fiscal, uso dos veículos (mapa diário
 - Nota fiscal: só a do posto. O sistema não guarda nota de oficina.
 - Manutenções: a ordem de serviço não diz se é preventiva ou corretiva. Sai a lista de ordens e a situação dos planos preventivos.
 - Uso: passageiros só em número (nomes ficam fora de PDF).
-- Fiscal de contrato sem lotação não lê lançamentos (regra de acesso atual): não vê manutenções, fornecedores com gasto nem gasto por empenho.
+- Fiscal de contrato com unidade vê só os veículos dela. Decisão de 22/12/2026: cadastrado sem unidade, lê os lançamentos da entidade toda (`20270109000000_fiscal_sem_unidade.sql`). Anexos e planos preventivos continuam por unidade.
 - Cada relatório traz até 1.000 linhas e avisa quando corta.
