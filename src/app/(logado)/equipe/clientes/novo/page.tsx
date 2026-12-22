@@ -39,7 +39,8 @@ export default async function NovoCliente() {
             <Campo rotulo="Sigla do código de acesso" name="sigla" required autoCapitalize="characters" maxLength={3} dica="3 letras. Os códigos saem como SVE-4821." />
           </fieldset>
           <CamposCliente />
-          <CamposModulos modulos={MODULOS} />
+          {/* Escolar e pacientes só liga depois das confirmações, na ficha do cliente. */}
+          <CamposModulos modulos={Object.fromEntries(Object.entries(MODULOS).filter(([m]) => m !== "escolar_pacientes"))} />
           <fieldset className={GRADE}>
             <legend className={LEGENDA}>Acesso</legend>
             <Campo rotulo="Primeiro administrador" name="admin_nome" required maxLength={200} dica="O sistema cria o código e uma senha provisória, mostrados uma vez." />

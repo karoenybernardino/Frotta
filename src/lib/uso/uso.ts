@@ -44,13 +44,16 @@ export const esquemaPedido = z
     justificativa: texto(20, 400, "Explique a necessidade (pelo menos 20 letras)."),
     fora: z.enum(["sim", "nao"]).default("nao"),
     passageiros: inteiro(60, "Informe de 1 a 60 passageiros.").refine((n) => n > 0, "Informe de 1 a 60 passageiros."),
-    nomes: texto(5, 600, "Escreva o nome de quem vai."),
+    paciente: z.enum(["sim", "nao"], "Diga se é viagem de paciente ou acompanhante."),
+    nomes: opcional(600),
     tipo: z.enum(Object.keys(TIPOS_PEDIDO) as [keyof typeof TIPOS_PEDIDO, ...(keyof typeof TIPOS_PEDIDO)[]], "Escolha o tipo de veículo."),
     responsavel: texto(3, 80, "Diga quem recebe no destino."),
     carga: opcional(120),
     motorista: z.enum(["sim", "nao"]).default("sim"),
     acessibilidade: z.enum(["sim", "nao"]).default("nao"),
   })
+  .refine((d) => d.paciente === "sim" || (d.nomes ?? "").length >= 5, { message: "Escreva o nome de quem vai.", path: ["nomes"] })
+  .refine((d) => d.paciente === "nao" || !d.nomes, { message: "Viagem de paciente não leva nomes.", path: ["nomes"] })
   .refine((d) => `${d.data_volta}T${d.volta}` > `${d.data}T${d.saida}`, { message: "A volta precisa ser depois da saída.", path: ["volta"] });
 
 export const esquemaAutorizacao = z.object({

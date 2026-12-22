@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { exigirEquipe } from "@/lib/acesso/sessao";
 import { dataHora } from "@/lib/auditoria/auditoria";
 import { PAPEIS, esquemaId, type Papel } from "@/lib/cadastro/regras";
-import { criarAdminCliente, mudarSituacaoCliente, salvarCliente, salvarModulos } from "@/lib/equipe/acoes";
-import { MODULOS, SITUACOES, TIPOS_ENTIDADE, pode, type Modulo, type PapelEquipe, type Situacao } from "@/lib/equipe/regras";
+import { criarAdminCliente, mudarSituacaoCliente, salvarCliente, confirmarEscolar, salvarModulos } from "@/lib/equipe/acoes";
+import { CONFIRMACOES_ESCOLAR, MODULOS, SITUACOES, TIPOS_ENTIDADE, pode, type Modulo, type PapelEquipe, type Situacao } from "@/lib/equipe/regras";
 import { buscarRegistros } from "@/lib/equipe/registros";
 import { clienteSessao } from "@/lib/supabase/servidor";
 import { Cabecalho, LINK_NORMAL } from "@/ui/Cabecalho";
@@ -269,6 +269,12 @@ async function Modulos({ entidade, papel }: Props) {
   const { data, error } = await supabase.from("entidade_modulos").select("modulo").eq("entidade_id", entidade.id).eq("ativo", true);
   if (error) throw new Error("Não foi possível carregar os módulos.");
   const ligados = data.map((m) => m.modulo as Modulo);
+  const [confirmacoes, equipe] = await Promise.all([
+    supabase.from("confirmacoes_escolar").select("confirmado_por, confirmado_em").eq("entidade_id", entidade.id).order("confirmado_em", { ascending: false }).limit(1),
+    supabase.from("equipe").select("usuario_id, nome"),
+  ]);
+  if (confirmacoes.error || equipe.error) throw new Error("Não foi possível carregar as confirmações.");
+  const confirmado = confirmacoes.data[0];
   return (
     <Painel aria-label="Módulos" className="grid gap-4 p-5">
       <p className="text-[13px] text-muted">
@@ -283,6 +289,24 @@ async function Modulos({ entidade, papel }: Props) {
         </Formulario>
       ) : (
         <p>Ligados: {ligados.map((m) => MODULOS[m]).join(", ") || "só a base"}.</p>
+      )}
+      <h2 className="text-lg">Antes de ligar Escolar e pacientes</h2>
+      {confirmado ? (
+        <p className="text-[13px]">
+          Quatro itens confirmados por {equipe.data.find((e) => e.usuario_id === confirmado.confirmado_por)?.nome ?? "pessoa da equipe"} em {dataHora(confirmado.confirmado_em)}.
+        </p>
+      ) : pode(papel, "modulos") ? (
+        <Formulario acao={confirmarEscolar} botao="Registrar confirmações" variante="normal">
+          <input type="hidden" name="id" value={entidade.id} />
+          {Object.entries(CONFIRMACOES_ESCOLAR).map(([nome, rotulo]) => (
+            <label key={nome} className="inline-flex items-center gap-2 text-[13px]">
+              <input type="checkbox" name={nome} value="sim" required className="size-4" />
+              {rotulo}
+            </label>
+          ))}
+        </Formulario>
+      ) : (
+        <p className="text-[13px]">Ainda não confirmados.</p>
       )}
     </Painel>
   );

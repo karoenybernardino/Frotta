@@ -8,6 +8,7 @@ import { clienteSessao } from "@/lib/supabase/servidor";
 import { cancelarReserva, reservarVeiculo } from "@/lib/uso/acoes";
 import { opcoes } from "@/lib/uso/dados";
 import { diaHoraLocal } from "@/lib/uso/uso";
+import { SEM_PACIENTE } from "@/lib/uso/aviso";
 import { Cabecalho, LINK_NORMAL } from "@/ui/Cabecalho";
 import { Campo } from "@/ui/Campo";
 import { Escolha } from "@/ui/Escolha";
@@ -67,7 +68,7 @@ export default async function Reservas() {
             <Campo rotulo="Passageiros" name="passageiros" required inputMode="numeric" maxLength={2} />
           </div>
           <Campo rotulo="Destino" name="destino" required maxLength={200} />
-          <Campo rotulo="Motivo" name="motivo" required minLength={5} maxLength={400} />
+          <Campo rotulo="Motivo" name="motivo" required minLength={5} maxLength={400} dica={SEM_PACIENTE} />
         </Formulario>
       </Painel>
 
@@ -103,7 +104,7 @@ export default async function Reservas() {
                         {posso ? (
                           <Formulario acao={cancelarReserva} botao="Cancelar" variante="normal">
                             <input type="hidden" name="id" value={a.id} />
-                            <Campo rotulo="Motivo" name="motivo" required minLength={10} maxLength={300} />
+                            <Campo rotulo="Motivo" name="motivo" required minLength={10} maxLength={300} dica={SEM_PACIENTE} />
                           </Formulario>
                         ) : (
                           <span className="text-muted">Só quem reservou</span>

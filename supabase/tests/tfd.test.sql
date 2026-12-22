@@ -42,6 +42,8 @@ set local role authenticated;
 select public.tst_entrar('a2');
 select throws_ok($$select public.tst_tfd(array['A1'], 0)$$, '42501', null, 'módulo desligado recusa');
 reset role;
+insert into public.confirmacoes_escolar (entidade_id, base_legal, aviso_publicado, ripd_assinado, encarregado_indicado, confirmado_por)
+select e, true, true, true, true, public.tst_id('a1') from unnest(array[public.tst_id('0a'), public.tst_id('0b')]) e;
 insert into public.entidade_modulos (entidade_id, modulo, ativo, motivo)
 select e, 'escolar_pacientes', true, 'Teste' from unnest(array[public.tst_id('0a'), public.tst_id('0b')]) e;
 set local role authenticated;

@@ -57,3 +57,10 @@ export function resumoEscolar(linhas: CustoRota[]) {
 
 export const porAluno = (l: CustoRota) => dividir(l.custo, l.alunos);
 export const porKm = (l: CustoRota) => dividir(l.custo, l.km);
+
+/** Fim do ano letivo: sem data (ou já passada) é pendência; a 15 dias ou menos, aviso ao gestor. */
+export function avisoAnoLetivo(fim: string | null | undefined, hoje: string): string | null {
+  const dias = fim ? (Date.parse(fim) - Date.parse(hoje)) / 86_400_000 : -1;
+  if (dias < 0) return "Defina o fim do ano letivo. Sem a data, os nomes dos alunos não são apagados.";
+  return dias <= 15 ? `O ano letivo acaba em ${fim!.split("-").reverse().join("/")}. Depois disso os nomes dos alunos são apagados.` : null;
+}

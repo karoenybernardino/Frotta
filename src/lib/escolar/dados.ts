@@ -16,3 +16,9 @@ export async function custosRotas(supabase: Banco, de: string, ate: string) {
   const { data, error } = await supabase.rpc("custos_rotas", { p_de: inicioMes(de), p_ate: fimMes(ate) });
   return error ? null : (data as CustoRota[]);
 }
+
+export async function fimAnoLetivo(supabase: Banco) {
+  const { data, error } = await supabase.from("anos_letivos").select("fim").maybeSingle();
+  if (error) throw new Error("Não foi possível carregar o ano letivo.");
+  return (data?.fim ?? null) as string | null;
+}

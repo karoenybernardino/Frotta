@@ -10,6 +10,7 @@ import { aprovarPedido, autorizarPedido, cancelarPedido, recusarPedido } from "@
 import { opcoes } from "@/lib/uso/dados";
 import { diaHoraLocal, ESPECIAIS, SITUACOES_PEDIDO, TIPOS_PEDIDO } from "@/lib/uso/uso";
 import { Anexos } from "@/ui/Anexos";
+import { SEM_PACIENTE } from "@/lib/uso/aviso";
 import { Cabecalho, LINK_NORMAL } from "@/ui/Cabecalho";
 import { Campo } from "@/ui/Campo";
 import { Documentos } from "@/ui/Documentos";
@@ -98,7 +99,7 @@ export default async function Pedido({ params }: { params: Promise<{ id: string 
           </div>
         </dl>
         <p className="text-[13px]">
-          <span className="font-semibold">Nomes de quem vai:</span> {s.nomes}
+          <span className="font-semibold">Nomes de quem vai:</span> {s.paciente ? "não registrados (viagem de paciente ou acompanhante)." : s.nomes}
         </p>
         <p className="text-[13px]">
           <span className="font-semibold">Justificativa:</span> {s.justificativa}
@@ -134,7 +135,7 @@ export default async function Pedido({ params }: { params: Promise<{ id: string 
                 <option value="sim">Sim, autorizo</option>
                 <option value="nao">Não autorizo</option>
               </Escolha>
-              <Campo rotulo="Justificativa" name="obs" required minLength={15} maxLength={300} dica="Fica na trilha. Mínimo de 15 letras." />
+              <Campo rotulo="Justificativa" name="obs" required minLength={15} maxLength={300} dica={`Fica na trilha. Mínimo de 15 letras. ${SEM_PACIENTE}`} />
             </div>
           </Formulario>
         </Painel>
@@ -169,7 +170,7 @@ export default async function Pedido({ params }: { params: Promise<{ id: string 
           </Formulario>
           <Formulario acao={recusarPedido} botao="Recusar pedido" variante="normal">
             <input type="hidden" name="id" value={id} />
-            <Campo rotulo="Motivo da recusa" name="motivo" required minLength={10} maxLength={300} dica="Mínimo de 10 letras." />
+            <Campo rotulo="Motivo da recusa" name="motivo" required minLength={10} maxLength={300} dica={`Mínimo de 10 letras. ${SEM_PACIENTE}`} />
           </Formulario>
         </Painel>
       )}
@@ -182,7 +183,7 @@ export default async function Pedido({ params }: { params: Promise<{ id: string 
           <p className="text-[13px] text-muted">Se já estava aprovado, a reserva do veículo e do motorista é desfeita. Depois que o veículo sai, não dá mais para cancelar.</p>
           <Formulario acao={cancelarPedido} botao="Cancelar pedido" variante="normal">
             <input type="hidden" name="id" value={id} />
-            <Campo rotulo="Motivo" name="motivo" required minLength={10} maxLength={300} dica="Mínimo de 10 letras." />
+            <Campo rotulo="Motivo" name="motivo" required minLength={10} maxLength={300} dica={`Mínimo de 10 letras. ${SEM_PACIENTE}`} />
           </Formulario>
         </Painel>
       )}

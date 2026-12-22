@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { exigirPapel } from "@/lib/acesso/sessao";
 import { primeiroErro } from "@/lib/frota/comum";
 import { chamar, type Estado } from "@/lib/uso/rpc";
@@ -38,6 +39,13 @@ export async function incluirAluno(_: Estado, f: FormData) {
 export async function retirarAluno(_: Estado, f: FormData) {
   await exigirPapel(...PAPEIS_ALUNOS);
   return executar("retirar_aluno", { p_id: String(f.get("id") ?? "") }, "Aluno retirado da rota.");
+}
+
+export async function definirFimAnoLetivo(_: Estado, f: FormData) {
+  await exigirPapel("gestor_geral");
+  const fim = z.iso.date().safeParse(f.get("fim"));
+  if (!fim.success) return { erro: "Informe a data do fim do ano letivo." };
+  return executar("definir_fim_ano_letivo", { p_fim: fim.data }, "Data salva.");
 }
 
 export async function agendarTfd(_: Estado, f: FormData) {
