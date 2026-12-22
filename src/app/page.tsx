@@ -148,7 +148,6 @@ export default function Pagina() {
               <figure className="fone"><img src="/marca/site/site-app.jpg" width={780} height={1560} alt="App do motorista: veículo do dia, botão Iniciar saída e as viagens de hoje." /></figure>
               {AVISOS.map((a) => <span key={a} className="aviso-vivo" aria-hidden="true"><Icone nome="certo" className="size-4" />{a}</span>)}
               <p className="legenda">Telas ilustrativas, com dados de exemplo.</p>
-              <label className="pausa"><input type="checkbox" /> Pausar animações</label>
             </div>
           </div>
         </section>

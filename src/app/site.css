@@ -161,12 +161,12 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
   .artigos a{color:var(--text);text-decoration:none}.artigos a::after{content:"";position:absolute;inset:0}
   @media(max-width:700px){.artigos{grid-template-columns:minmax(0,1fr)}}
 
-  /* Movimento do site. Quem pede menos movimento vê tudo parado; a caixa "Pausar animações" congela o que repete. */
+  /* Movimento do site. Quem pede menos movimento vê tudo parado. */
   .faixa{overflow:hidden;padding:14px 0;background:var(--surface);border-block:1px solid var(--border)}
   .faixa div{display:flex;width:max-content}
   .faixa span{display:inline-flex;align-items:center;gap:40px;padding-right:40px;white-space:nowrap;font:600 17px/24px var(--font-barlow),sans-serif}
   .faixa span::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--ambar)}
-  .aviso-vivo,.pausa{display:none}
+  .aviso-vivo{display:none}
   @media (prefers-reduced-motion: no-preference) {
     .capa .in>div>*{animation:sobe .7s cubic-bezier(.2,.7,.2,1) backwards}
     .capa .lead{animation-delay:.1s}.capa .chamadas{animation-delay:.2s}
@@ -177,8 +177,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
     .aviso-vivo:nth-of-type(2){top:8%;animation-delay:4s}.aviso-vivo:nth-of-type(3){top:72%;animation-delay:8s}
     .aviso-vivo svg{color:var(--ambar)}
     .faixa div{animation:corre 32s linear infinite}
-    .pausa{display:inline-flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:var(--text-muted);cursor:pointer}
-    &:has(.pausa input:checked) :is(.fone,.aviso-vivo,.faixa div){animation-play-state:paused}
     @supports (animation-timeline: view()) {
       /* Só desloca, não esconde: o texto nunca fica sem contraste. */
       .sec :is(h2,.caminho li,.travas li,.controle li,.tabelas,.leis li,.grupos>div,.colunas>div,.modulos>li,.faq details,.janela){animation:surge linear backwards;animation-timeline:view();animation-range:entry 0% entry 90%}

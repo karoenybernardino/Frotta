@@ -4,31 +4,32 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 // Tela de carregamento da marca: a gota se desenha e o sinal âmbar aparece (MARCA-FROTTA.md).
-// Fica por cima da tela atual, sem trocar o conteúdo, e só se a troca demorar.
+// Fica por cima da tela atual, sem trocar o conteúdo. Entra em toda troca de tela e dura no mínimo
+// o mesmo tempo, para não variar entre uma tela e outra.
+const MINIMO_MS = 900;
+
 export function Carregando() {
   const tela = `${usePathname()}?${useSearchParams()}`;
-  const [desde, setDesde] = useState<string | null>(null);
+  const [inicio, setInicio] = useState<number | null>(null);
+  const [origem, setOrigem] = useState(tela);
   useEffect(() => {
-    let espera = 0;
-    let limite = 0;
-    const comecar = () => {
-      const origem = location.pathname + location.search;
-      clearTimeout(espera);
-      clearTimeout(limite);
-      espera = window.setTimeout(() => {
-        if (location.pathname + location.search !== origem) return;
-        setDesde(tela);
-        limite = window.setTimeout(() => setDesde(null), 8000); // navegação cancelada não deixa a gota presa
-      }, 200);
+    const comecar = (e: Event) => {
+      const destino = new URL((e as CustomEvent<string>).detail, location.href);
+      if (destino.pathname + destino.search === location.pathname + location.search) return;
+      setOrigem(tela);
+      setInicio(Date.now());
     };
     addEventListener("frotta:navegando", comecar);
-    return () => {
-      removeEventListener("frotta:navegando", comecar);
-      clearTimeout(espera);
-      clearTimeout(limite);
-    };
+    return () => removeEventListener("frotta:navegando", comecar);
   }, [tela]);
-  if (desde !== tela) return null;
+  useEffect(() => {
+    if (inicio === null) return;
+    // Tela nova pronta: espera completar o mínimo. Sem tela nova, o limite não deixa a gota presa.
+    const prazo = tela === origem ? 8000 : MINIMO_MS;
+    const fim = window.setTimeout(() => setInicio(null), Math.max(0, inicio + prazo - Date.now()));
+    return () => clearTimeout(fim);
+  }, [inicio, tela, origem]);
+  if (inicio === null) return null;
   return (
     <div className="carregando" role="status">
       <svg viewBox="18 7 64 90" width="56" height="78" fill="none" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

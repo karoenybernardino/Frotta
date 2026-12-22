@@ -17,7 +17,7 @@ Princípios:
 
 ## 02 Modos claro e escuro
 
-O sistema tem os dois modos, com troca manual (menu do perfil) e opção "seguir o aparelho". Todo componente precisa funcionar nos dois.
+O sistema tem os dois modos, com troca manual por um botão de sol e lua (no sistema, no menu do perfil). Todo componente precisa funcionar nos dois.
 
 | Superfície | Padrão inicial |
 |---|---|
@@ -144,7 +144,7 @@ Limites para implementar:
 
 - Entradas e saídas de 150 a 250 ms. Brilho discreto em foco e em estado de sucesso.
 - Nada de movimento contínuo no sistema de trabalho (a tela de carregamento é a exceção).
-- Site público: movimento contínuo permitido, desde que a pessoa possa pausar (22/12/2026).
+- Site público: movimento contínuo permitido, sem botão de pausar (pedido da usuária, 22/12/2026).
 - Respeitar `prefers-reduced-motion`: sem animação, só mudança de estado.
 - Animação de carregamento da marca: a gota se desenha e o sinal âmbar aparece ao concluir (`MARCA-FROTTA.md`).
 

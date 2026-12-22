@@ -37,16 +37,14 @@ test("com localStorage bloqueado a página abre no escuro, sem quebrar", async (
 test("a escolha de tema fica gravada ao recarregar", async ({ page }) => {
   const avisos = vigiarCsp(page);
   await page.goto("/");
-  for (const [rotulo, esperado] of [
-    ["Claro", "claro"],
-    ["Seguir o aparelho", "claro"],
-    ["Escuro", "escuro"],
+  for (const [botao, esperado] of [
+    ["Ativar tema claro", "claro"],
+    ["Ativar tema escuro", "escuro"],
   ] as const) {
-    await page.getByLabel(rotulo).check();
+    await page.getByRole("button", { name: botao }).click();
     await expect(page.locator("html")).toHaveAttribute("data-tema", esperado);
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-tema", esperado);
-    await expect(page.getByLabel(rotulo)).toBeChecked();
   }
   expect(avisos).toEqual([]);
 });
