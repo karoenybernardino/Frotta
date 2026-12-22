@@ -4,9 +4,9 @@ Origem: revisão feita por IA em 22/12/2026, sem assinatura de advogado. Um PR p
 
 | Parte | Assunto | Situação |
 |---|---|---|
-| A | Posição do motorista | PR 53 |
-| B | Pacientes e alunos | neste PR |
-| C | Política de privacidade | a fazer |
+| A | Posição do motorista | no `main` (PR 53) |
+| B | Pacientes e alunos | no `main` (PR 54) |
+| C | Política de privacidade | neste PR |
 | D | Ajustes (portal, assinatura, nota, titular, recurso LAI, acessibilidade, acessos) | a fazer |
 | E | Documentos | a fazer |
 
@@ -46,3 +46,23 @@ Limites:
 | Pedidos antigos de ambulância com nomes | Não são alterados; conferir antes do uso real |
 
 Limites: aluno matriculado para o ano seguinte antes da data de fim também é apagado; entidade que não registra a entrega no fechamento não tem os códigos apagados.
+
+## Parte C
+
+- `/privacidade` e `/privacidade/{cnpj}`, sem login. Dados da empresa em `FROTTA_RAZAO_SOCIAL`, `FROTTA_CNPJ` e `FROTTA_EMAIL_PRIVACIDADE` (vazios até a usuária informar).
+- Encarregado em Administração, LGPD (só o administrador da entidade edita).
+- Ciência por usuário e versão, pedida só quando a política está completa; aviso de localização no `/m` antes de a posição ser enviada.
+
+### Frases do anexo que ficaram de fora
+
+| Frase | Por quê | O que falta |
+|---|---|---|
+| "Fora da viagem: nada é coletado." e "Fora da viagem, não." | "Estou no posto" lê a posição mesmo sem viagem aberta | Reescrever, ou só permitir na viagem |
+| "Se discordar, toque em \"Pedir revisão\". Uma pessoa vai analisar e responder." | O botão ainda não existe | Parte D: recolocar a frase |
+| "Se algo importante mudar, avisaremos no sistema antes de a mudança valer." | O sistema pede ciência quando a versão muda, não avisa antes | Decidir o texto ou criar o aviso prévio |
+
+### A confirmar
+
+- O texto omite dados que o sistema guarda: nomes de passageiros e de quem recebe no destino, CPF do usuário do sistema.
+- "Supabase em São Paulo" é o plano; conferir o projeto de produção.
+- "O celular da entidade" é regra da prefeitura; o sistema não confere de quem é o aparelho.

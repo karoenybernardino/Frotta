@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { exigirPapel } from "@/lib/acesso/sessao";
+import { registrarCiencia } from "@/lib/privacidade/acoes";
+import { VERSAO, avisoLocalizacao } from "@/lib/privacidade/politica";
+import { Botao } from "@/ui/Botao";
 import { somarDias } from "@/lib/alertas/alertas";
 import { hoje } from "@/lib/entidade/regras";
 import { CRITERIOS, nota, perda, type LinhaScore } from "@/lib/score/score";
@@ -17,13 +20,18 @@ export default async function Hoje() {
   const pessoa = await exigirPapel("motorista");
   const supabase = (await clienteSessao())!;
   const dia = hoje();
-  const [viagem, agenda, cadastro, score] = await Promise.all([supabase.rpc("minha_viagem"), supabase.rpc("minha_agenda"), supabase.rpc("meu_cadastro"), supabase.rpc("score_motoristas", { p_de: somarDias(dia, -90), p_ate: dia })]);
-  if (viagem.error || agenda.error || cadastro.error || score.error) throw new Error("Não foi possível carregar o seu dia.");
+  const [viagem, agenda, cadastro, score, entidade, dono, ciente] = await Promise.all([supabase.rpc("minha_viagem"), supabase.rpc("minha_agenda"), supabase.rpc("meu_cadastro"), supabase.rpc("score_motoristas", { p_de: somarDias(dia, -90), p_ate: dia }),
+    supabase.from("entidades").select("nome, cnpj").eq("id", pessoa.entidadeId!).maybeSingle(),
+    supabase.from("encarregados").select("email").maybeSingle(),
+    supabase.from("ciencias").select("id").eq("usuario_id", pessoa.id).eq("tipo", "localizacao").eq("versao", VERSAO).maybeSingle(),
+  ]);
+  if (viagem.error || agenda.error || cadastro.error || score.error || entidade.error || dono.error || ciente.error) throw new Error("Não foi possível carregar o seu dia.");
   const v = (viagem.data ?? [])[0] as { veiculo: string; saida_em: string; odometro_saida: number } | undefined;
   const eu = (cadastro.data ?? [])[0] as { nome: string } | undefined;
   const itens = (agenda.data ?? []) as { id: string; veiculo: string; inicio: string; fim: string; destino: string; passageiros: number }[];
 
   const minha = (score.data as LinhaScore[])[0];
+  const politica = `/privacidade/${entidade.data?.cnpj ?? ""}`;
 
   return (
     <>
@@ -38,9 +46,26 @@ export default async function Hoje() {
           <Link href="/m/cadastro" className={LINK_NORMAL}>
             Meu cadastro
           </Link>
+          <a href={politica} className={LINK_NORMAL}>
+            Privacidade
+          </a>
         </div>
       </Cabecalho>
-      {v ? <Rastreio pessoa={pessoa.id} saidaEm={v.saida_em} /> : <LimparFilas />}
+      {!ciente.data && (
+        <Painel aria-labelledby="m-aviso" className="grid gap-3 p-5">
+          <h2 id="m-aviso" className="text-lg">
+            Sua localização na viagem
+          </h2>
+          <p>{avisoLocalizacao(entidade.data?.nome ?? "a entidade", dono.data?.email)}</p>
+          <form action={registrarCiencia.bind(null, "localizacao")}>
+            <Botao type="submit" variante="destaque">
+              Estou ciente
+            </Botao>
+          </form>
+        </Painel>
+      )}
+      {/* A posição só sai do aparelho depois de o aviso ter sido visto. */}
+      {!v ? <LimparFilas /> : ciente.data && <Rastreio pessoa={pessoa.id} saidaEm={v.saida_em} politica={politica} />}
       <Painel aria-labelledby="m-viagem" className="grid gap-2 p-5">
         <h2 id="m-viagem" className="text-lg">
           Viagem em curso

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { exigirPapel } from "@/lib/acesso/sessao";
 import { diasEntre, somarDias } from "@/lib/alertas/alertas";
+import { salvarEncarregado } from "@/lib/privacidade/acoes";
 import { dataHora } from "@/lib/auditoria/auditoria";
 import { hoje } from "@/lib/entidade/regras";
 import { br } from "@/lib/frota/comum";
@@ -19,18 +20,36 @@ import { Tabela } from "@/ui/Tabela";
 export const metadata: Metadata = { title: "LGPD · FROTTA" };
 
 export default async function Lgpd() {
-  await exigirPapel("administrador", "controle_interno");
+  const pessoa = await exigirPapel("administrador", "controle_interno");
   const supabase = (await clienteSessao())!;
-  const [pedidos, consultas] = await Promise.all([
+  const [pedidos, consultas, encarregado] = await Promise.all([
     supabase.from("pedidos_titular").select("*").order("recebido_em", { ascending: false }).limit(100),
     supabase.rpc("lgpd_consultas"),
+    supabase.from("encarregados").select("nome, email, telefone").maybeSingle(),
   ]);
-  if (pedidos.error || consultas.error) throw new Error("Não foi possível carregar os dados da LGPD.");
+  if (pedidos.error || consultas.error || encarregado.error) throw new Error("Não foi possível carregar os dados da LGPD.");
   const dia = hoje();
 
   return (
     <>
       <Cabecalho titulo="LGPD" texto="Quem consultou dados pessoais e os pedidos dos titulares. O prazo para responder é de 15 dias." />
+      <Painel aria-labelledby="t-encarregado" className="grid gap-3 p-5">
+        <h2 id="t-encarregado" className="text-lg">
+          Encarregado de dados
+        </h2>
+        <p className="text-[13px] text-muted">A lei manda divulgar esse contato: ele aparece na página pública de privacidade.</p>
+        {pessoa.papeis.includes("administrador") ? (
+          <Formulario key={encarregado.data?.email} acao={salvarEncarregado} botao="Salvar encarregado" variante="normal">
+            <div className="grid gap-4 min-[700px]:grid-cols-3">
+              <Campo rotulo="Nome do encarregado" name="nome" required minLength={3} maxLength={120} defaultValue={encarregado.data?.nome} />
+              <Campo rotulo="E-mail do encarregado" name="email" type="email" required maxLength={120} defaultValue={encarregado.data?.email} />
+              <Campo rotulo="Telefone do encarregado" name="telefone" type="tel" required minLength={8} maxLength={20} defaultValue={encarregado.data?.telefone} />
+            </div>
+          </Formulario>
+        ) : (
+          <p>{encarregado.data ? `${encarregado.data.nome}, ${encarregado.data.email}, ${encarregado.data.telefone}` : "Ainda não indicado. O administrador da entidade cadastra."}</p>
+        )}
+      </Painel>
       <Painel aria-labelledby="t-novo" className="grid gap-4 p-5">
         <h2 id="t-novo" className="text-lg">
           Registrar pedido do titular

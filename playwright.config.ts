@@ -15,6 +15,6 @@ export default defineConfig({
     url: `http://localhost:${porta}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
-    env: { FROTTA_DESIGN: "1" },
+    env: { FROTTA_DESIGN: "1", FROTTA_RAZAO_SOCIAL: "Empresa Fictícia de Teste", FROTTA_CNPJ: "00.000.000/0001-00", FROTTA_EMAIL_PRIVACIDADE: "privacidade@exemplo.test" },
   },
 });

@@ -26,6 +26,9 @@ export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
       <Link href="/recuperar" className="text-[13px] text-accent-text underline underline-offset-4">
         Esqueci o código ou a senha
       </Link>
+      <Link href="/privacidade" className="text-[13px] text-accent-text underline underline-offset-4">
+        Política de privacidade
+      </Link>
       <p className="text-xs leading-[18px] text-muted">
         O acesso e tudo o que for lançado ficam registrados na trilha de auditoria. Cinco tentativas erradas travam o acesso por 15 minutos.
       </p>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { pedirInformacao } from "@/lib/portal/acoes";
 import { entidadeDoPortal } from "@/lib/portal/dados";
 import { ASSUNTOS } from "@/lib/portal/regras";
@@ -47,7 +48,10 @@ export default async function Informacao({ params }: { params: Promise<{ cnpj: s
             <Campo rotulo="O que você quer saber" name="descricao" required minLength={20} maxLength={1000} className="min-[700px]:col-span-2" />
           </div>
           <p className="text-xs text-muted">
-            Não precisa dizer o motivo do pedido. Seu nome, documento e e-mail são usados só para responder, pela própria {entidade.nome}.
+            Não precisa dizer o motivo do pedido. Usamos seu nome, documento e e-mail só para responder ao pedido.{" "}
+            <Link href={`/privacidade/${cnpj}`} className="underline">
+              Veja a política de privacidade.
+            </Link>
           </p>
         </Formulario>
       </Painel>

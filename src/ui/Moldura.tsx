@@ -22,6 +22,7 @@ export function Moldura({
   menu,
   administracao,
   sair,
+  privacidade,
   children,
 }: {
   usuario: Usuario;
@@ -33,6 +34,7 @@ export function Moldura({
   menu?: Entrada[];
   administracao?: boolean;
   sair?: () => Promise<void>;
+  privacidade?: string;
   children: ReactNode;
 }) {
   return (
@@ -75,7 +77,7 @@ export function Moldura({
               </Raiz>
             );
           })}
-          <MenuConta usuario={usuario} entidade={entidade.nome} administracao={administracao} sair={sair} />
+          <MenuConta usuario={usuario} entidade={entidade.nome} administracao={administracao} sair={sair} privacidade={privacidade} />
         </nav>
       </header>
 
