@@ -8,7 +8,7 @@ import { Situacao } from "@/ui/Situacao";
 
 export const metadata: Metadata = { title: "Conferir assinatura · FROTTA" };
 
-type Linha = { titulo: string; protocolo: string; versao: number; emitido_em: string; sha256: string; assinante: string | null; cargo: string | null; assinada_em: string | null };
+type Linha = { titulo: string; protocolo: string; versao: number; emitido_em: string; sha256: string; assinante: string | null; cargo: string | null; assinada_em: string | null; tipo: string | null };
 
 // Página pública: o código impresso no documento mostra se ele existe e quem assinou.
 export default async function Conferir({ searchParams }: { searchParams: Promise<{ codigo?: string }> }) {
@@ -57,6 +57,9 @@ export default async function Conferir({ searchParams }: { searchParams: Promise
           ) : (
             <>
               <Situacao nivel="ok" texto={`Assinatura válida (${assinaram.length})`} />
+              <p className="text-[13px]">
+                <b>Assinatura eletrônica com senha.</b> Não é certificado digital.
+              </p>
               <ul className="grid gap-1 text-[13px]">
                 {assinaram.map((l) => (
                   <li key={`${l.assinante}-${l.assinada_em}`}>

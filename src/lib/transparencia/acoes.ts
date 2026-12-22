@@ -57,3 +57,33 @@ export async function revogarChaveApi(_: Estado, f: FormData) {
   await exigirPapel("administrador");
   return executar("revogar_chave_api", { p_id: campo(f, "id") }, "Chave revogada.");
 }
+
+export async function registrarRecursoLai(_: Estado, f: FormData) {
+  await exigirPapel("gestor_geral", "controle_interno");
+  return executar("registrar_recurso_lai", {
+    p_pedido: campo(f, "id"), p_ciencia: campo(f, "ciencia") || null, p_recebido: campo(f, "recebido") || null,
+    p_texto: campo(f, "texto"), p_autoridade: campo(f, "autoridade"),
+  }, "Recurso registrado. O prazo para decidir é de 5 dias.");
+}
+
+export async function decidirRecursoLai(_: Estado, f: FormData) {
+  await exigirPapel("gestor_geral", "controle_interno");
+  return executar("decidir_recurso_lai", { p_id: campo(f, "id"), p_decisao: campo(f, "decisao"), p_resposta: campo(f, "resposta") }, "Decisão registrada. Avise o cidadão.");
+}
+
+export async function pedirRevisaoScore(_: Estado, f: FormData) {
+  await exigirPapel("motorista");
+  return executar("pedir_revisao_score", { p_motivo: campo(f, "motivo") }, "Pedido enviado. Uma pessoa vai analisar e responder aqui.");
+}
+
+export async function responderRevisaoScore(_: Estado, f: FormData) {
+  await exigirPapel("gestor_geral", "controle_interno");
+  return executar("responder_revisao_score", { p_id: campo(f, "id"), p_resposta: campo(f, "resposta") }, "Resposta enviada ao motorista.");
+}
+
+export async function salvarDadosPublicos(_: Estado, f: FormData) {
+  await exigirPapel("administrador");
+  return executar("salvar_dados_publicos", {
+    p_site: campo(f, "site"), p_autoridade: campo(f, "autoridade"), p_ato_numero: campo(f, "ato_numero"), p_ato_data: campo(f, "ato_data") || null,
+  }, "Dados salvos.");
+}

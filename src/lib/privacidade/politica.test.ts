@@ -20,6 +20,6 @@ describe("política de privacidade", () => {
     expect(texto({ ...entidade, escolar: true })).toContain("Código do paciente");
   });
   it("não publica frase que o sistema ainda não cumpre, nem pede consentimento", () => {
-    for (const frase of ["Pedir revisão", "Fora da viagem: nada", "antes de a mudança valer", "Aceito", "autorizo"]) expect(texto({ ...entidade, escolar: true })).not.toContain(frase);
+    for (const frase of ["Fora da viagem: nada", "antes de a mudança valer", "Aceito", "autorizo"]) expect(texto({ ...entidade, escolar: true })).not.toContain(frase);
   });
 });

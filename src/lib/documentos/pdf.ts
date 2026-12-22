@@ -82,7 +82,7 @@ export async function gerarPdf({ timbrado: t, ...doc }: DadosDocumento) {
 
   const rodape = () => {
     const carimbo = doc.protocolo
-      ? [`Protocolo ${doc.protocolo} · versão ${doc.versao} · emitido em ${doc.emitidoEm}`, `Código de conferência: ${doc.codigo}`]
+      ? [`Protocolo ${doc.protocolo} · versão ${doc.versao} · emitido em ${doc.emitidoEm}`, `Código de conferência: ${doc.codigo}`, "Se assinado no FROTTA: assinatura eletrônica com senha, sem certificado digital."]
       : [`Emitido em ${doc.emitidoEm}`];
     const texto = t.modelo === "imagem" && imagemRodape ? [] : quebrar(t.rodape, normal, 9);
     y = 40 + carimbo.length * 11;

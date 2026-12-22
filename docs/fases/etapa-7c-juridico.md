@@ -6,8 +6,8 @@ Origem: revisão feita por IA em 22/12/2026, sem assinatura de advogado. Um PR p
 |---|---|---|
 | A | Posição do motorista | no `main` (PR 53) |
 | B | Pacientes e alunos | no `main` (PR 54) |
-| C | Política de privacidade | neste PR |
-| D | Ajustes (portal, assinatura, nota, titular, recurso LAI, acessibilidade, acessos) | a fazer |
+| C | Política de privacidade | no `main` (PR 55) |
+| D | Ajustes (portal, assinatura, nota, titular, recurso LAI, acessibilidade, acessos) | neste PR |
 | E | Documentos | a fazer |
 
 O site público e o gerador (antes chamados de 7c no plano) continuam pendentes e passam para depois destas correções.
@@ -66,3 +66,15 @@ Limites: aluno matriculado para o ano seguinte antes da data de fim também é a
 - O texto omite dados que o sistema guarda: nomes de passageiros e de quem recebe no destino, CPF do usuário do sistema.
 - "Supabase em São Paulo" é o plano; conferir o projeto de produção.
 - "O celular da entidade" é regra da prefeitura; o sistema não confere de quem é o aparelho.
+
+## Parte D
+
+- Portal: aviso de portal complementar em contratos, gastos e rodapé, com o portal oficial (cadastrado pela entidade) e o PNCP.
+- Assinatura com senha: decisão 0011. Aviso ao prefeito, tipo gravado, ato por entidade.
+- Nota do motorista: "Pedir revisão" em `/m`; gestor ou controle interno responde em Score de motoristas.
+- Titular: cinco tipos novos; prazo de 15 dias.
+- LAI: autoridade de recurso cadastrada (obrigatória para negar), aviso na resposta, registro e decisão do recurso por outra pessoa.
+- Acessibilidade: símbolo e `/acessibilidade`; roteiro em `roteiro-acessibilidade.md`.
+- Registros de acesso: já ficam na trilha (`auditoria`, com usuário, data e IP), sem alteração nem exclusão pela API e sem limpeza agendada. Só acrescentei o teste.
+
+Limites: recurso de pedido sem resposta (omissão) não se registra; pedidos respondidos antes desta versão não guardam quem respondeu, então a trava do recurso não vale para eles; recurso fora dos 10 dias é registrado e marcado.

@@ -78,7 +78,7 @@ export function secoes(e: Empresa, entidade?: Entidade | null): Secao[] {
     },
     {
       titulo: "Nota do motorista",
-      paragrafos: ["O sistema calcula uma nota de 0 a 100 com multas, ocorrências, atrasos na devolução e consumo dos últimos 90 dias. Você vê a sua nota e o que tirou pontos. Ela serve para orientar e treinar."],
+      paragrafos: ["O sistema calcula uma nota de 0 a 100 com multas, ocorrências, atrasos na devolução e consumo dos últimos 90 dias. Você vê a sua nota e o que tirou pontos. Ela serve para orientar e treinar. Se discordar, toque em \"Pedir revisão\". Uma pessoa vai analisar e responder."],
     },
     {
       titulo: "Com quem compartilhamos",

@@ -5,6 +5,7 @@ import { Cabecalho } from "@/ui/Cabecalho";
 import { Escolha } from "@/ui/Escolha";
 import { Painel } from "@/ui/Painel";
 import { Baixar, Tabela } from "../pecas";
+import { Complementar } from "../Complementar";
 
 type Props = { params: Promise<{ cnpj: string }>; searchParams: Promise<Record<string, string | undefined>> };
 
@@ -19,6 +20,7 @@ export default async function Contratos({ params, searchParams }: Props) {
   return (
     <>
       <Cabecalho titulo="Contratos da frota" texto="Contratos de combustível, manutenção e locação, com o que já foi executado." />
+      <Complementar cnpj={cnpj} />
       <Painel aria-label="Contratos">
         <form className="flex flex-wrap items-end gap-3 p-4 print:hidden" role="search">
           <Escolha rotulo="Tipo" name="tipo" defaultValue={tipo}>
