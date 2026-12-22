@@ -66,6 +66,7 @@ select public.tst_entrar('b2');
 select is_empty('select 1 from public.confirmacoes_escolar', 'outra entidade não lê');
 
 -- 2. Pedido de veículo para paciente.
+reset role; -- criar função de apoio exige o dono do esquema
 create temp table tst_dia as select current_date + 7 as d;
 grant select on tst_dia to authenticated;
 create function public.tst_pedido(p_nomes text, p_paciente boolean) returns uuid language sql as $$
@@ -73,6 +74,7 @@ create function public.tst_pedido(p_nomes text, p_paciente boolean) returns uuid
     'Hospital regional e volta', 100, 'Consulta agendada no hospital regional.', false, 2, p_nomes, 'ambulancia', 'Recepção', '', true, false, p_paciente)
 $$;
 grant execute on function public.tst_pedido(text, boolean) to authenticated;
+set local role authenticated;
 select public.tst_entrar('a2');
 select throws_ok($$select public.tst_pedido('Pessoa Fictícia', true)$$, 'P0001',
   'Viagem de paciente não leva nomes. Informe só a quantidade de pessoas.', 'paciente com nome é recusado');
