@@ -22,7 +22,7 @@ export async function enviarPedido(_: Estado, formData: FormData): Promise<Estad
     "enviar_solicitacao",
     {
       p_unidade: p.unidade, p_finalidade: p.finalidade, p_data: p.data, p_saida: p.saida, p_data_volta: p.data_volta, p_volta: p.volta, p_origem: p.origem,
-      p_percurso: p.percurso, p_km: p.km, p_justificativa: p.justificativa, p_fora: p.fora === "sim", p_passageiros: p.passageiros, p_nomes: p.nomes,
+      p_percurso: p.percurso, p_km: p.km, p_justificativa: p.justificativa, p_fora: p.fora === "sim", p_passageiros: p.passageiros, p_nomes: p.nomes, p_paciente: p.paciente === "sim",
       p_tipo: p.tipo, p_responsavel: p.responsavel, p_carga: p.carga, p_motorista: p.motorista === "sim", p_acessibilidade: p.acessibilidade === "sim",
     },
     "Seu perfil não pode pedir veículo para esta secretaria.",

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { enviarOcorrencia } from "@/lib/movel/acoes";
 import { enfileirar, lerFila, marcarRecusa, pendentes, remover, TIPOS_OCORRENCIA, type ItemFila } from "@/lib/movel/fila";
+import { SEM_PACIENTE } from "@/lib/uso/aviso";
 import { Botao } from "@/ui/Botao";
 
 type Veiculo = { id: string; rotulo: string };
@@ -87,8 +88,9 @@ export function Fila({ veiculos }: { veiculos: Veiculo[] }) {
         </label>
         <label className="grid gap-1 text-sm font-medium">
           O que aconteceu
-          <textarea name="descricao" required minLength={5} maxLength={500} rows={4} className="rounded-md border border-border bg-fundo p-3" />
+          <textarea name="descricao" required minLength={5} maxLength={500} rows={4} aria-describedby="m-sem-paciente" className="rounded-md border border-border bg-fundo p-3" />
         </label>
+        <p id="m-sem-paciente" className="-mt-2 text-xs text-muted">{SEM_PACIENTE}</p>
         <Botao type="submit">Registrar ocorrência</Botao>
         <p role="status" aria-live="polite" className="text-sm text-muted">
           {aviso}

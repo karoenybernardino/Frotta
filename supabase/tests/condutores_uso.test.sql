@@ -19,7 +19,7 @@ from unnest(array[
   'public.salvar_condutor(uuid, uuid, text, text, text, text, text, text, text, date, date, text[], uuid, boolean)',
   'public.ver_documentos_condutor(uuid)', 'public.condutores_disponiveis()',
   'public.registrar_transferencia(uuid, uuid, uuid, date, text, date, text, uuid, integer, text, text[], text, text)',
-  'public.enviar_solicitacao(uuid, text, date, time, date, time, text, text, integer, text, boolean, integer, text, text, text, text, boolean, boolean)',
+  'public.enviar_solicitacao(uuid, text, date, time, date, time, text, text, integer, text, boolean, integer, text, text, text, text, boolean, boolean, boolean)',
   'public.aprovar_solicitacao(uuid, uuid, uuid)', 'public.reservar_veiculo(uuid, uuid, date, time, time, integer, text, text)',
   'public.registrar_saida(uuid, uuid, integer)', 'public.dar_visto_viagem(uuid)']) f;
 select table_privs_are('public', t, 'authenticated', array['SELECT'], t || ': só leitura direta')

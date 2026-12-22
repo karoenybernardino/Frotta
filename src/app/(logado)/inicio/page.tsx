@@ -5,6 +5,8 @@ import { exigirSessao } from "@/lib/acesso/sessao";
 import { carregarAlertas } from "@/lib/alertas/dados";
 import { DIAS_OS, diasEntre } from "@/lib/alertas/alertas";
 import { hoje } from "@/lib/entidade/regras";
+import { fimAnoLetivo, moduloEscolar } from "@/lib/escolar/dados";
+import { avisoAnoLetivo } from "@/lib/escolar/regras";
 import { conferirMes } from "@/lib/fechamento/dados";
 import { CODIGOS, diasParaPrazo, mesPedido, nomeMes, TABELAS_FROTA } from "@/lib/fechamento/fechamento";
 import { br, um } from "@/lib/frota/comum";
@@ -76,6 +78,10 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
       tipo: a.tipo === "Contrato" ? "p" : "a", id: a.placa ?? a.tipo, titulo: a.titulo, texto: `${a.secretaria ? `${a.secretaria}. ` : ""}${a.texto}`, href: a.href, acao: a.tipo === "Contrato" ? "Abrir" : "Analisar",
     })),
   ];
+  if (gestor && (await moduloEscolar(supabase, pessoa.entidadeId!))) {
+    const aviso = avisoAnoLetivo(await fimAnoLetivo(supabase), dia);
+    if (aviso) itens.unshift({ tipo: "p", id: "Escolar", titulo: "Ano letivo", texto: aviso, href: "/escolar/alunos", acao: "Abrir" });
+  }
   const fila = itens.filter((i) => !filtro || i.tipo === filtro).slice(0, 8);
   const dias = diasParaPrazo(mes, dia);
   const certas = CODIGOS.filter((c) => !erros.some((e) => e.tabela === c)).length;

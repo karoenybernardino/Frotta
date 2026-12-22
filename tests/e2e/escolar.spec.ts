@@ -12,6 +12,7 @@ test.describe("transporte escolar", () => {
     await expect(page.getByText("está desligado")).toBeVisible();
 
     const ok = async (r: PromiseLike<{ error: unknown }>) => expect((await r).error).toBeNull();
+    await ok(banco.from("confirmacoes_escolar").insert({ entidade_id: entidade, base_legal: true, aviso_publicado: true, ripd_assinado: true, encarregado_indicado: true, confirmado_por: entidade }));
     await ok(banco.from("entidade_modulos").insert({ entidade_id: entidade, modulo: "escolar_pacientes", ativo: true, motivo: "Teste" }));
     await ok(banco.from("unidades").insert({ id: unidade, entidade_id: entidade, nome: "Educação de Teste" }));
 

@@ -170,3 +170,11 @@ export function csv(linhas: string[][]) {
   const celula = (v: string) => `"${(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
   return `﻿${linhas.map((l) => `${l.map(celula).join(";")}\r\n`).join("")}`;
 }
+
+/** As quatro confirmações antes de ligar Escolar e pacientes (colunas de confirmacoes_escolar). */
+export const CONFIRMACOES_ESCOLAR = {
+  base_legal: "A entidade definiu a base legal.",
+  aviso_publicado: "O aviso de privacidade foi publicado.",
+  ripd_assinado: "O relatório de impacto foi assinado.",
+  encarregado_indicado: "O encarregado de dados foi indicado.",
+} as const;

@@ -66,6 +66,7 @@ test.describe("condutores e uso dos veículos", () => {
     await page.getByLabel("Passageiros").fill("3");
     await page.getByLabel("Quem recebe no destino").fill("Recepção do hospital");
     await page.getByLabel("Percurso").fill("Hospital regional e volta");
+    await page.getByLabel("É viagem de paciente ou acompanhante?").selectOption("nao");
     await page.getByLabel("Nomes de quem vai").fill("Pessoa Fictícia Um, Pessoa Fictícia Dois");
     await page.getByLabel("Por que o veículo é necessário").fill("Consulta agendada no hospital regional.");
     await page.getByRole("button", { name: "Enviar pedido" }).click();

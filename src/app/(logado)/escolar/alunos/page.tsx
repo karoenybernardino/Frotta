@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { exigirPapel } from "@/lib/acesso/sessao";
-import { incluirAluno, retirarAluno } from "@/lib/escolar/acoes";
-import { moduloEscolar } from "@/lib/escolar/dados";
-import { PAPEIS_ALUNOS, SERIES, TURNOS } from "@/lib/escolar/regras";
+import { definirFimAnoLetivo, incluirAluno, retirarAluno } from "@/lib/escolar/acoes";
+import { fimAnoLetivo, moduloEscolar } from "@/lib/escolar/dados";
+import { PAPEIS_ALUNOS, SERIES, TURNOS, avisoAnoLetivo } from "@/lib/escolar/regras";
+import { hoje } from "@/lib/entidade/regras";
 import { clienteSessao } from "@/lib/supabase/servidor";
 import { Botao } from "@/ui/Botao";
 import { Cabecalho } from "@/ui/Cabecalho";
@@ -23,6 +24,8 @@ export default async function Alunos({ searchParams }: { searchParams: Promise<{
     moduloEscolar(supabase, pessoa.entidadeId!),
     supabase.from("rotas_escolares").select("id, nome, turno, paradas, veiculo_id").eq("ativa", true).order("nome"),
   ]);
+  const fim = await fimAnoLetivo(supabase);
+  const aviso = ligado ? avisoAnoLetivo(fim, hoje()) : null;
   if (rotas.error) throw new Error("Não foi possível carregar as rotas.");
   const rota = rotas.data.find((r) => r.id === pedida) ?? rotas.data[0];
   const [alunos, veiculo] = rota
@@ -37,6 +40,14 @@ export default async function Alunos({ searchParams }: { searchParams: Promise<{
     <>
       <Cabecalho titulo="Alunos por rota" texto="Só o dado necessário: nome, série e parada. Sem CPF, endereço completo ou dado de saúde (LGPD)." />
       {!ligado && <p role="status" className="font-semibold">O módulo Escolar e pacientes está desligado para a sua entidade.</p>}
+      {aviso && <p role="status" className="font-semibold">{aviso}</p>}
+      {ligado && pessoa.papeis.includes("gestor_geral") && (
+        <Painel aria-label="Ano letivo" className="p-4">
+          <Formulario key={fim ?? ""} acao={definirFimAnoLetivo} botao="Salvar data" variante="normal">
+            <Campo rotulo="Fim do ano letivo" name="fim" type="date" required min={hoje()} defaultValue={fim ?? ""} dica="Depois desse dia, os nomes dos alunos são apagados." />
+          </Formulario>
+        </Painel>
+      )}
       {!rota ? (
         <p className="text-muted">Cadastre uma rota primeiro.</p>
       ) : (
