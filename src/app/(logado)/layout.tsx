@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { sair } from "@/lib/acesso/acoes";
-import { VERSAO_TERMOS, empresa, versaoPolitica } from "@/lib/privacidade/politica";
+import { empresa, versaoPolitica, versaoTermos } from "@/lib/privacidade/politica";
 import { Ciencia } from "./Ciencia";
 import { exigirSessao } from "@/lib/acesso/sessao";
 import { clienteSessao } from "@/lib/supabase/servidor";
@@ -34,7 +34,7 @@ export default async function LayoutLogado({ children }: { children: ReactNode }
       ]);
       if (dono.error || cientes.error) throw new Error("Não foi possível carregar a política de privacidade.");
       const leu = (tipo: string, versao: string) => cientes.data.some((c) => c.tipo === tipo && c.versao === versao);
-      if (!leu("termos", VERSAO_TERMOS) || !leu("politica", versaoPolitica(empresa(), !!dono.data))) return <Ciencia href={privacidade} sair={sair} />;
+      if (!leu("termos", versaoTermos(empresa())) || !leu("politica", versaoPolitica(empresa(), !!dono.data))) return <Ciencia href={privacidade} sair={sair} />;
     }
     if (imagem.data?.[0]) brasao = `/anexos/${imagem.data[0].id}`;
   }
