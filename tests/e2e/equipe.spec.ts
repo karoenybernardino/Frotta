@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 
+import { aceitar } from "./apoio";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -119,6 +120,7 @@ test.describe("equipe com banco", () => {
     await cliente.getByLabel("Repita a senha", { exact: true }).fill(SENHA);
     await cliente.getByRole("button", { name: "Salvar senha" }).click();
     await expect(cliente).toHaveURL(/\/inicio$/);
+    await aceitar(cliente);
     await cliente.goto("/equipe/clientes");
     await expect(cliente).toHaveURL(/\/inicio$/);
     await cliente.goto("/administracao/suporte");

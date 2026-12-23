@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { sair } from "@/lib/acesso/acoes";
-import { VERSAO, empresa, empresaCompleta } from "@/lib/privacidade/politica";
+import { VERSAO_TERMOS, empresa, versaoPolitica } from "@/lib/privacidade/politica";
 import { Ciencia } from "./Ciencia";
 import { exigirSessao } from "@/lib/acesso/sessao";
 import { clienteSessao } from "@/lib/supabase/servidor";
@@ -26,14 +26,15 @@ export default async function LayoutLogado({ children }: { children: ReactNode }
     if (!data) redirect("/entrar");
     entidade = data.nome;
     privacidade = `/privacidade/${data.cnpj}`;
-    // Primeiro acesso e cada versão nova da política vigente: registrar a ciência.
-    if (empresaCompleta(empresa())) {
-      const [dono, ciente] = await Promise.all([
+    // Primeiro acesso e cada versão nova dos termos ou da política: a pessoa confirma que leu.
+    if (pessoa.tabela === "usuarios") {
+      const [dono, cientes] = await Promise.all([
         supabase.from("encarregados").select("id").maybeSingle(),
-        supabase.from("ciencias").select("id").eq("usuario_id", pessoa.id).eq("tipo", "politica").eq("versao", VERSAO).maybeSingle(),
+        supabase.from("ciencias").select("tipo, versao").eq("usuario_id", pessoa.id),
       ]);
-      if (dono.error || ciente.error) throw new Error("Não foi possível carregar a política de privacidade.");
-      if (dono.data && !ciente.data) return <Ciencia href={privacidade} sair={sair} />;
+      if (dono.error || cientes.error) throw new Error("Não foi possível carregar a política de privacidade.");
+      const leu = (tipo: string, versao: string) => cientes.data.some((c) => c.tipo === tipo && c.versao === versao);
+      if (!leu("termos", VERSAO_TERMOS) || !leu("politica", versaoPolitica(empresa(), !!dono.data))) return <Ciencia href={privacidade} sair={sair} />;
     }
     if (imagem.data?.[0]) brasao = `/anexos/${imagem.data[0].id}`;
   }

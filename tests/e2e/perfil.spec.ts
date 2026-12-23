@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 
+import { aceitar } from "./apoio";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -78,6 +79,7 @@ test.describe("com banco", () => {
     const outro = await (await browser.newContext()).newPage();
     await entrar(outro, pessoa, ATUAL);
     await expect(outro).toHaveURL(/\/inicio$/);
+    await aceitar(outro);
 
     await entrar(page, pessoa, ATUAL);
     await expect(page).toHaveURL(/\/inicio$/);
@@ -107,6 +109,7 @@ test.describe("com banco", () => {
   test("cinco senhas atuais erradas travam, mesmo com a certa depois", async ({ page }) => {
     await entrar(page, travada, ATUAL);
     await expect(page).toHaveURL(/\/inicio$/);
+    await aceitar(page);
     await page.goto("/perfil");
     for (let i = 0; i < 5; i++) {
       await trocar(page, "Errada12345");
