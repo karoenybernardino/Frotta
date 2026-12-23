@@ -70,7 +70,7 @@ export default async function Licenciamento({ searchParams }: { searchParams: Pr
           const s = situacaoPrazo(diasEntre(dia, v.vence_em));
           return {
             id: v.id,
-            celulas: [placa.get(v.veiculo_id) ?? "", TIPOS_VENCIMENTO[v.tipo as keyof typeof TIPOS_VENCIMENTO], br(v.vence_em), <Situacao key="s" nivel={s.nivel} texto={s.rotulo} />, v.comprovante, <Link key="a" href={`/licenciamento?anexos=${v.id}`} className="underline" aria-label={`Anexos de ${placa.get(v.veiculo_id)}, ${TIPOS_VENCIMENTO[v.tipo as keyof typeof TIPOS_VENCIMENTO]}`}>Anexar ou ver</Link>],
+            celulas: [placa.get(v.veiculo_id) ?? "", TIPOS_VENCIMENTO[v.tipo as keyof typeof TIPOS_VENCIMENTO], br(v.vence_em), <Situacao key="s" nivel={s.nivel} texto={s.rotulo} />, v.comprovante, <Link key="a" href={`/licenciamento?anexos=${v.id}`} className="underline">Anexar ou ver<span className="sr-only">: {placa.get(v.veiculo_id)}, {TIPOS_VENCIMENTO[v.tipo as keyof typeof TIPOS_VENCIMENTO]}</span></Link>],
           };
         })}
       />

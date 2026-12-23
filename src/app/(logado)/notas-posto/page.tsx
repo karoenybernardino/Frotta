@@ -97,8 +97,8 @@ export default async function NotasPosto({ searchParams }: { searchParams: Promi
                       <Situacao nivel={n.situacao === "conferida" ? "ok" : "erro"} texto={n.situacao === "conferida" ? "Confere" : "Diverge"} />
                     </td>
                     <td>
-                      <Link href={`/notas-posto?anexos=${n.id}`} className="underline" aria-label={`Comprovante da nota ${n.numero}`}>
-                        {pode ? "Anexar ou ver" : "Ver"}
+                      <Link href={`/notas-posto?anexos=${n.id}`} className="underline">
+                        {pode ? "Anexar ou ver" : "Ver"}<span className="sr-only">: nota {n.numero}</span>
                       </Link>
                     </td>
                   </tr>
