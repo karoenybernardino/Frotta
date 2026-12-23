@@ -40,8 +40,9 @@ select lives_ok($$select public.salvar_encarregado('Pessoa Fictícia', 'dpo@exem
 select lives_ok($$select public.registrar_ciencia('politica', '1.0')$$, 'registra a ciência');
 select lives_ok($$select public.registrar_ciencia('politica', '1.0')$$, 'repetir não dá erro');
 select lives_ok($$select public.registrar_ciencia('politica', '1.1')$$, 'versão nova é outro registro');
-select throws_ok($$select public.registrar_ciencia('consentimento', '1.0')$$, '23514', null, 'só política e localização');
+select throws_ok($$select public.registrar_ciencia('consentimento', '1.0')$$, '23514', null, 'tipo desconhecido é recusado');
 select is((select count(*)::integer from public.ciencias), 2, 'um registro por versão');
+select lives_ok($$select public.registrar_ciencia('termos', '0.1')$$, 'registra a ciência dos termos');
 
 select public.tst_entrar('b1');
 select is_empty('select 1 from public.encarregados', 'outra entidade não lê o encarregado direto');

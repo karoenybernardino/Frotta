@@ -2,6 +2,9 @@
 
 export const VERSAO = "1.0";
 export const DATA = "22/12/2026";
+// Enquanto é rascunho. Quando o texto passar a valer, a versão muda e cada pessoa confirma de novo, uma vez.
+export const VERSAO_RASCUNHO = "0.1";
+export const VERSAO_TERMOS = VERSAO_RASCUNHO;
 
 export type Empresa = { razao: string; cnpj: string; email: string };
 export type Entidade = { nome: string; cnpj: string; escolar: boolean; encarregado: { nome: string; email: string; telefone: string } | null };
@@ -28,6 +31,9 @@ export const vigente = (e: Empresa, entidade: Entidade | null | undefined) => !!
 export const cnpjFormatado = (c: string) => c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
 
 export type Secao = { titulo: string; paragrafos?: string[]; lista?: string[]; tabela?: { colunas: string[]; linhas: string[][] } };
+
+/** Versão da política que a pessoa confirma: rascunho até ter os dados da empresa e o encarregado. */
+export const versaoPolitica = (e: Empresa, temEncarregado: boolean) => (empresaCompleta(e) && temEncarregado ? VERSAO : VERSAO_RASCUNHO);
 
 const FALTA = "a definir";
 

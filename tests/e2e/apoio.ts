@@ -53,6 +53,13 @@ export async function criarEntidade(sigla: string, papeis: string[]) {
   return { banco, entidade, municipio, codigos, ids, unidade };
 }
 
+/** Primeiro acesso: confirma os Termos de uso e a Política de privacidade. */
+export async function aceitar(page: Page) {
+  await page.getByRole("checkbox", { name: /Li os Termos de uso/ }).check();
+  await page.getByRole("button", { name: "Li e confirmo" }).click();
+  await expect(page.getByRole("button", { name: "Li e confirmo" })).toHaveCount(0);
+}
+
 /** Primeiro acesso: segundo fator, senha própria e tela inicial. */
 export async function entrar(page: Page, codigo: string, comFator = true) {
   await page.goto("/entrar");
@@ -69,6 +76,7 @@ export async function entrar(page: Page, codigo: string, comFator = true) {
   await page.getByLabel("Repita a senha", { exact: true }).fill(NOVA);
   await page.getByRole("button", { name: "Salvar senha" }).click();
   await expect(page).toHaveURL(/\/(inicio|posto|oficina|m|prefeito)$/);
+  await aceitar(page);
 }
 
 export async function semViolacoes(page: Page) {
