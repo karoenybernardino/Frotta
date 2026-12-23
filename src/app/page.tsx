@@ -7,7 +7,7 @@ import { MapaDemo } from "./MapaDemo";
 import { MenuSite } from "./MenuSite";
 import { RodapeSite } from "./SiteBase";
 import { Caminho } from "./Caminho";
-import { FoneVivo } from "./FoneVivo";
+import { Jornada } from "./Jornada";
 import { SeletorTema } from "@/ui/SeletorTema";
 
 // Só o que a Frota ao vivo faz de verdade (decisões 0008 e 0013).
@@ -281,16 +281,9 @@ export default function Pagina() {
         </section>
 
         <section className="sec faixa-cor" id="app" aria-labelledby="h-app">
-          <div className="in dois meio">
-            <div>
-              <p className="selo">Aplicativo</p><h2 id="h-app">Um app para quem está <em>na rua e no posto</em></h2>
-              <dl className="quem">
-                <div><dt>Motorista</dt><dd>Vê a viagem e as reservas, mostra o QR ao posto, marca a presença e registra ocorrência.</dd></div>
-                <div><dt>Guarda da garagem</dt><dd>Registra quem saiu e quem voltou, com hodômetro e hora.</dd></div>
-                <div><dt>Posto</dt><dd>O frentista lê o QR e confirma os litros. O posto consulta o histórico das próprias requisições.</dd></div>
-              </dl>
-            </div>
-            <FoneVivo />
+          <div className="in">
+            <p className="selo">Aplicativo</p><h2 id="h-app">Um app para quem está <em>na rua e no posto</em></h2>
+            <Jornada />
           </div>
         </section>
 

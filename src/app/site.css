@@ -126,11 +126,11 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
   .convite{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between;margin-top:32px;padding:24px 28px;border-radius:14px;background:#002941}
   .convite h3{font-size:20px;line-height:26px}.convite p{margin-top:4px;font-size:14px;line-height:22px;color:var(--text-muted)}
   
-  .celulares{display:flex;gap:clamp(12px,3vw,28px);justify-content:center;align-items:flex-start}
-  .celulares .fone{width:min(260px,47%)}.celulares .fone+.fone{margin-top:56px}
-  .quem{margin:32px 0 0;display:grid;gap:0}
-  .quem div{padding:18px 0;border-top:1px solid var(--border)}
-  .quem dt{font:600 19px/26px var(--font-barlow),sans-serif}.quem dd{margin:4px 0 0;font-size:14px;line-height:22px;color:var(--text-muted);max-width:56ch}
+  
+  
+  
+  
+  
   
   .colunas{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:36px 0 0}
   .colunas li{padding:22px;border:1px solid var(--border);border-radius:14px;background:var(--bg)}
@@ -196,7 +196,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
     .capa .lead{animation-delay:.1s}.capa .chamadas{animation-delay:.2s}
     .capa .vitrine{animation-delay:.25s}
     .vitrine>.fone{animation:flutua 6s ease-in-out infinite}
-    .celulares .fone{animation:flutua 7s ease-in-out infinite}.celulares .fone+.fone{animation-delay:-3.5s}
+    
     .aviso-vivo{display:flex;align-items:center;gap:8px;position:absolute;left:-12px;top:52%;padding:10px 16px;border:1px solid var(--border-forte);border-radius:999px;background:var(--surface);font-size:13px;box-shadow:0 16px 32px -12px rgba(0,0,0,.7);transform:scale(0);animation:pipoca 12s ease infinite}
     .aviso-vivo:nth-of-type(2){top:8%;animation-delay:4s}.aviso-vivo:nth-of-type(3){top:72%;animation-delay:8s}
     .aviso-vivo svg{color:var(--ambar)}
@@ -298,16 +298,27 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
 /* Travas em linhas curtas: só o nome e o que acontece */
 .site .travas li{padding:10px 0}.site .travas b{font-size:15px;line-height:20px}.site .travas em{grid-row:auto}
 
-/* Celular do motorista em funcionamento */
-.site .fone-vivo{display:grid;justify-items:center;gap:12px;font-size:14px}
-.site .fone-vivo .fone{position:relative;width:min(270px,100%)}
-.site .fone-vivo .trilho{display:flex;transition:translate .6s cubic-bezier(.2,.7,.2,1)}
-.site .fone-vivo .trilho img{flex:0 0 100%;min-width:0}
-.site .fone-vivo .toque{position:absolute;left:50%;top:62%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(240,170,60,.55);opacity:0;pointer-events:none}
-@media(prefers-reduced-motion:no-preference){.site .fone-vivo .toque{animation:toque 3.5s ease-out}}
-@media(prefers-reduced-motion:reduce){.site .fone-vivo .trilho{transition:none}}
-@keyframes toque{0%,72%{opacity:0;scale:.4}82%{opacity:1;scale:1}100%{opacity:0;scale:1.6}}
-.site .fone-vivo .controles{display:flex;align-items:center;gap:4px}
-.site .fone-vivo .ponto{width:28px;height:28px;border:0;background:radial-gradient(circle,var(--border-forte) 5px,transparent 6px);cursor:pointer}
-.site .fone-vivo .ponto[aria-pressed="true"]{background:radial-gradient(circle,var(--accent-text) 6px,transparent 7px)}
-.site .fone-vivo .pausa{min-height:32px;margin-left:8px;padding:0 12px;border:1px solid var(--border-forte);border-radius:10px;background:transparent;color:inherit;cursor:pointer}
+/* Aplicativo: o passo da vez vira cartão e o celular preso ao lado troca de tela */
+.site .jornada{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;margin-top:24px}
+.site .jornada ol{list-style:none;margin:0;padding:0}
+.site .jornada li{display:flex;align-items:center;min-height:62vh}
+.site .jornada .cartao{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 18px;padding:26px 28px;border:1px solid transparent;border-radius:22px;transition:background-color .35s,border-color .35s,box-shadow .35s}
+.site .jornada .cartao span{grid-row:1/span 2;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--border-forte);border-radius:50%;font:600 17px/1 var(--font-barlow),sans-serif;transition:background-color .35s}
+.site .jornada h3{font-size:21px;line-height:28px;color:var(--text-muted)}
+.site .jornada p{font-size:15px;line-height:24px;color:var(--text-muted)}
+.site .jornada .vez .cartao{background:var(--surface);border-color:var(--border);box-shadow:0 24px 50px -28px rgba(4,23,42,.55)}
+.site .jornada .vez .cartao span{background:var(--ambar);border-color:var(--ambar);color:var(--petroleo)}
+.site .jornada .vez h3{color:var(--text)}
+.site .jornada .preso{position:sticky;top:calc(var(--topo) + 16px);align-self:start;display:grid;justify-items:center}
+.site .jornada .preso .fone{display:grid;width:min(290px,calc((100vh - var(--topo) - 48px)/2))}
+.site .jornada .preso .fone div{grid-area:1/1;opacity:0;translate:24px 0;transition:opacity .45s,translate .45s}
+.site .jornada .preso .fone div.vez{opacity:1;translate:0}
+.site .jornada .preso img{display:block;width:100%;height:auto}
+.site .jornada .no-celular{display:none}
+@media(max-width:900px){
+  .site .jornada{grid-template-columns:minmax(0,1fr)}.site .jornada .preso{display:none}
+  .site .jornada li{display:grid;justify-items:center;gap:16px;min-height:0;padding:18px 0}
+  .site .jornada .cartao{justify-self:stretch;padding:18px}
+  .site .jornada .no-celular{display:block;width:min(250px,80%)}
+}
+@media(prefers-reduced-motion:reduce){.site .jornada .preso .fone div{transition:none;translate:0}}
