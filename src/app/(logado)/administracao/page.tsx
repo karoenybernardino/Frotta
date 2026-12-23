@@ -31,7 +31,7 @@ export default async function Administracao() {
       <ul className="grid gap-4 min-[700px]:grid-cols-2">
         {TELAS.filter((tela) => administrador || tela[3]).map(([href, nome, texto]) => (
           <li key={href}>
-            <Link href={href} className="grid h-full gap-1 rounded-[14px] border border-border bg-surface p-5 hover:border-border-forte">
+            <Link href={href} className="salta grid h-full gap-1 rounded-[14px] border border-border bg-surface p-5 hover:border-border-forte">
               <strong className="text-base">{nome}</strong>
               <span className="text-[13px] leading-5 text-muted">{texto}</span>
             </Link>

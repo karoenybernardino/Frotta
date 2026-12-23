@@ -60,7 +60,7 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
       </Cabecalho>
       <dl className="grid grid-cols-2 gap-3 min-[900px]:grid-cols-4">
         {numeros.map(([nome, valor]) => (
-          <div key={nome} className="rounded-[14px] border border-border bg-surface px-5 py-3">
+          <div key={nome} className="salta rounded-[14px] border border-border bg-surface px-5 py-3">
             <dt className="text-xs text-muted">{nome}</dt>
             <dd className="font-titulo text-2xl font-semibold tabular-nums">{valor}</dd>
           </div>

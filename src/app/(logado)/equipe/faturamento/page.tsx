@@ -39,7 +39,7 @@ export default async function Faturamento({ searchParams }: { searchParams: Prom
       <Cabecalho titulo="Faturamento" texto="Notas emitidas para os clientes e o que já foi recebido." />
       <ul className="grid grid-cols-3 gap-3">
         {(["a_vencer", "em_atraso", "paga"] as const).map((e) => (
-          <li key={e} className="min-w-0 rounded-[14px] border border-border bg-surface p-4">
+          <li key={e} className="salta min-w-0 rounded-[14px] border border-border bg-surface p-4">
             <span className="block text-xs text-muted">{ROTULOS[e][1]}</span>
             <span className="block font-titulo text-xl tabular-nums">{reais.format(soma(e))}</span>
           </li>
