@@ -1,24 +1,53 @@
 /* eslint-disable @next/next/no-img-element -- imagens estáticas já no tamanho final. */
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ARTIGOS } from "@/lib/blog";
 import { Icone, type NomeIcone } from "@/ui/Icone";
+import { MapaDemo } from "./MapaDemo";
 import { MenuSite } from "./MenuSite";
 import { RodapeSite } from "./SiteBase";
+
+// Só o que a Frota ao vivo faz de verdade (decisões 0008 e 0013).
+const MAPA = [
+  ["A garagem registra a saída", "O guarda anota o veículo, o motorista e o hodômetro. A viagem começa aí."],
+  ["O celular envia a posição", "Só durante a viagem, com o app do FROTTA aberto e a tela ligada. O motorista vê o aviso na tela."],
+  ["O gestor acompanha no mapa", "Atualiza a cada 15 segundos: andando, parado ou sem sinal há mais de 5 minutos. Cada responsável vê a sua secretaria."],
+  ["A entrada encerra o envio", "Depois do retorno o sistema não recebe mais posição. As posições são apagadas em 90 dias."],
+];
 
 export const metadata: Metadata = {
   title: "FROTTA: gestão de frota para Prefeituras e Câmaras do Ceará",
   description: "Registre o dia a dia da frota e gere os arquivos de veículos que o TCE-CE exige no SIM, tabelas 989 a 995.",
 };
 
-const SECOES = [["topo", "Início"], ["como", "Como funciona"], ["diferenciais", "Diferenciais"], ["sim", "TCE-CE"], ["app", "App"], ["contratar", "Módulos"], ["perguntas", "Perguntas"]];
+const SECOES = [["topo", "Início"], ["como", "Como funciona"], ["diferenciais", "Diferenciais"], ["sim", "TCE-CE"], ["perfis", "Perfis"], ["contratar", "Módulos"], ["perguntas", "Perguntas"]];
 
 // Avisos que aparecem sobre as telas de exemplo e a faixa que corre: enfeite, o conteúdo está no resto da página.
 const AVISOS = ["QR conferido no posto", "Preço acima do contrato", "Arquivo 994 pronto"];
 const FAIXA = ["Requisição com QR", "Tabelas 989 a 995", "Multas e prazos", "Manutenção planejada", "Trilha de auditoria", "Transporte escolar"];
 
+const COMECO = [
+  ["Entidade e órgãos", "Órgãos e unidades orçamentárias vêm da base pública do TCE-CE, sem digitar."],
+  ["Frota que já existe", "A planilha do município entra de uma vez, uma linha por veículo."],
+  ["Acessos por cargo", "Cada pessoa recebe o próprio código e senha, e vê só a parte dela."],
+  ["Mês a mês", "Lança no dia em que acontece. No fechamento, saem os arquivos do SIM."],
+];
+
+const PERFIS: [NomeIcone, string, string][] = [
+  ["frota", "Gestor da frota", "Cuida da frota inteira, resolve os avisos e fecha o mês do SIM."],
+  ["uso", "Responsável da secretaria", "Organiza veículos, viagens e requisições de abastecimento da própria pasta."],
+  ["doc", "Fiscal do contrato", "Acompanha contratos, compara o preço pago e confere a nota do posto."],
+  ["lupa", "Controle interno", "Consulta tudo, audita pela trilha e não altera nenhum registro."],
+  ["rel", "Prefeito ou presidente", "Vê no celular o custo, os veículos ociosos, os alertas graves e o prazo do SIM."],
+  ["condutor", "Quem pede veículo", "Faz a solicitação ou a reserva e acompanha o pedido."],
+  ["engr", "Administrador", "Cadastra usuários, órgãos e as regras da entidade."],
+  ["chave", "Oficina", "Recebe o pedido de orçamento e responde com valor e prazo, sem ver o resto."],
+];
+
 const CAMINHO = [
   ["Requisição", "O responsável autoriza veículo, combustível e litros. Sai um QR que vale uma vez.", "REQ-2026-0152"],
   ["Posto", "O frentista lê o QR no mesmo app, vê o limite e confirma. O preço vem do contrato."],
-  ["Provas", "Foto da bomba, foto do painel e a presença no posto, pelo celular."],
+  ["Provas", "Cupom e fotos da bomba e do hodômetro anexados ao lançamento. O motorista marca a presença no posto pelo celular."],
   ["Conferência", "Hodômetro, tanque, intervalo e preço são testados. O que não fecha é apontado."],
   ["Arquivo do mês", "No fechamento, o lançamento entra na tabela 994, pronto para a contabilidade.", "CV202611.VCL"],
 ];
@@ -56,7 +85,7 @@ const LEIS = [
   ["Lei 14.133/2021", "Contratos acompanhados", "Contratos de combustível e oficina com vigência, preço e saldo no sistema."],
   ["Lei 12.527/2011", "Acesso à informação", "Resposta a pedidos com dados filtrados e sem dados pessoais, e Portal da Transparência que o prefeito liga quando quiser."],
   ["Lei 13.709/2018", "Proteção de dados", "Cada perfil vê só o necessário, CPF e CNH mascarados e registro de quem consultou."],
-  ["Fim do contrato", "Os dados são do órgão", "Entrega do histórico e dos anexos em formato aberto, com termo de entrega."],
+  ["Fim do contrato", "Os dados são do órgão", "Histórico em CSV e JSON, com a lista dos anexos e termo de entrega. Os arquivos se baixam no sistema."],
 ];
 
 const DIFERENCIAIS: [string, [string, string][]][] = [
@@ -77,24 +106,24 @@ const DIFERENCIAIS: [string, [string, string][]][] = [
   ["No dia a dia do município", [
     ["Transporte escolar e de pacientes", "Rotas, alunos, custo por rota e agenda de viagens de TFD."],
     ["Painel do prefeito", "Poucos números no celular: custo, ociosos, alertas graves e o prazo do SIM."],
-    ["Portal do fornecedor", "A oficina recebe o pedido de orçamento e responde com o PDF dela."],
+    ["Portal do fornecedor", "Posto e oficina têm acesso próprio e veem só o que é deles."],
     ["Dados do próprio TCE-CE", "Órgãos e unidades orçamentárias vêm da base pública do Tribunal, sem digitar."],
     ["Suporte e treinamento", "Conversa com a equipe e treinamento dentro do sistema."],
   ]],
 ];
 
-const SEGURANCA = [
-  ["Trilha de auditoria", "Toda mudança fica registrada com autor, data e o valor anterior."],
-  ["Acesso por perfil", "Cada pessoa faz só a sua parte. Quem entra para fiscalizar não altera."],
-  ["Acesso de cada um", "Código próprio e senha, com segundo fator para os perfis de mais acesso. Cada entidade vê somente os próprios dados."],
-  ["Dados pessoais", "CPF e CNH aparecem mascarados para quem não precisa ver. A consulta a dados pessoais é registrada."],
-  ["Documentos", "Pedidos, requisições e cotações viram PDF com protocolo, assinaturas e código de conferência."],
-  ["Local só em serviço", "Não há rastreador no veículo. O celular informa o local durante a viagem e no posto, com aviso na tela. Nada é coletado com o app fechado."],
+const SEGURANCA: [NomeIcone, string, string][] = [
+  ["lupa", "Trilha de auditoria", "Toda mudança fica registrada com autor, data e o valor anterior."],
+  ["condutor", "Acesso por perfil", "Cada pessoa faz só a sua parte. Quem entra para fiscalizar não altera."],
+  ["entrar", "Acesso de cada um", "Código próprio e senha, com segundo fator para os perfis de mais acesso. Cada entidade vê somente os próprios dados."],
+  ["certo", "Dados pessoais", "CPF e CNH aparecem mascarados para quem não precisa ver. A consulta a dados pessoais é registrada."],
+  ["doc", "Documentos", "Pedidos, requisições e cotações viram PDF com protocolo, assinaturas e código de conferência."],
+  ["frota", "Local só em serviço", "Não há rastreador no veículo. O celular informa o local durante a viagem e no posto, com aviso na tela. Nada é coletado com o app fechado."],
 ];
 
 const MODULOS: [NomeIcone, string, string[]][] = [
   ["frota", "Base", ["Veículos, locados e cedidos", "Arquivos do SIM", "Condutores, escala e garagem", "Fornecedores e contratos", "Relatórios e auditoria"]],
-  ["bomba", "Combustível", ["Requisição com QR", "Posto confirma no celular", "Fotos e local", "Preço contra a ANP", "Tanque próprio"]],
+  ["bomba", "Combustível", ["Requisição com QR", "Posto confirma no celular", "Anexos e presença no posto", "Preço contra a ANP", "Tanque próprio"]],
   ["chave", "Manutenção", ["Ordem de serviço", "Cotação entre oficinas", "Preventiva por km, prazo ou hora", "Pneus e peças", "Veículo substituto"]],
   ["multa", "Multas e sinistros", ["Multa por condutor", "Prazos de recurso", "Licenciamento e seguro", "Sinistro com fotos", "Outras despesas"]],
   ["escola", "Escolar e pacientes", ["Rotas e alunos", "Custo por rota", "Viagens de TFD", "Só os dados necessários", "Prestação de contas"]],
@@ -106,7 +135,10 @@ const PERGUNTAS = [
   ["O FROTTA envia os arquivos ao Tribunal?", "Ele gera e confere os arquivos de veículos. Quem envia é a contabilidade, pelo SimWeb, junto com a remessa do mês."],
   ["Atende outros Tribunais de Contas?", "Não. O sistema é feito para o SIM do TCE-CE."],
   ["Serve para Câmara Municipal?", "Sim. Prefeituras e Câmaras do Ceará."],
-  ["Se o contrato acabar, os dados ficam presos?", "Não. A entidade exporta tudo, com os registros e os anexos."],
+  ["Se o contrato acabar, os dados ficam presos?", "Não. O administrador exporta o histórico em CSV e JSON, com a lista dos anexos e termo de entrega. Os arquivos se baixam no sistema."],
+  ["A frota que já temos precisa ser digitada de novo?", "Não. Dá para importar a planilha de veículos do município, uma linha por veículo."],
+  ["De quem são os dados, pela LGPD?", "Do órgão, que é o controlador. O FROTTA é o operador e trata os dados seguindo as instruções dele."],
+  ["Precisa de certificado digital para assinar?", "A assinatura com a senha do sistema não usa certificado. Ato de Prefeito ou de Presidente de Câmara pede certificado ICP-Brasil, que o FROTTA não oferece."],
 ];
 
 export default function Pagina() {
@@ -114,6 +146,7 @@ export default function Pagina() {
   const email = process.env.FROTTA_CONTATO_EMAIL;
   const zap = process.env.FROTTA_CONTATO_WHATSAPP?.replace(/\D/g, "");
   const temContato = Boolean(email || zap);
+  const temDemo = process.env.FROTTA_DEMO === "1"; // o mesmo que libera /demo (decisão 0012)
   const logo = <img src="/marca/frotta-logo-negativo.svg" alt="FROTTA" width={520} height={92} />;
 
   return (
@@ -136,12 +169,13 @@ export default function Pagina() {
         <section className="capa noite" aria-labelledby="h-capa">
           <div className="in">
             <div>
-              <h1 id="h-capa">A frota da prefeitura pronta para o <span className="whitespace-nowrap">TCE-CE</span>.</h1>
+              <h1 id="h-capa">A frota da prefeitura pronta para o <span className="realce">TCE-CE</span>.</h1>
               <p className="lead">O FROTTA registra cada saída, abastecimento e manutenção, confere o dado e gera os arquivos de veículos que o SIM exige. Para Prefeituras e Câmaras do Ceará.</p>
               <div className="chamadas">
                 <a className="bt" href="#como">Ver como funciona</a>
                 {temContato && <a className="bt des" href="#contato">Pedir demonstração</a>}
               </div>
+              {temDemo && <a className="experimente" href="/demo">Experimentar sem senha, numa prefeitura fictícia</a>}
             </div>
             <div className="vitrine">
               <figure className="janela"><img src="/marca/site/site-inicio.jpg" width={1920} height={1200} alt="Tela inicial do FROTTA: a lista do que resolver no mês e a situação de cada tabela do SIM." /></figure>
@@ -156,7 +190,17 @@ export default function Pagina() {
           <div>{[...FAIXA, ...FAIXA].map((t, i) => <span key={i}>{t}</span>)}</div>
         </div>
 
-        <section className="sec" id="como" aria-labelledby="h-como">
+        <section className="sec luz" aria-labelledby="h-comeco">
+          <div className="in">
+            <h2 id="h-comeco">Do cadastro à primeira remessa</h2>
+            <p className="lead">Quatro passos para a entidade começar a usar.</p>
+            <ol className="passos">
+              {COMECO.map(([t, d]) => <li key={t} className="vidro salta"><h3>{t}</h3><p>{d}</p></li>)}
+            </ol>
+          </div>
+        </section>
+
+        <section className="sec faixa-cor" id="como" aria-labelledby="h-como">
           <div className="in">
             <h2 id="h-como">Um abastecimento, do pedido ao arquivo do SIM</h2>
             <p className="lead">O dado é digitado uma vez, por quem estava lá. Depois disso ele só anda.</p>
@@ -166,7 +210,20 @@ export default function Pagina() {
           </div>
         </section>
 
-        <section className="sec faixa-cor" aria-labelledby="h-travas">
+        <section className="sec noite" id="mapa" aria-labelledby="h-mapa">
+          <div className="in">
+            <h2 id="h-mapa">Veja onde a frota está, enquanto ela roda</h2>
+            <p className="lead">Demonstração com veículos inventados. No sistema, cada carro aparece onde o celular do motorista está.</p>
+            <div className="dois meio mapa-bloco">
+              <MapaDemo />
+              <ol className="passos-mapa">
+                {MAPA.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <section className="sec" aria-labelledby="h-travas">
           <div className="in dois">
             <div>
               <h2 id="h-travas">O erro para antes de virar achado de auditoria</h2>
@@ -180,11 +237,11 @@ export default function Pagina() {
           </div>
         </section>
 
-        <section className="sec" aria-labelledby="h-ctl">
+        <section className="sec luz" aria-labelledby="h-ctl">
           <div className="in">
             <div className="centro"><h2 id="h-ctl">Controle completo para frotas públicas</h2><p className="lead">Do abastecimento ao relatório, cada etapa deixa registro.</p></div>
             <ul className="controle">
-              {CONTROLE.map(([i, t, d]) => <li key={t}><i><Icone nome={i} /></i><h3>{t}</h3><p>{d}</p></li>)}
+              {CONTROLE.map(([i, t, d]) => <li key={t} className="vidro"><i><Icone nome={i} /></i><h3>{t}</h3><p>{d}</p></li>)}
             </ul>
           </div>
         </section>
@@ -233,9 +290,9 @@ export default function Pagina() {
               <h2 id="h-app">Um app para quem está na rua e no posto</h2>
               <p className="lead">O código de acesso decide o que cada um vê.</p>
               <dl className="quem">
-                <div><dt>Motorista</dt><dd>Veículo do dia, saída e retorno, abastecimento e ocorrência.</dd></div>
+                <div><dt>Motorista</dt><dd>Vê a viagem e as reservas, mostra o QR ao posto, marca a presença e registra ocorrência.</dd></div>
                 <div><dt>Guarda da garagem</dt><dd>Registra quem saiu e quem voltou, com hodômetro e hora.</dd></div>
-                <div><dt>Posto</dt><dd>O frentista lê o QR e confirma os litros. O gerente envia a nota fiscal e acompanha o saldo do contrato.</dd></div>
+                <div><dt>Posto</dt><dd>O frentista lê o QR e confirma os litros. O posto consulta o histórico das próprias requisições.</dd></div>
               </dl>
             </div>
             <div className="celulares">
@@ -245,20 +302,31 @@ export default function Pagina() {
           </div>
         </section>
 
-        <section className="sec" id="seguranca" aria-labelledby="h-seg">
+        <section className="sec luz" id="perfis" aria-labelledby="h-perfis">
           <div className="in">
-            <h2 id="h-seg">Quem lançou, quando e com que prova</h2>
-            <p className="lead">É a pergunta que o controle interno e o Tribunal fazem. O sistema guarda a resposta.</p>
-            <div className="colunas">{SEGURANCA.map(([t, d]) => <div key={t}><h3>{t}</h3><p>{d}</p></div>)}</div>
+            <h2 id="h-perfis">Cada cargo entra e acha o que é seu</h2>
+            <p className="lead">O perfil decide o menu, os dados e o que a pessoa pode mudar.</p>
+            <ul className="perfis">
+              {PERFIS.map(([i, t, d]) => <li key={t} className="vidro salta"><i><Icone nome={i} /></i><h3>{t}</h3><p>{d}</p></li>)}
+            </ul>
           </div>
         </section>
 
-        <section className="sec faixa-cor contratar" id="contratar" aria-labelledby="h-cont">
+        <section className="sec faixa-cor" id="seguranca" aria-labelledby="h-seg">
+          <div className="in">
+            <h2 id="h-seg">Segurança e LGPD: quem lançou, quando e com que prova</h2>
+            <p className="lead">É a pergunta que o controle interno e o Tribunal fazem. O sistema guarda a resposta.</p>
+            <ul className="colunas">{SEGURANCA.map(([i, t, d]) => <li key={t} className="salta"><i><Icone nome={i} /></i><h3>{t}</h3><p>{d}</p></li>)}</ul>
+            <p className="mais"><Link href="/privacidade">Ler a Política de privacidade</Link></p>
+          </div>
+        </section>
+
+        <section className="sec contratar luz" id="contratar" aria-labelledby="h-cont">
           <div className="in">
             <div className="centro"><h2 id="h-cont">Módulos do FROTTA</h2><p className="lead">Use só o que a sua frota precisa.</p></div>
             <ul className="modulos">
               {MODULOS.map(([i, nome, itens]) => (
-                <li key={nome}><i><Icone nome={i} /></i><h3>{nome}</h3><ul>{itens.map((x) => <li key={x}><Icone nome="certo" className="size-3.5" />{x}</li>)}</ul></li>
+                <li key={nome} className="vidro"><i><Icone nome={i} /></i><h3>{nome}</h3><ul>{itens.map((x) => <li key={x}><Icone nome="certo" className="size-3.5" />{x}</li>)}</ul></li>
               ))}
             </ul>
             <div className="depois centro"><p className="fraco">O Portal da Transparência vai para toda entidade. O prefeito, ou o presidente da Câmara, decide se liga.</p></div>
@@ -267,8 +335,23 @@ export default function Pagina() {
 
         <section className="sec" id="perguntas" aria-labelledby="h-faq">
           <div className="in dois">
-            <h2 id="h-faq">Perguntas que a prefeitura faz</h2>
-            <div className="faq">{PERGUNTAS.map(([p, r]) => <details key={p}><summary>{p}</summary><p>{r}</p></details>)}</div>
+            <div className="faq-lado">
+              <h2 id="h-faq">Perguntas que a prefeitura faz</h2>
+              <p className="lead">Ficou outra dúvida? {temContato ? <a href="#contato">Fale com a gente</a> : <a href="/termos">Veja os Termos de uso</a>}.</p>
+            </div>
+            <div className="faq">{PERGUNTAS.map(([p, r]) => <details key={p} name="faq" className="vidro"><summary>{p}</summary><p>{r}</p></details>)}</div>
+          </div>
+        </section>
+
+        <section className="sec faixa-cor" aria-labelledby="h-blog">
+          <div className="in">
+            <h2 id="h-blog">Para ler sobre frota pública</h2>
+            <ul className="artigos tres">
+              {ARTIGOS.slice(0, 3).map((a) => (
+                <li key={a.slug}><span>{a.categoria}</span><h3><Link href={`/blog/${a.slug}`}>{a.titulo}</Link></h3><p>{a.resumo}</p></li>
+              ))}
+            </ul>
+            <p className="mais"><Link href="/blog">Ver todos os textos</Link></p>
           </div>
         </section>
 

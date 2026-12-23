@@ -14,6 +14,7 @@ function Cookies() {
     <div id="cookies" popover="auto" role="dialog" aria-labelledby="h-cookies" className="cookies">
       <h2 id="h-cookies">Preferências de cookies</h2>
       <p>O FROTTA não usa cookie de propaganda nem de medição de visitas.</p>
+      <p>O mapa de demonstração busca as ruas no serviço OpenFreeMap, que recebe o endereço de internet do seu aparelho.</p>
       <dl>
         <dt>Necessários (sempre ativos)</dt>
         <dd>Mantêm o acesso ao sistema e encerram a sessão após 30 minutos sem uso.</dd>
@@ -34,6 +35,7 @@ export function RodapeSite() {
           <h2 id="r-produto">Produto</h2>
           <ul>
             <li><Link href="/#como">Como funciona</Link></li>
+            <li><Link href="/#perfis">Para cada cargo</Link></li>
             <li><Link href="/#diferenciais">Diferenciais</Link></li>
             <li><Link href="/#contratar">Módulos</Link></li>
             <li><Link href="/#perguntas">Perguntas frequentes</Link></li>
@@ -72,7 +74,13 @@ export function PaginaSite({ children }: { children: ReactNode }) {
       <header className="topo-s noite">
         <div className="in">
           <Link href="/" aria-label="FROTTA, página inicial">{logo}</Link>
-          <div className="acoes ml-auto">
+          <nav className="paginas" aria-label="Site">
+            <Link href="/#como">Como funciona</Link>
+            <Link href="/#contratar">Módulos</Link>
+            <Link href="/blog">Blog</Link>
+            <Link href="/#perguntas">Perguntas</Link>
+          </nav>
+          <div className="acoes">
             <a className="entrar" href="/entrar"><Icone nome="entrar" className="size-4" />Entrar</a>
           </div>
         </div>

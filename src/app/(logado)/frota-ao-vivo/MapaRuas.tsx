@@ -5,16 +5,13 @@ import type { Map as Mapa, Marker } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { SERVIDOR_MAPA } from "@/lib/csp";
 import type { Ponto, Veiculo } from "@/lib/frota/ao-vivo";
+import { carro, COR_CARRO } from "@/ui/carro-mapa";
 
 export type Posto = { id: string; nome: string } & Ponto;
 type Props = { frota: (Veiculo & Ponto)[]; postos: Posto[]; seguido?: Ponto };
 
 // Sem nada para mostrar, o mapa abre no Ceará.
 const CEARA: [number, number] = [-39.4, -5.2];
-// Carro visto de cima, apontando para o norte: gira conforme a direção. A cor diz a situação (a lista ao lado repete em texto).
-const COR = { andando: "#22e0f0", parado: "#ffc53d", sem_sinal: "#9aa7b5" } as const;
-const CARRO = (cor: string) =>
-  `<svg viewBox="0 0 24 44" width="22" height="40" aria-hidden="true"><rect x="2" y="1" width="20" height="42" rx="9" fill="${cor}" stroke="#04182e" stroke-width="2"/><path d="M5 13q7-5 14 0l-2 6H7z" fill="#04182e"/><path d="M7 31h10l2 6q-7 3-14 0z" fill="#04182e"/></svg>`;
 const POSTO = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#04182e" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="#04182e"/></svg>';
 
 const lngLat = (p: Ponto): [number, number] => [p.longitude, p.latitude];
@@ -63,7 +60,7 @@ export function MapaRuas({ frota, postos, seguido }: Props) {
     const { mapa, lib } = pronto;
     const marcas: Marker[] = [
       ...postos.map((p) => new lib.Marker({ element: marca(POSTO, p.nome) }).setLngLat(lngLat(p))),
-      ...frota.map((v) => new lib.Marker({ element: marca(CARRO(COR[v.situacao]), v.veiculo.split(",")[0]!, v.direcao ?? 0) }).setLngLat(lngLat(v))),
+      ...frota.map((v) => new lib.Marker({ element: marca(carro(COR_CARRO[v.situacao]), v.veiculo.split(",")[0]!, v.direcao ?? 0) }).setLngLat(lngLat(v))),
     ];
     for (const m of marcas) m.addTo(mapa);
 

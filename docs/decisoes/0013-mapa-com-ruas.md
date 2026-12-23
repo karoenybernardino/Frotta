@@ -7,3 +7,4 @@ Data: 23/12/2026. Situação: aceita (a dona pediu o mapa com ruas). Substitui o
 - **Sem garantia:** o serviço é oferecido "como está" e pode mudar ou parar. Se parar, a lista de veículos continua funcionando.
 - **Segurança:** a CSP libera só `https://tiles.openfreemap.org`. O worker do mapa é servido pelo próprio site.
 - **Não verificado:** onde o OpenFreeMap guarda registros de acesso e por quanto tempo. Conferir antes de usar com dado real.
+- **Site público (23/12/2026, pedido da dona):** a página inicial tem uma demonstração com veículos fictícios. O mapa só é pedido quando o visitante chega perto dele, e o pedido leva o IP do visitante ao OpenFreeMap. Aviso em Preferências de cookies.
