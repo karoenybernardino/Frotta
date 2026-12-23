@@ -33,7 +33,7 @@ export default async function Requisicao({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <Cabecalho titulo={r.codigo} texto="Entregue o código ou o QR ao motorista. O posto lê o QR com a câmera, ou digita o código, e confirma o abastecimento.">
+      <Cabecalho titulo={r.codigo} texto="O motorista vê o QR no app quando o veículo está com ele; se precisar, entregue o código. O posto lê o QR com a câmera, ou digita o código, e confirma o abastecimento.">
         <Link href="/requisicoes" className={LINK_NORMAL}>
           Voltar
         </Link>

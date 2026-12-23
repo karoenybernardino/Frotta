@@ -111,6 +111,11 @@ export function AoVivo({ inicial, consumo, postos, secretarias }: { inicial: Vei
               );
             })}
           </svg>
+          {comPosicao.length === 0 && postos.length === 0 && (
+            <p role="status" className="font-semibold">
+              O mapa está vazio porque nenhum veículo em viagem enviou posição e nenhum posto tem localização cadastrada.
+            </p>
+          )}
           <p className="text-sm text-muted">Mapa esquemático, sem fundo de ruas (decisão 0008). Quadrado: posto. Seta: andando. Círculo: parado. X: sem sinal. A posição atualiza a cada 15 segundos.</p>
         </Painel>
 
