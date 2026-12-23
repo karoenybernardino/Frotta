@@ -34,6 +34,7 @@ export function RodapeSite() {
           <h2 id="r-produto">Produto</h2>
           <ul>
             <li><Link href="/#como">Como funciona</Link></li>
+            <li><Link href="/#perfis">Para cada cargo</Link></li>
             <li><Link href="/#diferenciais">Diferenciais</Link></li>
             <li><Link href="/#contratar">Módulos</Link></li>
             <li><Link href="/#perguntas">Perguntas frequentes</Link></li>
@@ -72,7 +73,13 @@ export function PaginaSite({ children }: { children: ReactNode }) {
       <header className="topo-s noite">
         <div className="in">
           <Link href="/" aria-label="FROTTA, página inicial">{logo}</Link>
-          <div className="acoes ml-auto">
+          <nav className="paginas" aria-label="Site">
+            <Link href="/#como">Como funciona</Link>
+            <Link href="/#contratar">Módulos</Link>
+            <Link href="/blog">Blog</Link>
+            <Link href="/#perguntas">Perguntas</Link>
+          </nav>
+          <div className="acoes">
             <a className="entrar" href="/entrar"><Icone nome="entrar" className="size-4" />Entrar</a>
           </div>
         </div>
