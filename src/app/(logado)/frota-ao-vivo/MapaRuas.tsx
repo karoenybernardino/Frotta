@@ -5,7 +5,7 @@ import type { Map as Mapa, Marker } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { SERVIDOR_MAPA } from "@/lib/csp";
 import type { Ponto, Veiculo } from "@/lib/frota/ao-vivo";
-import { carro, COR_CARRO } from "@/ui/carro-mapa";
+import { carro, COR_CARRO, recolherCredito } from "@/ui/carro-mapa";
 
 export type Posto = { id: string; nome: string } & Ponto;
 type Props = { frota: (Veiculo & Ponto)[]; postos: Posto[]; seguido?: Ponto };
@@ -43,9 +43,10 @@ export function MapaRuas({ frota, postos, seguido }: Props) {
       .then((lib) => {
         if (saiu || !caixa.current) return;
         lib.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
-        const novo = new lib.Map({ container: caixa.current, style: `${SERVIDOR_MAPA}/styles/fiord`, center: CEARA, zoom: 6, cooperativeGestures: true });
+        const novo = new lib.Map({ container: caixa.current, style: `${SERVIDOR_MAPA}/styles/fiord`, center: CEARA, zoom: 6, cooperativeGestures: true, attributionControl: { compact: true } });
         mapa = novo;
         novo.addControl(new lib.NavigationControl({ showCompass: false }));
+        novo.once("idle", () => recolherCredito(novo.getContainer()));
         novo.on("load", () => setPronto({ mapa: novo, lib }));
       })
       .catch(() => setErro(true)); // sem WebGL ou sem o pacote

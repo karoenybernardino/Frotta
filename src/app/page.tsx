@@ -6,8 +6,10 @@ import { Icone, type NomeIcone } from "@/ui/Icone";
 import { MapaDemo } from "./MapaDemo";
 import { MenuSite } from "./MenuSite";
 import { RodapeSite } from "./SiteBase";
+import { SeletorTema } from "@/ui/SeletorTema";
 
 // Só o que a Frota ao vivo faz de verdade (decisões 0008 e 0013).
+const VANTAGENS = ["Só durante a viagem", "Sem rastreador no veículo", "Cada secretaria vê a sua", "Posições apagadas em 90 dias"];
 const MAPA = [
   ["A garagem registra a saída", "O guarda anota o veículo, o motorista e o hodômetro. A viagem começa aí."],
   ["O celular envia a posição", "Só durante a viagem, com o app do FROTTA aberto e a tela ligada. O motorista vê o aviso na tela."],
@@ -146,7 +148,6 @@ export default function Pagina() {
   const email = process.env.FROTTA_CONTATO_EMAIL;
   const zap = process.env.FROTTA_CONTATO_WHATSAPP?.replace(/\D/g, "");
   const temContato = Boolean(email || zap);
-  const temDemo = process.env.FROTTA_DEMO === "1"; // o mesmo que libera /demo (decisão 0012)
   const logo = <img src="/marca/frotta-logo-negativo.svg" alt="FROTTA" width={520} height={92} />;
 
   return (
@@ -159,6 +160,7 @@ export default function Pagina() {
           </nav>
           <div className="acoes">
             <a className="entrar" href="/entrar"><Icone nome="entrar" className="size-4" />Entrar</a>
+            <SeletorTema />
             {temContato && <a className="bt des demo" href="#contato">Pedir demonstração</a>}
             <MenuSite secoes={SECOES} />
           </div>
@@ -175,13 +177,11 @@ export default function Pagina() {
                 <a className="bt" href="#como">Ver como funciona</a>
                 {temContato && <a className="bt des" href="#contato">Pedir demonstração</a>}
               </div>
-              {temDemo && <a className="experimente" href="/demo">Experimentar sem senha, numa prefeitura fictícia</a>}
             </div>
             <div className="vitrine">
               <figure className="janela"><img src="/marca/site/site-inicio.jpg" width={1920} height={1200} alt="Tela inicial do FROTTA: a lista do que resolver no mês e a situação de cada tabela do SIM." /></figure>
-              <figure className="fone"><img src="/marca/site/site-app.jpg" width={780} height={1560} alt="App do motorista: veículo do dia, botão Iniciar saída e as viagens de hoje." /></figure>
+              <figure className="fone"><img src="/marca/site/site-app.jpg" width={780} height={1560} alt="App do motorista: viagem em curso e reservas, com dados de exemplo." /></figure>
               {AVISOS.map((a) => <span key={a} className="aviso-vivo" aria-hidden="true"><Icone nome="certo" className="size-4" />{a}</span>)}
-              <p className="legenda">Telas ilustrativas, com dados de exemplo.</p>
             </div>
           </div>
         </section>
@@ -192,8 +192,7 @@ export default function Pagina() {
 
         <section className="sec luz" aria-labelledby="h-comeco">
           <div className="in">
-            <h2 id="h-comeco">Do cadastro à primeira remessa</h2>
-            <p className="lead">Quatro passos para a entidade começar a usar.</p>
+            <p className="selo">Primeiros passos</p><h2 id="h-comeco">Do cadastro à <em>primeira remessa</em></h2>
             <ol className="passos">
               {COMECO.map(([t, d]) => <li key={t} className="vidro salta"><h3>{t}</h3><p>{d}</p></li>)}
             </ol>
@@ -202,18 +201,19 @@ export default function Pagina() {
 
         <section className="sec faixa-cor" id="como" aria-labelledby="h-como">
           <div className="in">
-            <h2 id="h-como">Um abastecimento, do pedido ao arquivo do SIM</h2>
-            <p className="lead">O dado é digitado uma vez, por quem estava lá. Depois disso ele só anda.</p>
+            <p className="selo">Como funciona</p><h2 id="h-como">Um abastecimento, do pedido ao <em>arquivo do SIM</em></h2>
             <ol className="caminho">
               {CAMINHO.map(([t, d, codigo]) => <li key={t}><h3>{t}</h3><p>{d}</p>{codigo && <code>{codigo}</code>}</li>)}
             </ol>
           </div>
         </section>
 
-        <section className="sec noite" id="mapa" aria-labelledby="h-mapa">
+        <section className="sec luz" id="mapa" aria-labelledby="h-mapa">
           <div className="in">
-            <h2 id="h-mapa">Veja onde a frota está, enquanto ela roda</h2>
-            <p className="lead">Demonstração com veículos inventados. No sistema, cada carro aparece onde o celular do motorista está.</p>
+            <p className="selo">Frota ao vivo</p><h2 id="h-mapa">Veja onde a frota está, <em>enquanto ela roda</em></h2>
+            <ul className="marcados">
+              {VANTAGENS.map((v) => <li key={v}>{v}</li>)}
+            </ul>
             <div className="dois meio mapa-bloco">
               <MapaDemo />
               <ol className="passos-mapa">
@@ -226,8 +226,7 @@ export default function Pagina() {
         <section className="sec" aria-labelledby="h-travas">
           <div className="in dois">
             <div>
-              <h2 id="h-travas">O erro para antes de virar achado de auditoria</h2>
-              <p className="lead">Algumas travas impedem de salvar, outras avisam quem fiscaliza. A mensagem diz o que houve e como corrigir.</p>
+              <p className="selo">Travas</p><h2 id="h-travas">O erro para <em>antes de virar achado</em> de auditoria</h2>
             </div>
             <ul className="travas">
               {TRAVAS.map(([t, d, bloqueia]) => (
@@ -239,7 +238,7 @@ export default function Pagina() {
 
         <section className="sec luz" aria-labelledby="h-ctl">
           <div className="in">
-            <div className="centro"><h2 id="h-ctl">Controle completo para frotas públicas</h2><p className="lead">Do abastecimento ao relatório, cada etapa deixa registro.</p></div>
+            <div className="centro"><p className="selo">Controle</p><h2 id="h-ctl">Controle completo para <em>frotas públicas</em></h2></div>
             <ul className="controle">
               {CONTROLE.map(([i, t, d]) => <li key={t} className="vidro"><i><Icone nome={i} /></i><h3>{t}</h3><p>{d}</p></li>)}
             </ul>
@@ -250,8 +249,7 @@ export default function Pagina() {
           <div className="in">
             <div className="dois">
               <div>
-                <h2 id="h-sim">As sete tabelas de veículos do SIM, no mesmo lugar</h2>
-                <p className="lead">O FROTTA mostra o que falta em cada tabela, aponta o registro com erro e gera os arquivos do mês.</p>
+                <p className="selo">TCE-CE</p><h2 id="h-sim">As sete tabelas de veículos do SIM, <em>no mesmo lugar</em></h2>
                 <p className="nota-sim">O FROTTA entrega os arquivos da frota. A contabilidade junta à remessa do mês e envia pelo SimWeb.</p>
               </div>
               <table className="tabelas">
@@ -266,16 +264,14 @@ export default function Pagina() {
 
         <section className="sec" aria-labelledby="h-leis">
           <div className="in">
-            <h2 id="h-leis">Feito para quem presta contas</h2>
-            <p className="lead">O que a lei e o Tribunal cobram, e o que o FROTTA entrega em cada caso.</p>
+            <p className="selo">Leis</p><h2 id="h-leis">Feito para quem <em>presta contas</em></h2>
             <ul className="leis">{LEIS.map(([l, t, d]) => <li key={l}><b>{l}</b><h3>{t}</h3><p>{d}</p></li>)}</ul>
           </div>
         </section>
 
         <section className="sec difs noite" id="diferenciais" aria-labelledby="h-dif">
           <div className="in">
-            <h2 id="h-dif">O que o FROTTA tem de diferente</h2>
-            <p className="lead">Além do controle que se espera de um sistema de frota.</p>
+            <p className="selo">Diferenciais</p><h2 id="h-dif">O que o FROTTA tem <em>de diferente</em></h2>
             <div className="grupos">
               {DIFERENCIAIS.map(([grupo, itens]) => (
                 <div key={grupo}><h3>{grupo}</h3><ul>{itens.map(([t, d]) => <li key={t}><b>{t}</b>{d}</li>)}</ul></div>
@@ -287,8 +283,7 @@ export default function Pagina() {
         <section className="sec faixa-cor" id="app" aria-labelledby="h-app">
           <div className="in dois meio">
             <div>
-              <h2 id="h-app">Um app para quem está na rua e no posto</h2>
-              <p className="lead">O código de acesso decide o que cada um vê.</p>
+              <p className="selo">Aplicativo</p><h2 id="h-app">Um app para quem está <em>na rua e no posto</em></h2>
               <dl className="quem">
                 <div><dt>Motorista</dt><dd>Vê a viagem e as reservas, mostra o QR ao posto, marca a presença e registra ocorrência.</dd></div>
                 <div><dt>Guarda da garagem</dt><dd>Registra quem saiu e quem voltou, com hodômetro e hora.</dd></div>
@@ -296,16 +291,15 @@ export default function Pagina() {
               </dl>
             </div>
             <div className="celulares">
-              <figure className="fone"><img src="/marca/site/site-app-abastecer.jpg" width={780} height={1560} loading="lazy" alt="App: QR da requisição para mostrar ao posto e as provas do abastecimento." /></figure>
-              <figure className="fone"><img src="/marca/site/site-app.jpg" width={780} height={1560} loading="lazy" alt="App: veículo do dia do motorista." /></figure>
+              <figure className="fone"><img src="/marca/site/site-app-abastecer.jpg" width={780} height={1560} loading="lazy" alt="App do motorista: QR da requisição para mostrar ao posto, com dados de exemplo." /></figure>
+              <figure className="fone"><img src="/marca/site/site-app.jpg" width={780} height={1560} loading="lazy" alt="App do motorista: viagem em curso e reservas, com dados de exemplo." /></figure>
             </div>
           </div>
         </section>
 
         <section className="sec luz" id="perfis" aria-labelledby="h-perfis">
           <div className="in">
-            <h2 id="h-perfis">Cada cargo entra e acha o que é seu</h2>
-            <p className="lead">O perfil decide o menu, os dados e o que a pessoa pode mudar.</p>
+            <p className="selo">Perfis</p><h2 id="h-perfis">Cada cargo entra e acha <em>o que é seu</em></h2>
             <ul className="perfis">
               {PERFIS.map(([i, t, d]) => <li key={t} className="vidro salta"><i><Icone nome={i} /></i><h3>{t}</h3><p>{d}</p></li>)}
             </ul>
@@ -314,8 +308,7 @@ export default function Pagina() {
 
         <section className="sec faixa-cor" id="seguranca" aria-labelledby="h-seg">
           <div className="in">
-            <h2 id="h-seg">Segurança e LGPD: quem lançou, quando e com que prova</h2>
-            <p className="lead">É a pergunta que o controle interno e o Tribunal fazem. O sistema guarda a resposta.</p>
+            <p className="selo">Segurança</p><h2 id="h-seg">Segurança e LGPD: quem lançou, quando e <em>com que prova</em></h2>
             <ul className="colunas">{SEGURANCA.map(([i, t, d]) => <li key={t} className="salta"><i><Icone nome={i} /></i><h3>{t}</h3><p>{d}</p></li>)}</ul>
             <p className="mais"><Link href="/privacidade">Ler a Política de privacidade</Link></p>
           </div>
@@ -323,7 +316,7 @@ export default function Pagina() {
 
         <section className="sec contratar luz" id="contratar" aria-labelledby="h-cont">
           <div className="in">
-            <div className="centro"><h2 id="h-cont">Módulos do FROTTA</h2><p className="lead">Use só o que a sua frota precisa.</p></div>
+            <div className="centro"><p className="selo">Módulos</p><h2 id="h-cont">Módulos <em>do FROTTA</em></h2></div>
             <ul className="modulos">
               {MODULOS.map(([i, nome, itens]) => (
                 <li key={nome} className="vidro"><i><Icone nome={i} /></i><h3>{nome}</h3><ul>{itens.map((x) => <li key={x}><Icone nome="certo" className="size-3.5" />{x}</li>)}</ul></li>
@@ -336,8 +329,7 @@ export default function Pagina() {
         <section className="sec" id="perguntas" aria-labelledby="h-faq">
           <div className="in dois">
             <div className="faq-lado">
-              <h2 id="h-faq">Perguntas que a prefeitura faz</h2>
-              <p className="lead">Ficou outra dúvida? {temContato ? <a href="#contato">Fale com a gente</a> : <a href="/termos">Veja os Termos de uso</a>}.</p>
+              <p className="selo">Dúvidas</p><h2 id="h-faq">Perguntas que a <em>prefeitura faz</em></h2>
             </div>
             <div className="faq">{PERGUNTAS.map(([p, r]) => <details key={p} name="faq" className="vidro"><summary>{p}</summary><p>{r}</p></details>)}</div>
           </div>
@@ -345,7 +337,7 @@ export default function Pagina() {
 
         <section className="sec faixa-cor" aria-labelledby="h-blog">
           <div className="in">
-            <h2 id="h-blog">Para ler sobre frota pública</h2>
+            <p className="selo">Blog</p><h2 id="h-blog">Para ler sobre <em>frota pública</em></h2>
             <ul className="artigos tres">
               {ARTIGOS.slice(0, 3).map((a) => (
                 <li key={a.slug}><span>{a.categoria}</span><h3><Link href={`/blog/${a.slug}`}>{a.titulo}</Link></h3><p>{a.resumo}</p></li>
@@ -358,8 +350,7 @@ export default function Pagina() {
         {temContato && (
           <section className="sec contato noite" id="contato" aria-labelledby="h-fale">
             <div className="in">
-              <h2 id="h-fale">Veja o FROTTA com a rotina da sua frota</h2>
-              <p className="lead">Conte quantos veículos a entidade tem e como o controle é feito hoje.</p>
+              <p className="selo">Contato</p><h2 id="h-fale">Veja o FROTTA com a <em>rotina da sua frota</em></h2>
               <div className="chamadas">
                 {zap && <a className="bt des" href={`https://wa.me/${zap}`}>Chamar no WhatsApp</a>}
                 {email && <a className="bt" href={`mailto:${email}`}>{email}</a>}

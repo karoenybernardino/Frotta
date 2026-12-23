@@ -58,7 +58,6 @@ export function RodapeSite() {
             <li><a href="/conferir">Conferir assinatura de documento</a></li>
             <li><LinkAcessibilidade /></li>
           </ul>
-          <SeletorTema />
         </nav>
         <p className="direitos">© 2026 FROTTA. Todos os direitos reservados.</p>
       </div>
@@ -82,6 +81,7 @@ export function PaginaSite({ children }: { children: ReactNode }) {
           </nav>
           <div className="acoes">
             <a className="entrar" href="/entrar"><Icone nome="entrar" className="size-4" />Entrar</a>
+            <SeletorTema />
           </div>
         </div>
       </header>
