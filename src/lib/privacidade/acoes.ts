@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { exigirPapel, exigirSessao } from "@/lib/acesso/sessao";
 import { chamar, type Estado } from "@/lib/uso/rpc";
 import { clienteSessao } from "@/lib/supabase/servidor";
-import { VERSAO, VERSAO_TERMOS, empresa, versaoPolitica } from "./politica";
+import { VERSAO, empresa, versaoPolitica, versaoTermos } from "./politica";
 
 export async function registrarCiencia(tipo: "politica" | "localizacao"): Promise<void> {
   await exigirSessao();
@@ -19,7 +19,7 @@ export async function aceitarDocumentos(f: FormData): Promise<void> {
   if (f.get("li") !== "sim") return;
   const dono = await (await clienteSessao())!.from("encarregados").select("id").maybeSingle();
   if (dono.error) throw new Error("Não foi possível registrar.");
-  for (const [p_tipo, p_versao] of [["termos", VERSAO_TERMOS], ["politica", versaoPolitica(empresa(), !!dono.data)]]) {
+  for (const [p_tipo, p_versao] of [["termos", versaoTermos(empresa())], ["politica", versaoPolitica(empresa(), !!dono.data)]]) {
     const r = await chamar("registrar_ciencia", { p_tipo, p_versao }, "Sem permissão.");
     if (r.erro) throw new Error("Não foi possível registrar.");
   }
