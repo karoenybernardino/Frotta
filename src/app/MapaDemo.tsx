@@ -55,6 +55,7 @@ export function MapaDemo() {
     let mapa: Mapa | undefined;
     let quadro = 0;
     let saiu = false;
+    if (typeof IntersectionObserver === "undefined") return;
     // O mapa só é baixado quando a pessoa chega perto dele.
     const perto = new IntersectionObserver(
       (entradas) => {

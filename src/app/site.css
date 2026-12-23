@@ -237,6 +237,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
 @keyframes corre{to{transform:translateX(-50%)}}
 
 /* Demonstração do mapa na página inicial */
+.site #mapa{background:var(--surface)}
 .site .mapa-bloco{margin-top:32px;align-items:center}
 @media(min-width:901px){.site .dois.mapa-bloco{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
 .site .mapa-demo{margin:0;min-width:0;border:1px solid var(--border);border-radius:18px;overflow:hidden;background:var(--surface-2)}
