@@ -110,7 +110,7 @@ export default async function Requisicoes() {
           </div>
         )}
       </Painel>
-      <p className="text-xs text-muted">QR Code e leitura pela câmera ficam para uma etapa futura: por enquanto o posto digita o código.</p>
+      <p className="text-xs text-muted">O motorista vê o QR na tela Hoje quando o veículo está com ele. O posto lê o QR com a câmera ou digita o código.</p>
     </>
   );
 }
