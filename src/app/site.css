@@ -67,13 +67,15 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
 
   .caminho{list-style:none;padding:0;margin:56px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;counter-reset:p}
   .caminho li{position:relative;padding-top:62px;counter-increment:p}
-  .caminho li::before{content:counter(p);position:absolute;top:0;left:0;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--border-forte);border-radius:50%;background:var(--bg);font:600 17px/1 var(--font-barlow),sans-serif;z-index:1}
-  .caminho li::after{content:"";position:absolute;top:20px;left:40px;right:-20px;height:2px;background:var(--ambar)}
+  .caminho li::before{transition:background-color .35s,border-color .35s,color .35s,transform .35s;content:counter(p);position:absolute;top:0;left:0;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--border-forte);border-radius:50%;background:var(--bg);font:600 17px/1 var(--font-barlow),sans-serif;z-index:1}
+  .caminho li::after{content:"";position:absolute;top:20px;left:40px;right:-20px;height:2px;background:linear-gradient(var(--ambar),var(--ambar)) 0 0/0 100% no-repeat var(--border);transition:background-size .35s}
   .caminho li:last-child::after{display:none}
-  .caminho li:last-child::before{background:var(--ambar);border-color:var(--ambar);color:var(--petroleo)}
+  .caminho li.feito::before{background:var(--ambar);border-color:var(--ambar);color:var(--petroleo)}
+  .caminho li.feito:not(.passou)::before{transform:scale(1.15)}
+  .caminho li.passou::after{background-size:100% 100%}
   .caminho p{margin-top:8px;font-size:14px;line-height:22px;color:var(--text-muted)}
   .caminho code{display:inline-block;margin-top:10px;padding:4px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font:600 13px/20px var(--font-barlow),sans-serif;letter-spacing:.04em}
-  @media(max-width:900px){.caminho{grid-template-columns:minmax(0,1fr);gap:28px}.caminho li{padding:6px 0 0 62px;min-height:48px}.caminho li::after{top:40px;left:19px;right:auto;bottom:-28px;width:2px;height:auto;transform-origin:top}.caminho.espera li::after{transform:scaleY(0)}}
+  @media(max-width:900px){.caminho{grid-template-columns:minmax(0,1fr);gap:28px}.caminho li{padding:6px 0 0 62px;min-height:48px}.caminho li::after{top:40px;left:19px;right:auto;bottom:-28px;width:2px;height:auto;background-size:100% 0}.caminho li.passou::after{background-size:100% 100%}}
   
   .faixa-cor{background:var(--surface);border-block:1px solid var(--border)}
   .dois{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,80px);align-items:start}
@@ -201,7 +203,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
     .faixa div{animation:corre 32s linear infinite}
     @supports (animation-timeline: view()) {
       /* Só desloca, não esconde: o texto nunca fica sem contraste. */
-      .sec :is(h2,.caminho li,.travas li,.controle li,.tabelas,.leis li,.grupos>div,.colunas>li,.passos>li,.perfis>li,.modulos>li,.faq details,.janela){animation:surge linear backwards;animation-timeline:view();animation-range:entry 0% entry 90%}
+      .sec :is(h2,.travas li,.controle li,.tabelas,.leis li,.grupos>div,.colunas>li,.passos>li,.perfis>li,.modulos>li,.faq details,.janela){animation:surge linear backwards;animation-timeline:view();animation-range:entry 0% entry 90%}
     }
   }
   @media(max-width:640px){.aviso-vivo{left:0}}
@@ -292,3 +294,20 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
 @media(forced-colors:active){.site .sec h2 em,.site .realce{background:none;color:CanvasText}}
 .site .mapa-demo figcaption{gap:10px;padding:5px 8px 5px 12px;font-size:12px}
 .site .mapa-demo figcaption button{padding:0 10px}
+
+/* Travas em linhas curtas: só o nome e o que acontece */
+.site .travas li{padding:10px 0}.site .travas b{font-size:15px;line-height:20px}.site .travas em{grid-row:auto}
+
+/* Celular do motorista em funcionamento */
+.site .fone-vivo{display:grid;justify-items:center;gap:12px;font-size:14px}
+.site .fone-vivo .fone{position:relative;width:min(270px,100%)}
+.site .fone-vivo .trilho{display:flex;transition:translate .6s cubic-bezier(.2,.7,.2,1)}
+.site .fone-vivo .trilho img{flex:0 0 100%;min-width:0}
+.site .fone-vivo .toque{position:absolute;left:50%;top:62%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(240,170,60,.55);opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.site .fone-vivo .toque{animation:toque 3.5s ease-out}}
+@media(prefers-reduced-motion:reduce){.site .fone-vivo .trilho{transition:none}}
+@keyframes toque{0%,72%{opacity:0;scale:.4}82%{opacity:1;scale:1}100%{opacity:0;scale:1.6}}
+.site .fone-vivo .controles{display:flex;align-items:center;gap:4px}
+.site .fone-vivo .ponto{width:28px;height:28px;border:0;background:radial-gradient(circle,var(--border-forte) 5px,transparent 6px);cursor:pointer}
+.site .fone-vivo .ponto[aria-pressed="true"]{background:radial-gradient(circle,var(--accent-text) 6px,transparent 7px)}
+.site .fone-vivo .pausa{min-height:32px;margin-left:8px;padding:0 12px;border:1px solid var(--border-forte);border-radius:10px;background:transparent;color:inherit;cursor:pointer}

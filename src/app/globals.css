@@ -164,16 +164,16 @@ select:disabled { cursor: not-allowed; background-color: var(--surface-2); color
 /* Passar o mouse (DESIGN_SYSTEM.md, 11): a peça salta e a borda acende em âmbar. Só com mouse;
    painel com tabela ou formulário acende mas não se mexe, para não fugir do ponteiro. */
 @media (hover: hover) {
-  .bt, nav[aria-label="Menu principal"] :is(a, summary), .site :is(.modulos > li, .artigos li, .janela, .caminho li, .controle li, .colunas > div, .grupos li, .leis li, .travas li) {
+  .bt, nav[aria-label="Menu principal"] :is(a, summary), .site :is(.modulos > li, .artigos li, .janela, .controle li, .colunas > div, .grupos li, .leis li, .travas li) {
     transition: translate .2s cubic-bezier(.2, .7, .2, 1), box-shadow .2s, border-color .2s, outline-color .2s, background-color .15s, color .15s;
   }
   .site :is(.modulos > li, .artigos li, .janela):hover { border-color: var(--accent); box-shadow: 0 18px 32px -18px var(--sombra); }
   /* Itens sem caixa ganham um contorno afastado, sem empurrar o texto. */
-  .site :is(.caminho li, .controle li, .colunas > div, .grupos li, .leis li, .travas li) { outline: 1px solid transparent; outline-offset: 10px; border-radius: 6px; }
-  .site :is(.caminho li, .controle li, .colunas > div, .grupos li, .leis li, .travas li):hover { outline-color: var(--accent); }
+  .site :is(.controle li, .colunas > div, .grupos li, .leis li, .travas li) { outline: 1px solid transparent; outline-offset: 10px; border-radius: 6px; }
+  .site :is(.controle li, .colunas > div, .grupos li, .leis li, .travas li):hover { outline-color: var(--accent); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .site :is(.modulos > li, .artigos li, .janela, .caminho li, .controle li, .colunas > div, .grupos li, .leis li, .travas li):hover { translate: 0 -4px; }
+  .site :is(.modulos > li, .artigos li, .janela, .controle li, .colunas > div, .grupos li, .leis li, .travas li):hover { translate: 0 -4px; }
   .bt:hover { translate: 0 -2px; }
   nav[aria-label="Menu principal"] :is(a, summary):hover { translate: 3px 0; }
 }
