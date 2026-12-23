@@ -4,7 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as Mapa, Marker } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { SERVIDOR_MAPA } from "@/lib/csp";
-import { carro, COR_CARRO } from "@/ui/carro-mapa";
+import { carro, COR_CARRO, recolherCredito } from "@/ui/carro-mapa";
 
 // Demonstração do site: veículos inventados andando nas ruas do mapa. Nenhum dado de ninguém.
 const CENTRO: [number, number] = [-39.3153, -7.213];
@@ -17,6 +17,10 @@ const FROTA = [
 ] as const;
 
 type No = [number, number];
+
+// Quantos veículos de cada secretaria há em cada canto da cidade, e onde ficam os postos. Tudo inventado.
+const BOLHAS: [string, number, No][] = [["Saúde", 12, [-39.3195, -7.2105]], ["Educação", 9, [-39.3112, -7.2108]], ["Obras", 6, [-39.3135, -7.2162]]];
+const POSTOS: No[] = [[-39.3178, -7.2148], [-39.3108, -7.2138]];
 
 // Posição e rumo depois de andar "d" graus pela rua, indo e voltando.
 function naRua(rua: No[], d: number) {
@@ -70,9 +74,11 @@ export function MapaDemo() {
           .then((lib) => {
             if (saiu || !caixa.current) return;
             lib.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
-            const novo = new lib.Map({ container: caixa.current, style: `${SERVIDOR_MAPA}/styles/fiord`, center: CENTRO, zoom: 14.5, interactive: false, attributionControl: { compact: true } });
+            const novo = new lib.Map({ container: caixa.current, style: `${SERVIDOR_MAPA}/styles/positron`, center: CENTRO, zoom: 14.5, cooperativeGestures: true, attributionControl: { compact: true } });
+            novo.addControl(new lib.NavigationControl({ showCompass: false }), "top-left");
             mapa = novo;
             novo.once("idle", () => {
+              recolherCredito(novo.getContainer());
               const caminhos = ruas(novo);
               if (!caminhos.length) return setErro(true);
               const marcas: { m: Marker; desenho: HTMLElement; rua: No[]; andado: number; anda: boolean }[] = FROTA.map(([nome, situacao], i) => {
@@ -86,6 +92,19 @@ export function MapaDemo() {
                 desenho.style.transform = `rotate(${inicio.rumo}deg)`;
                 return { m: new lib.Marker({ element: el }).setLngLat(inicio.onde).addTo(novo), desenho, rua, andado: i * 0.0015, anda: situacao === "andando" };
               });
+              for (const [nome, total, onde] of BOLHAS) {
+                const el = document.createElement("div");
+                el.className = "bolha-demo";
+                el.title = `${total} veículos da ${nome}`;
+                el.textContent = String(total);
+                new lib.Marker({ element: el }).setLngLat(onde).addTo(novo);
+              }
+              for (const onde of POSTOS) {
+                const el = document.createElement("div");
+                el.className = "posto-demo";
+                el.title = "Posto";
+                new lib.Marker({ element: el }).setLngLat(onde).addTo(novo);
+              }
               let antes = performance.now();
               const passo = (agora: number) => {
                 const segundos = Math.min((agora - antes) / 1000, 0.1);
@@ -119,17 +138,21 @@ export function MapaDemo() {
 
   return (
     <figure className="janela mapa-demo">
-      <div className="barra" aria-hidden="true"><i /><i /><i /><span>Frota ao vivo (demonstração)</span></div>
-      <div ref={caixa} className="tela" role="region" aria-label="Demonstração: cinco veículos fictícios num mapa de ruas, quatro andando e um parado." />
+      <div className="barra" aria-hidden="true"><i /><i /><i /><span>Frota ao vivo · demonstração</span></div>
+      <div className="palco">
+        <div ref={caixa} className="tela" role="region" aria-label="Demonstração: mapa com veículos, postos e secretarias inventados." />
+        <div className={`radar ${pausado ? "parado" : ""}`} aria-hidden="true" />
+        <figcaption>
+          <span><i style={{ background: "#0b4a6f" }} />Por secretaria</span>
+          <span><i style={{ background: COR_CARRO.andando }} />Andando</span>
+          <span><i style={{ background: COR_CARRO.parado }} />Parado</span>
+          <span><i style={{ background: "#b36a00", borderRadius: 2 }} />Posto</span>
+          <button type="button" onClick={() => { parado.current = !parado.current; setPausado(parado.current); }}>
+            {pausado ? "Mover" : "Pausar"}
+          </button>
+        </figcaption>
+      </div>
       {erro && <p role="alert">O mapa não abriu neste aparelho.</p>}
-      <figcaption>
-        <span><i style={{ background: COR_CARRO.andando }} />Andando</span>
-        <span><i style={{ background: COR_CARRO.parado }} />Parado</span>
-        <span><i style={{ background: COR_CARRO.sem_sinal }} />Sem sinal</span>
-        <button type="button" onClick={() => { parado.current = !parado.current; setPausado(parado.current); }}>
-          {pausado ? "Mover os carros" : "Pausar"}
-        </button>
-      </figcaption>
     </figure>
   );
 }
