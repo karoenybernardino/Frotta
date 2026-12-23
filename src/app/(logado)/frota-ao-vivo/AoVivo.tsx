@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { carregarFrota, carregarRastro } from "@/lib/frota/acoes-ao-vivo";
+import { carregarFrota } from "@/lib/frota/acoes-ao-vivo";
 import { consumoBaixo, SITUACAO, type Consumo, type Ponto, type Veiculo } from "@/lib/frota/ao-vivo";
 import { Escolha } from "@/ui/Escolha";
 import { Painel } from "@/ui/Painel";
@@ -18,7 +18,6 @@ export function AoVivo({ inicial, consumo, postos, secretarias }: { inicial: Vei
   const frota = useMemo(() => todos.filter((v) => !secretaria || secretarias[v.veiculo_id] === secretaria), [todos, secretaria, secretarias]);
   const [erro, setErro] = useState(false);
   const [escolhido, setEscolhido] = useState<string | null>(null);
-  const [rastro, setRastro] = useState<Ponto[]>([]);
 
   useEffect(() => {
     const id = setInterval(async () => {
@@ -30,17 +29,7 @@ export function AoVivo({ inicial, consumo, postos, secretarias }: { inicial: Vei
     return () => clearInterval(id);
   }, []);
 
-  useEffect(() => {
-    if (!escolhido) return;
-    let vivo = true;
-    void carregarRastro(escolhido).then((r) => vivo && setRastro(r ?? []));
-    return () => {
-      vivo = false;
-    };
-  }, [escolhido, todos]);
-
   const comPosicao = useMemo(() => frota.filter((v): v is Veiculo & Ponto => v.latitude !== null && v.longitude !== null), [frota]);
-  const trilha = useMemo(() => (escolhido ? rastro : []), [escolhido, rastro]);
   const seguido = seguir ? comPosicao.find((v) => v.veiculo_id === escolhido) : undefined;
   const semSinal = frota.filter((v) => v.situacao === "sem_sinal").length;
   const km = frota.reduce((s, v) => s + v.km_hoje, 0);
@@ -75,13 +64,13 @@ export function AoVivo({ inicial, consumo, postos, secretarias }: { inicial: Vei
           <h2 id="av-mapa" className="text-lg">
             Mapa
           </h2>
-          <MapaRuas frota={comPosicao} postos={postos} trilha={trilha} seguido={seguido} />
+          <MapaRuas frota={comPosicao} postos={postos} seguido={seguido} />
           {comPosicao.length === 0 && postos.length === 0 && (
             <p role="status" className="font-semibold">
               Ainda não há o que marcar: nenhum veículo em viagem enviou posição e nenhum posto tem localização cadastrada.
             </p>
           )}
-          <p className="text-sm text-muted">Quadrado: posto. Triângulo: andando. Círculo: parado. X: sem sinal. A posição atualiza a cada 15 segundos.</p>
+          <p className="text-sm text-muted">Carro azul: andando. Amarelo: parado. Cinza: sem sinal. Círculo branco: posto. A posição atualiza a cada 15 segundos.</p>
         </Painel>
 
         <Painel aria-labelledby="av-lista">

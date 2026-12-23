@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { sair } from "@/lib/acesso/acoes";
-import { empresa, versaoPolitica, versaoTermos } from "@/lib/privacidade/politica";
+import { empresa, secoes, versaoPolitica, versaoTermos } from "@/lib/privacidade/politica";
+import { politicaDaEntidade } from "@/lib/privacidade/dados";
+import { termos } from "../termos/texto";
 import { Ciencia } from "./Ciencia";
 import { exigirSessao } from "@/lib/acesso/sessao";
 import { clienteSessao } from "@/lib/supabase/servidor";
@@ -34,7 +36,18 @@ export default async function LayoutLogado({ children }: { children: ReactNode }
       ]);
       if (dono.error || cientes.error) throw new Error("Não foi possível carregar a política de privacidade.");
       const leu = (tipo: string, versao: string) => cientes.data.some((c) => c.tipo === tipo && c.versao === versao);
-      if (!leu("termos", versaoTermos(empresa())) || !leu("politica", versaoPolitica(empresa(), !!dono.data))) return <Ciencia href={privacidade} sair={sair} />;
+      if (!leu("termos", versaoTermos(empresa())) || !leu("politica", versaoPolitica(empresa(), !!dono.data))) {
+        const texto = secoes(empresa(), await politicaDaEntidade(data.cnpj));
+        return (
+          <Ciencia
+            href={privacidade}
+            sair={sair}
+            termos={termos(empresa()).map(([titulo, textos]) => ({ titulo, textos }))}
+            // A tabela vira uma linha por item: cabe na caixa de leitura, também no celular.
+            politica={texto.map((s) => ({ titulo: s.titulo, textos: [...(s.paragrafos ?? []), ...(s.lista ?? []), ...(s.tabela?.linhas.map((l) => l.join(" · ")) ?? [])] }))}
+          />
+        );
+      }
     }
     if (imagem.data?.[0]) brasao = `/anexos/${imagem.data[0].id}`;
   }

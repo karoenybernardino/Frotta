@@ -8,7 +8,7 @@ import { somarValores } from "@/lib/manutencao/ordem";
 import { conferirFrota } from "@/lib/sim/frota";
 import { clienteSessao } from "@/lib/supabase/servidor";
 import { Botao } from "@/ui/Botao";
-import { Cabecalho, LINK_NORMAL, LINK_PRINCIPAL } from "@/ui/Cabecalho";
+import { Cabecalho, LINK_PRINCIPAL } from "@/ui/Cabecalho";
 import { Campo } from "@/ui/Campo";
 import { Painel } from "@/ui/Painel";
 import { Situacao } from "@/ui/Situacao";
@@ -84,7 +84,7 @@ export default async function Ordens({ searchParams }: { searchParams: Promise<F
         ))}
       </div>
 
-      <Painel aria-label="Filtros" className="p-4">
+      <Painel aria-label="Filtros" className="flex flex-wrap items-end justify-between gap-3 p-3">
         <form className="flex flex-wrap items-end gap-3" role="search">
           <Campo rotulo="Mês" type="month" name="mes" defaultValue={`${mes.slice(0, 4)}-${mes.slice(4)}`} />
           <Campo rotulo="Número ou placa" name="busca" defaultValue={f.busca ?? ""} />
@@ -93,9 +93,9 @@ export default async function Ordens({ searchParams }: { searchParams: Promise<F
             Filtrar
           </Botao>
         </form>
-        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Situação da ordem">
+        <div className="flex flex-wrap rounded-[10px] bg-surface-2 p-1" role="group" aria-label="Situação da ordem">
           {ABAS.map(([k, nome]) => (
-            <Link key={k} href={endereco(k ? { aba: k } : {})} aria-current={aba === k ? "true" : undefined} className={`${LINK_NORMAL} aria-[current=true]:bg-surface-2`}>
+            <Link key={k} href={endereco(k ? { aba: k } : {})} aria-current={aba === k ? "true" : undefined} className="inline-flex min-h-9 items-center rounded-lg px-3 text-[13px] font-medium text-muted aria-[current=true]:bg-surface aria-[current=true]:text-text aria-[current=true]:shadow-sm">
               {nome}
             </Link>
           ))}

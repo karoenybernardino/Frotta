@@ -56,7 +56,7 @@ export default async function Garagem() {
                 </option>
               ))}
             </Escolha>
-            <Campo rotulo="Hodômetro (km)" name="odometro" required inputMode="numeric" maxLength={6} />
+            <Campo rotulo="Hodômetro (km)" className="w-32" name="odometro" required inputMode="numeric" maxLength={6} />
           </div>
         </Formulario>
       </Painel>
@@ -89,9 +89,9 @@ export default async function Garagem() {
                       <td className="tabular-nums">{diaHoraLocal(v.saida_em)}</td>
                       <td className="tabular-nums">{v.odometro_saida.toLocaleString("pt-BR")} km</td>
                       <td>
-                        <Formulario acao={registrarEntrada} botao="Registrar entrada" variante="normal">
+                        <Formulario acao={registrarEntrada} botao="Registrar entrada" variante="normal" linha>
                           <input type="hidden" name="id" value={v.id} />
-                          <Campo rotulo="Hodômetro (km)" name="odometro" required inputMode="numeric" maxLength={6} />
+                          <Campo rotulo="Hodômetro (km)" className="w-32" name="odometro" required inputMode="numeric" maxLength={6} />
                           <label className="inline-flex items-center gap-2 text-[13px]">
                             <input type="checkbox" name="pernoite" value="sim" />
                             Pernoite fora

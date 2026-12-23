@@ -43,7 +43,7 @@ export default async function Custos({ searchParams }: { searchParams: Promise<{
       </Cabecalho>
       <dl className="grid gap-3 min-[600px]:grid-cols-4">
         {[["Custo no mês", reais(r.custo)], ["Alunos transportados", r.alunos], ["Custo por aluno", reais(r.porAluno)], ["Rota mais cara por aluno", r.maisCara ?? "sem dado"]].map(([rotulo, v]) => (
-          <div key={rotulo} className="salta rounded-[14px] border border-border bg-surface p-4">
+          <div key={rotulo} className="rounded-[14px] border border-border bg-surface p-4">
             <dt className="text-xs text-muted">{rotulo}</dt>
             <dd className="text-2xl font-semibold tabular-nums">{v}</dd>
           </div>
