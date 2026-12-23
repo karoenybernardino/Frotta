@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { carregarFrota, carregarRastro } from "@/lib/frota/acoes-ao-vivo";
 import { consumoBaixo, projetar, SITUACAO, TELA, type Consumo, type Ponto, type Veiculo } from "@/lib/frota/ao-vivo";
+import { Escolha } from "@/ui/Escolha";
 import { Painel } from "@/ui/Painel";
 
 const COR = { andando: "text-sucesso", parado: "text-info", sem_sinal: "text-erro" } as const;
@@ -11,8 +12,11 @@ const num = (n: number | null, casas = 1) => (n === null ? "—" : n.toLocaleStr
 
 type Posto = { id: string; nome: string; latitude: number; longitude: number };
 
-export function AoVivo({ inicial, consumo, postos }: { inicial: Veiculo[]; consumo: Consumo[]; postos: Posto[] }) {
-  const [frota, setFrota] = useState(inicial);
+export function AoVivo({ inicial, consumo, postos, secretarias }: { inicial: Veiculo[]; consumo: Consumo[]; postos: Posto[]; secretarias: Record<string, string> }) {
+  const [todos, setFrota] = useState(inicial);
+  const [secretaria, setSecretaria] = useState("");
+  const [seguir, setSeguir] = useState(false);
+  const frota = useMemo(() => todos.filter((v) => !secretaria || secretarias[v.veiculo_id] === secretaria), [todos, secretaria, secretarias]);
   const [erro, setErro] = useState(false);
   const [escolhido, setEscolhido] = useState<string | null>(null);
   const [rastro, setRastro] = useState<Ponto[]>([]);
@@ -34,13 +38,15 @@ export function AoVivo({ inicial, consumo, postos }: { inicial: Veiculo[]; consu
     return () => {
       vivo = false;
     };
-  }, [escolhido, frota]);
+  }, [escolhido, todos]);
 
   const comPosicao = frota.filter((v): v is Veiculo & { latitude: number; longitude: number } => v.latitude !== null && v.longitude !== null);
   const trilha = useMemo(() => (escolhido ? rastro : []), [escolhido, rastro]);
+  const seguido = seguir ? comPosicao.find((v) => v.veiculo_id === escolhido) : undefined;
+  // Seguindo, o desenho fica centrado no veículo escolhido (área de uns 500 m).
   const projecao = useMemo(
-    () => projetar([...comPosicao.map((v) => ({ latitude: v.latitude, longitude: v.longitude })), ...postos, ...trilha]),
-    [comPosicao, postos, trilha],
+    () => projetar(seguido ? [{ latitude: seguido.latitude, longitude: seguido.longitude }] : [...comPosicao.map((v) => ({ latitude: v.latitude, longitude: v.longitude })), ...postos, ...trilha]),
+    [seguido, comPosicao, postos, trilha],
   );
   const semSinal = frota.filter((v) => v.situacao === "sem_sinal").length;
   const km = frota.reduce((s, v) => s + v.km_hoje, 0);
@@ -49,6 +55,20 @@ export function AoVivo({ inicial, consumo, postos }: { inicial: Veiculo[]; consu
 
   return (
     <>
+      <div className="flex flex-wrap items-end gap-4">
+        <Escolha rotulo="Secretaria" value={secretaria} onChange={(e) => setSecretaria(e.target.value)}>
+          <option value="">Todas as secretarias</option>
+          {[...new Set(Object.values(secretarias))].sort().map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </Escolha>
+        <label className="flex min-h-[42px] items-center gap-2 text-sm">
+          <input type="checkbox" checked={seguir} onChange={(e) => setSeguir(e.target.checked)} />
+          Seguir o selecionado
+        </label>
+      </div>
       <div className="grid grid-cols-2 gap-3 min-[900px]:grid-cols-4">
         <Resumo titulo="Em viagem" valor={String(frota.length)} />
         <Resumo titulo="Km hoje pelo GPS" valor={num(km)} />
@@ -91,6 +111,11 @@ export function AoVivo({ inicial, consumo, postos }: { inicial: Veiculo[]; consu
               );
             })}
           </svg>
+          {comPosicao.length === 0 && postos.length === 0 && (
+            <p role="status" className="font-semibold">
+              O mapa está vazio porque nenhum veículo em viagem enviou posição e nenhum posto tem localização cadastrada.
+            </p>
+          )}
           <p className="text-sm text-muted">Mapa esquemático, sem fundo de ruas (decisão 0008). Quadrado: posto. Seta: andando. Círculo: parado. X: sem sinal. A posição atualiza a cada 15 segundos.</p>
         </Painel>
 

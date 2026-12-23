@@ -2,12 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { CHAVE_TEMA, resolverTema, type Preferencia } from "@/lib/tema";
-
-const OPCOES: [Preferencia, string][] = [
-  ["claro", "Claro"],
-  ["escuro", "Escuro"],
-  ["aparelho", "Seguir o aparelho"],
-];
+import { Icone } from "./Icone";
 
 function lerGravado(): Preferencia {
   try {
@@ -41,17 +36,19 @@ export function ManterTema() {
   return null;
 }
 
+// Um botão só, como no LicCONT: mostra o tema para o qual vai trocar.
 export function SeletorTema() {
-  const atual = useSyncExternalStore(assinarTema, lerGravado, () => "escuro" as Preferencia);
+  const escuro = useSyncExternalStore(assinarTema, () => document.documentElement.getAttribute("data-tema"), () => "escuro") !== "claro";
 
   return (
-    <fieldset>
-      <legend>Tema</legend>
-      {OPCOES.map(([valor, rotulo]) => (
-        <label key={valor} className="mr-4">
-          <input type="radio" name="tema" value={valor} checked={atual === valor} onChange={() => escolherTema(valor)} /> {rotulo}
-        </label>
-      ))}
-    </fieldset>
+    <button
+      type="button"
+      className="grid size-11 cursor-pointer place-items-center rounded-full border border-current"
+      aria-label={escuro ? "Ativar tema claro" : "Ativar tema escuro"}
+      title={escuro ? "Tema claro" : "Tema escuro"}
+      onClick={() => escolherTema(escuro ? "claro" : "escuro")}
+    >
+      <Icone nome={escuro ? "sol" : "lua"} />
+    </button>
   );
 }

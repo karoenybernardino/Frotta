@@ -17,7 +17,7 @@ export function CamposPerfil({ unidades, papel, unidade }: { unidades: { id: str
       <Escolha
         rotulo="Unidade"
         name="unidade"
-        dica="Administrador, gestor geral, controle interno, posto e oficina valem para todas."
+        dica="Administrador, gestor geral, controle interno, prefeito, posto e oficina valem para todas. Fiscal sem unidade lê os lançamentos de todas."
         defaultValue={unidade ?? ""}
         key={`unidade-${unidade}`}
       >

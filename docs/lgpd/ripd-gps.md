@@ -16,7 +16,7 @@ Parâmetros definidos pelo dono: **raio de 500 m** (a precisão do GPS é descon
 | Distância ao posto, precisão, resultado e hora | Sim, ligado ao motorista | Alerta de antifraude |
 | Posição do posto | Não (pessoa jurídica) | Referência |
 
-Não se coleta posição fora do abastecimento, não há rastreamento contínuo nem em segundo plano.
+Esta seção trata só do posto. Durante a viagem **há** coleta repetida: a posição é gravada a cada 20 segundos, no máximo, e apagada em 90 dias (seção 7, decisão 0008). Não há coleta em segundo plano com o app fechado. O toque em "Estou no posto" lê a posição mesmo sem viagem aberta.
 
 ## 3. Finalidade e base legal
 
@@ -34,7 +34,7 @@ Finalidade: prevenir fraude e comprovar o gasto público com combustível (contr
 
 | Risco | Medida |
 |---|---|
-| Uso da posição para vigiar o servidor fora do abastecimento | Coleta só no ato; sem histórico de trajeto; texto de privacidade do app diz isso |
+| Uso da posição para vigiar o servidor fora do abastecimento | No posto, leitura só no ato. Na viagem há trajeto: ver a seção 7. O texto de privacidade do app diz as duas coisas |
 | Vazamento da posição | RLS por entidade e papel; sem chave privilegiada no navegador; trilha de auditoria |
 | Posição falsa no aparelho | A posição é uma prova entre três (QR, foto, GPS); alerta, não bloqueio automático |
 | Excesso de retenção | Posição bruta não é gravada; resultado com prazo definido e rotina de descarte |
@@ -45,7 +45,7 @@ Finalidade: prevenir fraude e comprovar o gasto público com combustível (contr
 - [ ] Encarregado de dados da entidade revisa e assina.
 - [x] Raio de 500 m e posição bruta por no máximo 1 hora, definidos pelo dono em 18/12/2026.
 - [x] Prazo de retenção do resultado (distância e situação): 5 anos, igual à prestação de contas (definido pelo dono em 18/12/2026; cada entidade pode pedir outro no seu RIPD).
-- [ ] Texto de privacidade do app cita a coleta pontual (já previsto na seção 10 do pacote).
+- [x] Texto de privacidade cita a leitura no posto e a posição na viagem (`/privacidade` e aviso no app do motorista).
 
 ## 7. Posição durante a viagem (Frota ao vivo, decisão 0008)
 
@@ -57,5 +57,7 @@ Finalidade: prevenir fraude e comprovar o gasto público com combustível (contr
 
 **Riscos e medidas:** vigilância fora do serviço (coleta só na viagem, sem rastreio fora dela, aviso na tela); punição por falha de sinal (situação "sem sinal" é informação, não infração; decisão humana); excesso de retenção (90 dias, depois apagada); acesso indevido (papéis limitados, trilha de acesso do Supabase).
 
-**Pendências:** encarregado revisa e assina; confirmar os 90 dias; agendar o descarte.
+**Descarte:** tarefa agendada no banco (`descartar-posicoes`), com o resultado no painel da equipe.
+
+**Pendências:** encarregado revisa e assina; confirmar os 90 dias; conferir que o descarte rodou em produção.
 

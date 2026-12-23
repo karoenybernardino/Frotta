@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { exigirPapel } from "@/lib/acesso/sessao";
+import { salvarDadosPublicos } from "@/lib/transparencia/acoes";
 import { removerAnexo } from "@/lib/anexos/acoes";
 import { regraDe, tamanhoLegivel } from "@/lib/anexos/regras";
 import { dataHora } from "@/lib/auditoria/auditoria";
@@ -23,7 +24,7 @@ export default async function DadosDaEntidade() {
   const pessoa = await exigirPapel("administrador");
   const id = pessoa.entidadeId!;
   const supabase = (await clienteSessao())!;
-  const [entidade, dados, timbrado, anexos, documentos] = await Promise.all([
+  const [entidade, dados, timbrado, anexos, documentos, publico] = await Promise.all([
     supabase.from("entidades").select("nome, cnpj, tipo, municipios(nome)").eq("id", id).single(),
     supabase.from("entidade_dados").select("*").eq("entidade_id", id).maybeSingle(),
     supabase.from("entidade_timbrado").select("id, modelo, linha2, rodape").eq("entidade_id", id).maybeSingle(),
@@ -37,8 +38,9 @@ export default async function DadosDaEntidade() {
       .select("id, protocolo, versao, codigo, caminho, criado_em")
       .eq("dono_id", id)
       .order("criado_em", { ascending: false }),
+    supabase.from("entidade_publico").select("*").eq("entidade_id", id).maybeSingle(),
   ]);
-  if (entidade.error || dados.error || timbrado.error || anexos.error || documentos.error) {
+  if (entidade.error || dados.error || timbrado.error || anexos.error || documentos.error || publico.error) {
     throw new Error("Não foi possível carregar os dados da entidade.");
   }
   const e = entidade.data;
@@ -125,6 +127,24 @@ export default async function DadosDaEntidade() {
         </Painel>
       </Formulario>
 
+      <Painel aria-labelledby="t-publico" className="grid gap-3 p-5">
+        <h2 id="t-publico" className="text-lg">
+          Portal, recurso e assinatura
+        </h2>
+        {!publico.data?.ato_assinatura_numero && (
+          <p role="note" className="text-[13px] font-semibold">
+            Falta o ato (decreto ou portaria) que aceita a assinatura com senha. Sem ele, a validade das assinaturas pode ser questionada.
+          </p>
+        )}
+        <Formulario key={JSON.stringify(publico.data)} acao={salvarDadosPublicos} botao="Salvar estes dados" variante="normal">
+          <div className="grid gap-4 min-[700px]:grid-cols-2">
+            <Campo rotulo="Portal oficial do município" name="site" type="url" maxLength={208} placeholder="https://" defaultValue={publico.data?.site_oficial ?? ""} />
+            <Campo rotulo="Autoridade que julga recurso da LAI" name="autoridade" maxLength={120} defaultValue={publico.data?.autoridade_recurso ?? ""} />
+            <Campo rotulo="Número do ato da assinatura com senha" name="ato_numero" maxLength={40} defaultValue={publico.data?.ato_assinatura_numero ?? ""} />
+            <Campo rotulo="Data do ato" name="ato_data" type="date" max={hoje()} defaultValue={publico.data?.ato_assinatura_data ?? ""} />
+          </div>
+        </Formulario>
+      </Painel>
       <Painel aria-labelledby="t-anexos" className="grid gap-4 p-5">
         <h2 id="t-anexos" className="text-lg">Anexos</h2>
         <div className="max-w-[480px]">{envio("outro", "PDF ou imagem.")}</div>

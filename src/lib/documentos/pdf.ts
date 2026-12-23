@@ -16,22 +16,25 @@ export type DadosDocumento = {
   };
   titulo: string;
   paragrafos: string[];
-  protocolo: string;
-  versao: number;
-  codigo: string;
+  /** Relatório: tabela em folha deitada. `numericas` alinha à direita. */
+  tabela?: { cabecalho: string[]; linhas: string[][]; numericas: number[]; total?: string[] };
+  /** Relatório não é documento registrado: sai sem protocolo, versão e código. */
+  protocolo?: string;
+  versao?: number;
+  codigo?: string;
   emitidoEm: string;
 };
 
 // A4 em pontos.
-const LARGURA = 595.28;
-const ALTURA = 841.89;
+const A4: [number, number] = [595.28, 841.89];
 const MARGEM = 56;
-const UTIL = LARGURA - 2 * MARGEM;
 const TINTA = rgb(0, 0.16, 0.25); // meia-noite da marca; papel é sempre claro
 
 export async function gerarPdf({ timbrado: t, ...doc }: DadosDocumento) {
+  const [LARGURA, ALTURA] = doc.tabela ? [A4[1], A4[0]] : A4;
+  const UTIL = LARGURA - 2 * MARGEM;
   const pdf = await PDFDocument.create();
-  pdf.setTitle(`${doc.titulo} · ${doc.protocolo} v${doc.versao}`);
+  pdf.setTitle(doc.protocolo ? `${doc.titulo} · ${doc.protocolo} v${doc.versao}` : doc.titulo);
   const normal = await pdf.embedFont(StandardFonts.Helvetica);
   const negrito = await pdf.embedFont(StandardFonts.HelveticaBold);
   const embutir = (i?: Imagem) => i && (i.tipo === "image/png" ? pdf.embedPng(i.bytes) : pdf.embedJpg(i.bytes));
@@ -78,7 +81,9 @@ export async function gerarPdf({ timbrado: t, ...doc }: DadosDocumento) {
   };
 
   const rodape = () => {
-    const carimbo = [`Protocolo ${doc.protocolo} · versão ${doc.versao} · emitido em ${doc.emitidoEm}`, `Código de conferência: ${doc.codigo}`];
+    const carimbo = doc.protocolo
+      ? [`Protocolo ${doc.protocolo} · versão ${doc.versao} · emitido em ${doc.emitidoEm}`, `Código de conferência: ${doc.codigo}`, "Se assinado no FROTTA: assinatura eletrônica com senha, sem certificado digital."]
+      : [`Emitido em ${doc.emitidoEm}`];
     const texto = t.modelo === "imagem" && imagemRodape ? [] : quebrar(t.rodape, normal, 9);
     y = 40 + carimbo.length * 11;
     for (const linha of carimbo) escrever(linha, normal, 8, true);
@@ -131,6 +136,40 @@ export async function gerarPdf({ timbrado: t, ...doc }: DadosDocumento) {
       escrever(linha, normal, 11);
     }
     y -= 8;
+  }
+
+  if (doc.tabela) {
+    const { cabecalho: colunas, linhas, numericas, total } = doc.tabela;
+    const tam = 8;
+    const todas = [colunas, ...linhas, ...(total ? [total] : [])].map((l) => l.map((v) => limpar(v.replace(/\s+/g, " "))));
+    // Largura pela célula mais larga de cada coluna, encolhida por igual quando não cabe.
+    const pede = colunas.map((_, i) => Math.max(...todas.map((l) => negrito.widthOfTextAtSize(l[i] ?? "", tam))) + 8);
+    const escala = Math.min(1, UTIL / pede.reduce((s, w) => s + w, 0));
+    const larguras = pede.map((w) => w * escala);
+    const linha = (celulas: string[], fonte: PDFFont) => {
+      y -= tam * 1.8;
+      let x = MARGEM;
+      celulas.forEach((v, i) => {
+        let texto = v;
+        // shortcut: célula que não cabe é cortada com "..."; a tela, o CSV e o Excel trazem o texto inteiro.
+        while (texto && fonte.widthOfTextAtSize(texto, tam) > larguras[i]! - 4) texto = `${texto.replace(/\.\.\.$/, "").slice(0, -1)}...`.replace(/^\.\.\.$/, "");
+        const sobra = numericas.includes(i) ? larguras[i]! - 4 - fonte.widthOfTextAtSize(texto, tam) : 0;
+        pagina.drawText(texto, { x: x + sobra, y, size: tam, font: fonte, color: TINTA });
+        x += larguras[i]!;
+      });
+    };
+    const topo = () => {
+      linha(todas[0]!, negrito);
+      pagina.drawLine({ start: { x: MARGEM, y: y - 3 }, end: { x: LARGURA - MARGEM, y: y - 3 }, thickness: 0.5, color: TINTA });
+    };
+    topo();
+    todas.slice(1).forEach((celulas, i) => {
+      if (y - 20 < piso) {
+        novaPagina();
+        topo();
+      }
+      linha(celulas, total && i === todas.length - 2 ? negrito : normal);
+    });
   }
   return pdf.save();
 }

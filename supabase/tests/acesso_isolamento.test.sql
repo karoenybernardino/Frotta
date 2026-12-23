@@ -49,7 +49,21 @@ create temp view tabelas_testadas as
                       -- 8h: isolamento em presenca_no_posto.test.sql
                       'presencas_posto',
                       -- 8h: isolamento em frota_ao_vivo.test.sql
-                      'posicoes']) as nome;
+                      'posicoes',
+                      -- 9a: isolamento em gestao.test.sql
+                      'portal_decisoes', 'decisoes_destino', 'resumos_sim', 'multas', 'vencimentos', 'sinistros', 'sinistro_orcamentos', 'despesas', 'pecas', 'movimentos_peca', 'processos_baixa', 'precos_anp', 'pedidos_lai', 'pedidos_titular', 'chaves_api',
+                      -- 10b: isolamento em escolar.test.sql
+                      'rotas_escolares', 'alunos_rota',
+                      -- 10c: isolamento em tfd.test.sql
+                      'viagens_tfd', 'tfd_pacientes',
+                      -- jurídico A: só a equipe lê; isolamento em frota_ao_vivo.test.sql
+                      'limpezas_posicoes',
+                      -- jurídico B: isolamento em pacientes_alunos.test.sql
+                      'anos_letivos', 'limpezas_dados', 'confirmacoes_escolar',
+                      -- jurídico C: isolamento em privacidade.test.sql
+                      'encarregados', 'ciencias',
+                      -- jurídico D: isolamento em ajustes_juridicos.test.sql
+                      'entidade_publico', 'revisoes_score', 'recursos_lai']) as nome;
 select is_empty(
   $$select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname not in (select nome from tabelas_testadas)$$,
@@ -110,7 +124,7 @@ select throws_ok($$insert into public.vinculos (entidade_id, usuario_id, unidade
   values (public.tst_id('0a'), public.tst_id('a2'), public.tst_id('d3'), 'fiscal_contrato')$$,
   '23503', null, 'vínculo não aponta para unidade de outra entidade');
 select throws_ok($$insert into public.vinculos (entidade_id, usuario_id, unidade_id, papel)
-  values (public.tst_id('0a'), public.tst_id('a2'), null, 'fiscal_contrato')$$,
+  values (public.tst_id('0a'), public.tst_id('a2'), null, 'responsavel_transporte')$$,
   '23514', null, 'papel de unidade exige unidade');
 
 -- Modelo de tabela de lançamento de módulo opcional.

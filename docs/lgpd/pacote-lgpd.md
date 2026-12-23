@@ -1,6 +1,6 @@
 # Pacote LGPD (rascunho técnico)
 
-02/12/2026. Este é um rascunho técnico para o advogado revisar. **Nada aqui é parecer jurídico.** Bases legais, prazos de retenção e redação de contrato precisam de revisão **antes do piloto**, porque o piloto já usa dado real.
+02/12/2026, atualizado em 22/12/2026. Este é um rascunho técnico para o advogado revisar. **Nada aqui é parecer jurídico.** Bases legais, prazos de retenção e redação de contrato precisam de revisão **antes do piloto**, porque o piloto já usa dado real.
 
 Fontes no projeto: `docs/requisitos.md` (RF12, perfis), `SECURITY.md`, `docs/plano-de-desenvolvimento.md`.
 
@@ -11,8 +11,8 @@ Fontes no projeto: `docs/requisitos.md` (RF12, perfis), `SECURITY.md`, `docs/pla
 | Prefeitura ou Câmara (cliente) | **Controladora** dos dados da sua frota e dos seus servidores |
 | FROTTA | **Operadora**: trata os dados em nome da controladora, conforme o contrato |
 | Fornecedores técnicos (Supabase, Vercel etc.) | **Suboperadores** do FROTTA (seção 6) |
-| Encarregado de dados (DPO) do FROTTA | A definir. Contato publicado no `SECURITY.md` e no site |
-| Encarregado da prefeitura | Recebe os pedidos de titulares e fala com a ANPD |
+| Encarregado de dados (DPO) do FROTTA | A definir. O e-mail de privacidade sai na política quando for configurado |
+| Encarregado da prefeitura | Recebe os pedidos de titulares e fala com a ANPD. O administrador cadastra; o contato é público em `/privacidade/{cnpj}` |
 
 ## 2. Mapa de dados
 
@@ -25,12 +25,20 @@ Dados pessoais que o sistema trata, para quê, e quem vê.
 | Nome, cargo, data, hora, IP e aparelho de quem assina; texto dos pedidos da caixa | Servidor | Assinaturas e caixa de entrada (8f) | Provar quem assinou e quem pediu o quê | Quem assina, quem pediu, gestor e controle interno | Senha conferida só no servidor, nunca guardada; a conferência pública (`/conferir`) mostra apenas nome, cargo e data de quem assinou, a quem tem o código impresso no documento |
 | Texto livre de chamados e comunicados; quem abriu e quem leu | Servidor | Suporte, comunicados e faturamento (8g) | Atender o cliente e provar o que a equipe viu | Pessoa do cliente que abriu, administrador do cliente e equipe FROTTA | O formulário pede para não escrever senha, CPF ou dado de cidadão; a trilha não guarda o texto; a equipe só entra no ambiente com autorização do administrador do cliente, por prazo curto e registrada |
 | CPF e nome de quem recebeu o combustível, digitados pelo posto; código de acesso do posto e da oficina | Servidor que recebe o combustível; pessoa do posto ou da oficina | Requisição de abastecimento e cotação de manutenção (8b) | Provar quem autorizou, quem abasteceu e quanto, e comparar orçamentos | Gestor, responsável da secretaria, controle interno e o próprio posto (só as requisições dele); a oficina vê só os pedidos em que foi convidada | O CPF vai para o abastecimento (já previsto na tabela 994 do SIM) e não aparece na tela do posto depois de gravado; posto e oficina só leem o que é do fornecedor ligado à conta, e o administrador da entidade faz a ligação |
+| Nome, série e parada do aluno | Criança e adolescente | Transporte escolar (10b) | Saber quem vai em cada rota | Gestor e responsável de transporte | Ver `escolar.md`; sem revisão jurídica |
+| Código interno do paciente, destino e data | Paciente (saúde, sensível) | Viagens TFD (10c) | Lotar o veículo | Gestor e responsável de transporte | Sem nome; ver `tfd.md`; sem revisão jurídica |
+| Nome, CPF, e-mail e texto do pedido | Cidadão | Pedido de acesso à informação no portal (10a) | Responder no prazo da LAI | Gestor e controle interno | Ver `portal.md` |
 | CNH (número, categoria, validade) | Motorista | Condutores | Conferir habilitação | Gestor, responsável | Anexo da CNH em armazenamento privado |
 | Ocorrência da viagem (tipo, texto livre, hora do aparelho), ligada ao motorista e ao veículo | Motorista | Ocorrências (8c) | Registrar avaria, pneu, acidente ou multa no ato, mesmo sem sinal | Gestor, controle interno, responsável da secretaria, o próprio motorista | Imutável; o texto livre não deve ter dado de terceiros; no aparelho fica só até o envio |
 | Nome, CPF, e-mail, telefone e portaria do responsável pelo envio | Prefeito ou Presidente | Dados da entidade | Exigência do SIM e do envio | Administrador, controle interno | Fora da trilha de auditoria (só quem mudou e quando) |
 | Arquivos anexados (portaria, ofício de referência, timbrado) | Pode citar servidores | Anexos | Comprovar o cadastro | Administrador e controle interno; brasão e timbrado, a entidade toda | Armazenamento privado (decisão 0004). Nada é apagado: remover marca o anexo |
 | E-mail e telefone | Usuário | Cadastro, alertas | Login e avisos | 2 | WhatsApp só se o município ativar |
-| Localização do abastecimento (GPS) | Motorista | Abastecimento (etapa 8c) | Provar que o veículo estava no posto | Gestor, fiscal, controle interno | Coleta **pontual**; sem rastreamento contínuo |
+| Localização do abastecimento (GPS) | Motorista | Abastecimento (etapa 8c) | Provar que o veículo estava no posto | Gestor, fiscal, controle interno | Leitura única; guarda só distância, precisão e resultado. Acontece mesmo sem viagem aberta |
+| Posição, velocidade e direção na viagem | Motorista | Frota ao vivo (decisão 0008) | Saber onde está o veículo em serviço e conferir km | Gestor, controle interno, responsável da secretaria | A cada 20 segundos, no máximo, só entre a saída e o retorno; apagada em 90 dias |
+| Nome, e-mail e telefone do encarregado | Encarregado | Política de privacidade | Exigência da LGPD (art. 41) | Público | Cadastro do administrador |
+| Usuário, versão, data e hora da ciência | Usuário e motorista | Primeiro acesso e app do motorista | Provar que a informação foi dada | A própria pessoa, administrador e controle interno | É ciência, não consentimento |
+| Pedido de revisão da nota e a resposta | Motorista | Score | Revisão de decisão automatizada (art. 20) | O próprio motorista, gestor e controle interno | Texto fora da trilha |
+| Recurso de pedido de informação | Cidadão | LAI | Decidir o recurso | Gestor e controle interno | Texto fora da trilha |
 | Fotos (hodômetro, bomba, painel) | Pode mostrar pessoas ao fundo | Abastecimento, vistoria | Prova do lançamento | Gestor, fiscal, controle interno | Orientar o motorista a não fotografar pessoas |
 | CPF ou CNPJ de proprietário, locador, cedente | Pessoa física ou empresa | Veículos, locados, cedidos | Exigência do SIM (989 a 991) | Gestor | |
 | IP, aparelho e horário | Usuário | Trilha de auditoria | Segurança e prova | Controle interno, administrador | Retenção mínima de 5 anos |
@@ -53,7 +61,13 @@ Proposta de ponto de partida. A confirmar:
 | Frota, abastecimento e manutenção; envio ao TCE | Cumprimento de obrigação legal ou regulatória e execução de políticas públicas |
 | Trilha de auditoria, controle de acesso | Obrigação legal e legítimo interesse de segurança |
 | Alertas por WhatsApp | A definir; pode exigir consentimento do servidor |
-| GPS no abastecimento | A definir; avaliar finalidade, proporcionalidade e transparência ao motorista |
+| Localização no posto e na viagem | Execução de política pública (art. 7º, III, e art. 23) |
+| Transporte escolar | Arts. 7º, III, e 14 |
+| Paciente em viagem de tratamento | Art. 11, II, b |
+| Pedido de informação e seu recurso | Obrigação legal (art. 7º, II) |
+| Registros de acesso | Art. 7º, II, e art. 46; Marco Civil, art. 15 |
+
+São as bases que a política publicada (`/privacidade`) informa. A ciência registrada não é consentimento.
 
 ## 4. Crianças e saúde (revisão obrigatória antes das etapas 10b e 10c)
 
@@ -110,6 +124,8 @@ Toda entrada nova exige uma decisão em `docs/decisoes/`.
 5. **Registrar** o incidente, a causa e a correção.
 6. Contato de segurança publicado e monitorado.
 
+Detalhe, prazos e modelo de aviso: `docs/lgpd/incidentes.md`.
+
 ## 9. Retenção (proposta, a validar)
 
 | Dado | Prazo proposto |
@@ -118,16 +134,20 @@ Toda entrada nova exige uma decisão em `docs/decisoes/`.
 | Lançamentos de frota e provas | Mínimo de 5 anos (auditorias e fiscalizações) |
 | Fotos de abastecimento e vistoria | Mesmo prazo do lançamento |
 | Conta de usuário desligado | Desativar na hora; manter o registro enquanto houver lançamento dele |
-| Logs técnicos | Prazo curto, sem dado pessoal; definir |
+| Registros de acesso (quem, quando, IP) | Registros de acesso, mínimo de 6 meses; hoje ficam na trilha, sem exclusão |
+| Posição na viagem | 90 dias, apagada por tarefa agendada |
+| Aluno | Até sair da rota ou acabar o ano letivo (a entidade informa a data) |
+| Código do paciente | Até a entrega do mês da viagem na prestação de contas |
+| Logs da hospedagem | A verificar no contrato |
 | Ao fim do contrato | Entrega ao cliente em formato aberto; depois, eliminar na data combinada |
 
 O prazo final depende da tabela de temporalidade do município e do advogado.
 
 ## 10. Política de privacidade e termo de uso
 
-- Aceitos no primeiro acesso, com registro da aceitação (versão, data, usuário).
-- Texto de privacidade do **app do motorista** cita a coleta pontual de GPS e as fotos.
-- Textos finais: advogado.
+- Política em `/privacidade` e `/privacidade/{cnpj}`; ciência da política e dos Termos de uso (rascunho) registrada no primeiro acesso e a cada versão (versão, data, usuário). Contas da equipe FROTTA não passam por essa tela.
+- O **app do motorista** mostra o aviso de localização antes da primeira viagem. Fotos ainda não são coletadas.
+- Textos finais: advogado. Revisão de 23/12/2026 (IA, sem advogado), com a base de cada mudança: `docs/lgpd/revisao-termos-politica.md`. O aviso de rascunho some sozinho quando os dados da empresa são configurados (na política da entidade, também o encarregado).
 
 ## 11. RIPD (relatório de impacto)
 

@@ -34,7 +34,12 @@ export async function criarEntidade(sigla: string, papeis: string[]) {
       situacao: "ativa",
     }),
   );
+  // Motorista, guarda e responsável precisam de unidade no vínculo.
+  const unidade = randomUUID();
+  const comUnidade = papeis.filter((p) => !["administrador", "gestor_geral", "controle_interno", "posto", "oficina", "prefeito"].includes(p));
+  if (comUnidade.length) ok(await banco.from("unidades").insert({ id: unidade, entidade_id: entidade, nome: "Unidade de Teste" }));
   const codigos: Record<string, string> = {};
+  const ids: Record<string, string> = {};
   for (const [i, papel] of papeis.entries()) {
     codigos[papel] = `${sigla}-${String(Math.floor(Math.random() * 9000) + 1000 + i).slice(-4)}`;
     const { data } = ok(
@@ -42,9 +47,17 @@ export async function criarEntidade(sigla: string, papeis: string[]) {
     );
     const id = data.user!.id;
     ok(await banco.from("usuarios").insert({ id, entidade_id: entidade, codigo_acesso: codigos[papel], nome: `Pessoa ${papel}` }));
-    ok(await banco.from("vinculos").insert({ entidade_id: entidade, usuario_id: id, unidade_id: null, papel }));
+    ok(await banco.from("vinculos").insert({ entidade_id: entidade, usuario_id: id, unidade_id: comUnidade.includes(papel) ? unidade : null, papel }));
+    ids[papel] = id;
   }
-  return { banco, entidade, municipio, codigos };
+  return { banco, entidade, municipio, codigos, ids, unidade };
+}
+
+/** Primeiro acesso: confirma os Termos de uso e a Política de privacidade. */
+export async function aceitar(page: Page) {
+  await page.getByRole("checkbox", { name: /Li os Termos de uso/ }).check();
+  await page.getByRole("button", { name: "Li e confirmo" }).click();
+  await expect(page.getByRole("button", { name: "Li e confirmo" })).toHaveCount(0);
 }
 
 /** Primeiro acesso: segundo fator, senha própria e tela inicial. */
@@ -62,7 +75,8 @@ export async function entrar(page: Page, codigo: string, comFator = true) {
   await page.getByLabel("Senha nova", { exact: true }).fill(NOVA);
   await page.getByLabel("Repita a senha", { exact: true }).fill(NOVA);
   await page.getByRole("button", { name: "Salvar senha" }).click();
-  await expect(page).toHaveURL(/\/(inicio|posto|oficina)$/);
+  await expect(page).toHaveURL(/\/(inicio|posto|oficina|m|prefeito)$/);
+  await aceitar(page);
 }
 
 export async function semViolacoes(page: Page) {
@@ -163,4 +177,54 @@ export async function prepararCombustivel(
   const estado = await page.context().storageState();
   await page.context().close();
   return { veiculo, estado };
+}
+
+/**
+ * Roteiro de acessibilidade, parte automática: Tab alcança todos os controles, o foco sempre aparece
+ * e com zoom de 200% (metade da largura de 1280) nada obriga a rolar para o lado.
+ */
+export async function tecladoEZoom(page: Page) {
+  const antes = page.viewportSize()!;
+  await page.waitForLoadState("networkidle");
+  const esperados = await page.evaluate(() => {
+    const grupos = new Set<string>();
+    let n = 0;
+    for (const el of document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex]')) {
+      if (el.tabIndex < 0 || el.matches(":disabled, input[type=hidden]") || !el.checkVisibility({ visibilityProperty: true })) continue;
+      // Num grupo de opções o Tab para uma vez só, na marcada.
+      if (el instanceof HTMLInputElement && el.type === "radio") {
+        if (grupos.has(el.name) || (!el.checked && document.querySelector(`input[name="${el.name}"]:checked`))) continue;
+        grupos.add(el.name);
+      }
+      el.dataset.tecla = String(n++);
+    }
+    (document.activeElement as HTMLElement | null)?.blur();
+    return n;
+  });
+  const vistos = new Set<string>();
+  const semFoco: string[] = [];
+  // Data e hora têm várias paradas dentro do mesmo campo: por isso a folga.
+  for (let i = 0; i < esperados * 4 + 10 && vistos.size < esperados; i++) {
+    await page.keyboard.press("Tab");
+    const atual = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el?.dataset.tecla) return null;
+      const e = getComputedStyle(el);
+      return { id: el.dataset.tecla, visivel: e.outlineStyle !== "none" || e.boxShadow !== "none", quem: el.outerHTML.slice(0, 120) };
+    });
+    if (!atual) continue;
+    // Vale a primeira parada no campo: no botão do calendário quem desenha o foco é o navegador, dentro do campo.
+    if (!vistos.has(atual.id) && !atual.visivel) semFoco.push(atual.quem);
+    vistos.add(atual.id);
+  }
+  const faltaram = await page.evaluate(
+    (ids) => [...document.querySelectorAll<HTMLElement>("[data-tecla]")].filter((el) => !ids.includes(el.dataset.tecla!)).map((el) => el.outerHTML.slice(0, 120)),
+    [...vistos],
+  );
+  expect(faltaram, "o Tab não alcança").toEqual([]);
+  expect([...new Set(semFoco)], "foco sem destaque").toEqual([]);
+
+  await page.setViewportSize({ width: 640, height: 360 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "rola para o lado no zoom de 200%").toBeLessThanOrEqual(0);
+  await page.setViewportSize(antes);
 }

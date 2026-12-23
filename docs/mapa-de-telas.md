@@ -51,7 +51,7 @@ Legenda de fase: **1** = MVP, **2** = operação, **3** = gestão. "Web" = siste
 | T04 | Início: painel do perfil | Todos | 1 versão simples, 3 completa | Gestor: pendências e atalho do SIM. Fiscal: notas a conferir. Controle interno: alertas novos |
 | T05 | Central de alertas | Gestor, responsável, controle interno | 1 (bloqueios e alertas básicos), 3 (completa) | Lista com filtro por tipo, gravidade, secretaria; marcar como tratado com justificativa |
 | T06 | Meu perfil e segurança | Todos | 1 | Senha, segundo fator, notificações (sistema, e-mail, WhatsApp) |
-| T07 | Treinamento: trilha por perfil e certificado | Todos | 2 | RF22 |
+| T07 | Treinamento: perguntas por perfil (certificado ainda não existe) | Todos | 2 | RF22 |
 | T08 | **Painel do prefeito** | Prefeito (Presidente, na Câmara) | 3 | Só leitura. Custo da frota e por secretaria, ociosos, alertas graves, situação do envio ao SIM. Pensada para celular e computador |
 
 ### 3.2 Frota (RF01 a RF04)

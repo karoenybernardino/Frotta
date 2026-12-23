@@ -38,4 +38,15 @@ describe("PDF no timbrado", () => {
   it("não quebra com caractere fora do alfabeto latino nem com palavra sem espaço", async () => {
     await expect(abrir({ ...base, paragrafos: ["emoji 🚗 e 漢", "x".repeat(400), ""] })).resolves.toBeDefined();
   });
+
+  it("relatório sai deitado, em várias páginas e sem protocolo", async () => {
+    const linhas = Array.from({ length: 80 }, (_, i) => [`Veículo ${i} `.repeat(20), "1.000,00"]);
+    const pdf = await abrir({
+      timbrado: base.timbrado, titulo: "Custo por veículo", paragrafos: [], emitidoEm: base.emitidoEm,
+      tabela: { cabecalho: ["Veículo", "Total (R$)"], linhas, numericas: [1], total: ["Total", "80.000,00"] },
+    });
+    expect(pdf.getPageCount()).toBeGreaterThan(1);
+    expect(Math.round(pdf.getPage(0).getWidth())).toBe(842);
+    expect(pdf.getTitle()).toBe("Custo por veículo");
+  });
 });

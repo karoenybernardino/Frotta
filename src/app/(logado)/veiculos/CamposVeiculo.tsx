@@ -91,6 +91,7 @@ export function CamposVeiculo({ v = {} }: { v?: Valores }) {
           <Campo rotulo="Data de aquisição" type="date" {...t("data_aquisicao")} />
           <Campo rotulo="Nota fiscal" maxLength={30} {...t("nota_fiscal")} />
           <Campo rotulo="Valor de aquisição (R$)" inputMode="decimal" {...t("valor_aquisicao")} />
+          <Campo rotulo="Valor de mercado hoje (R$)" inputMode="decimal" dica="Base do alerta de veículo antieconômico." {...t("valor_mercado")} />
         </>,
       )}
       {passo(
@@ -103,6 +104,7 @@ export function CamposVeiculo({ v = {} }: { v?: Valores }) {
           <Campo rotulo="Hodômetro no cadastro (km)" required inputMode="numeric" maxLength={6} {...t("odometro")} />
           <Campo rotulo="Horímetro no cadastro" inputMode="numeric" maxLength={6} {...t("horimetro")} />
           <Campo rotulo="Capacidade do tanque (litros)" inputMode="numeric" maxLength={4} {...t("capacidade_tanque")} />
+          <Campo rotulo="Lugares (passageiros)" inputMode="numeric" maxLength={3} dica="Usado no transporte escolar." {...t("lugares")} />
         </>,
       )}
     </>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { exigirPapel } from "@/lib/acesso/sessao";
-import { Painel } from "@/ui/Painel";
 
 export const metadata: Metadata = { title: "Administração · FROTTA" };
 
@@ -15,6 +14,9 @@ const TELAS = [
   ["/administracao/layout-sim", "Layout do SIM", "A versão do manual do TCE em uso e as tabelas 989 a 995.", false],
   ["/administracao/suporte", "Autorização de suporte", "Deixe a equipe FROTTA ver seus dados por um prazo.", true],
   ["/administracao/auditoria", "Trilha de auditoria", "Quem fez o quê, quando e o que mudou.", true],
+  ["/administracao/lgpd", "LGPD", "Consultas a dados pessoais e pedidos dos titulares.", true],
+  ["/administracao/exportar", "Exportar tudo", "Todos os dados da entidade em CSV, JSON e PDF.", false],
+  ["/administracao/api", "Chaves de API", "Leitura por outros sistemas, sem dados pessoais.", false],
 ] as const;
 
 export default async function Administracao() {
@@ -29,16 +31,13 @@ export default async function Administracao() {
       <ul className="grid gap-4 min-[700px]:grid-cols-2">
         {TELAS.filter((tela) => administrador || tela[3]).map(([href, nome, texto]) => (
           <li key={href}>
-            <Link href={href} className="grid h-full gap-1 rounded-[14px] border border-border bg-surface p-5 hover:border-border-forte">
+            <Link href={href} className="salta grid h-full gap-1 rounded-[14px] border border-border bg-surface p-5 hover:border-border-forte">
               <strong className="text-base">{nome}</strong>
               <span className="text-[13px] leading-5 text-muted">{texto}</span>
             </Link>
           </li>
         ))}
       </ul>
-      <Painel className="p-5">
-        <p className="text-muted">LGPD e exportação chegam nas próximas etapas.</p>
-      </Painel>
     </>
   );
 }

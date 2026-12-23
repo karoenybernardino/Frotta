@@ -110,6 +110,7 @@ export default async function Veiculo({ params, searchParams }: { params: Promis
             ["Medidor", MEDIDORES[v.medidor as keyof typeof MEDIDORES]],
             ["Última leitura (km)", (s?.ultima_leitura ?? v.odometro).toLocaleString("pt-BR")],
             ["Tanque (litros)", v.capacidade_tanque],
+            ["Lugares", v.lugares],
             ["Entrou na frota", br(v.data_entrada)],
             ["No SIM", v.ja_no_sim ? "Já enviado ao TCE-CE" : "Ainda não enviado"],
           ]}
@@ -125,6 +126,7 @@ export default async function Veiculo({ params, searchParams }: { params: Promis
             ["Data de aquisição", v.data_aquisicao && br(v.data_aquisicao)],
             ["Nota fiscal", v.nota_fiscal],
             ["Valor de aquisição", v.valor_aquisicao && Number(v.valor_aquisicao).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })],
+            ["Valor de mercado", v.valor_mercado && Number(v.valor_mercado).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })],
           ]}
         />
       )}

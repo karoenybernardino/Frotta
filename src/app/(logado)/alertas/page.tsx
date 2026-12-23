@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { exigirPapel } from "@/lib/acesso/sessao";
 import { tratarAlerta } from "@/lib/alertas/acoes";
-import type { Alerta } from "@/lib/alertas/alertas";
+import { TIPOS_ALERTA, type Alerta } from "@/lib/alertas/alertas";
 import { carregarAlertas, type AlertaTratado } from "@/lib/alertas/dados";
+import { linkWhatsapp } from "@/lib/alertas/whatsapp";
 import { dataHora } from "@/lib/auditoria/auditoria";
 import { hoje } from "@/lib/entidade/regras";
 import { br } from "@/lib/frota/comum";
@@ -12,6 +13,7 @@ import { Botao } from "@/ui/Botao";
 import { Cabecalho, LINK_NORMAL } from "@/ui/Cabecalho";
 import { Campo } from "@/ui/Campo";
 import { Escolha } from "@/ui/Escolha";
+import { Exportar } from "@/ui/Exportar";
 import { Formulario } from "@/ui/Formulario";
 import { Painel } from "@/ui/Painel";
 import { Situacao } from "@/ui/Situacao";
@@ -19,7 +21,6 @@ import { Situacao } from "@/ui/Situacao";
 export const metadata: Metadata = { title: "Central de alertas · FROTTA" };
 
 type Filtros = { s?: string; tipo?: string; gravidade?: string; secretaria?: string };
-const TIPOS = ["Abastecimento", "Contrato", "Manutenção", "Presença no posto"];
 
 export default async function Alertas({ searchParams }: { searchParams: Promise<Filtros> }) {
   const pessoa = await exigirPapel("gestor_geral", "controle_interno");
@@ -38,7 +39,9 @@ export default async function Alertas({ searchParams }: { searchParams: Promise<
 
   return (
     <>
-      <Cabecalho titulo="Central de alertas" texto="Tudo o que caiu nas regras de alerta. Para encerrar um alerta, escreva o que foi feito: a justificativa fica na trilha de auditoria." />
+      <Cabecalho titulo="Central de alertas" texto="Tudo o que caiu nas regras de alerta. Para encerrar um alerta, escreva o que foi feito: a justificativa fica na trilha de auditoria.">
+        <Exportar consulta="rel=alertas" />
+      </Cabecalho>
       <Painel aria-labelledby="t-alertas">
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-4">
           <h2 id="t-alertas" className="text-lg">
@@ -61,7 +64,7 @@ export default async function Alertas({ searchParams }: { searchParams: Promise<
             <input type="hidden" name="s" value={tratadosAba ? "tratados" : "abertos"} />
             <Escolha rotulo="Tipo" name="tipo" defaultValue={f.tipo ?? ""}>
               <option value="">Todos os tipos</option>
-              {TIPOS.map((t) => (
+              {TIPOS_ALERTA.map((t) => (
                 <option key={t}>{t}</option>
               ))}
             </Escolha>
@@ -126,6 +129,9 @@ export default async function Alertas({ searchParams }: { searchParams: Promise<
                               Abrir
                             </Link>
                           )}
+                          <a href={linkWhatsapp(a)} target="_blank" rel="noopener noreferrer" className="text-[13px] underline" aria-label={`Enviar por WhatsApp: ${a.titulo}`}>
+                            Enviar por WhatsApp
+                          </a>
                           {gestor && (
                             <details>
                               <summary className="cursor-pointer text-[13px] underline">Tratar</summary>

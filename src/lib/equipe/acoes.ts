@@ -1,13 +1,14 @@
 "use server";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { criarConta, gravarSenhaProvisoria } from "@/lib/acesso/contas";
 import { MENSAGEM_INDISPONIVEL } from "@/lib/acesso/regras";
 import { exigirEquipe, exigirPapel } from "@/lib/acesso/sessao";
 import { esquemaId, esquemaSituacao, gerarSenha } from "@/lib/cadastro/regras";
 import { clienteServico, clienteSessao } from "@/lib/supabase/servidor";
-import {
+import { CONFIRMACOES_ESCOLAR,
   esquemaAdminCliente,
   esquemaCliente,
   esquemaDadosCliente,
@@ -97,9 +98,21 @@ export async function salvarModulos(_: Estado, formData: FormData): Promise<Esta
   if (!dados.success) return invalido(dados.error);
   const { id, modulos, motivo } = dados.data;
   const { error } = await supabase.rpc("definir_modulos", { p_entidade: id, p_modulos: modulos, p_motivo: motivo });
-  if (error) return FALHOU;
+  if (error) return error.code === "P0001" ? { erro: error.message } : FALHOU;
   ficha(id);
   return { ok: "Módulos salvos." };
+}
+
+export async function confirmarEscolar(_: Estado, formData: FormData): Promise<Estado> {
+  const { supabase } = await comoEquipe("modulos");
+  const id = z.guid().safeParse(formData.get("id"));
+  if (!id.success) return FALHOU;
+  const itens = Object.keys(CONFIRMACOES_ESCOLAR);
+  if (itens.some((c) => formData.get(c) !== "sim")) return { erro: "Marque os quatro itens. Sem todos, o módulo não liga." };
+  const { error } = await supabase.from("confirmacoes_escolar").insert({ entidade_id: id.data, ...Object.fromEntries(itens.map((c) => [c, true])) });
+  if (error) return FALHOU;
+  ficha(id.data);
+  return { ok: "Confirmações registradas." };
 }
 
 export async function criarAdminCliente(_: Estado, formData: FormData): Promise<Estado> {

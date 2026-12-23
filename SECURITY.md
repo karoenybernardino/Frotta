@@ -11,7 +11,7 @@ O FROTTA guarda dados de prefeituras e de servidores (CPF, CNH) e prova quem lan
 
 ## 02 Autenticação
 
-- Login com **código de acesso** e senha (decisão de 11/12/2026). O código tem 3 letras da entidade e 4 números sorteados (ex.: SVE-4821), é gerado pelo sistema, único, não muda e não é reaproveitado. CPF e e-mail não servem para entrar; o e-mail é usado no convite e na recuperação (senha, ou o próprio código para quem esqueceu). A resposta na tela é a mesma exista ou não o cadastro. O código não é segredo: quem protege é a senha, o bloqueio e o segundo fator. Segundo fator (código no celular) obrigatório para gestor geral, administrador, controle interno e equipe FROTTA; opcional para os demais.
+- Login com **código de acesso** e senha (decisão de 11/12/2026). O código tem 3 letras da entidade e 4 números sorteados (ex.: SVE-4821), é gerado pelo sistema, único, não muda e não é reaproveitado. CPF e e-mail não servem para entrar; ainda não há envio de e-mail: quem esqueceu o código ou a senha fala com o administrador da entidade, que informa o código e gera uma senha provisória. A resposta na tela é a mesma exista ou não o cadastro. O código não é segredo: quem protege é a senha, o bloqueio e o segundo fator. Segundo fator (código no celular) obrigatório para gestor geral, administrador, controle interno e equipe FROTTA; opcional para os demais.
 - Bloqueio temporário após tentativas erradas. Recuperação de senha por canal verificado.
 - Sessões com expiração. O app do motorista guarda a sessão de forma segura no aparelho.
 
@@ -35,7 +35,9 @@ O FROTTA guarda dados de prefeituras e de servidores (CPF, CNH) e prova quem lan
 - CPF e CNH mascarados para quem não precisa ver. Registro de quem consultou dado pessoal.
 - Portal público e API: sem dados pessoais de condutores.
 - Transporte escolar: só os dados do aluno que forem necessários.
-- **GPS no abastecimento:** coleta pontual, só no momento do abastecimento. Sem rastreamento contínuo. Deve constar na política de privacidade do app e passar pela revisão de LGPD antes do piloto.
+- **Localização do motorista:** Há duas coletas: no posto, uma leitura única que não é guardada como posição; na viagem, entre a saída e o retorno, a posição é gravada a cada 20 segundos, no máximo, e apagada em 90 dias (decisão 0008). Consta na política de privacidade (`/privacidade`); falta a revisão de LGPD antes do piloto.
+- **Registros de acesso:** quem entrou, quando e de qual IP, por no mínimo 6 meses (Marco Civil, art. 15). Ficam na trilha, que ninguém altera nem apaga.
+- **Incidentes:** passo a passo em `docs/lgpd/incidentes.md`.
 - Atendimento a pedido do titular e política de privacidade publicada.
 
 ## 06 Segredos e configuração
@@ -53,7 +55,7 @@ O FROTTA guarda dados de prefeituras e de servidores (CPF, CNH) e prova quem lan
 
 ## 08 Cópia de segurança e continuidade
 
-- Backup diário, com **teste de restauração** periódico.
+- **Hoje não há backup diário:** o plano gratuito não oferece. Antes do piloto, contratar plano com backup diário e ensaiar a restauração nele. Por enquanto o ensaio de restauração roda só no banco descartável do CI.
 - Plano de resposta a incidente e aviso ao cliente e à ANPD quando a lei exigir.
 
 ## 09 Portabilidade

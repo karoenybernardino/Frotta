@@ -20,7 +20,7 @@ export type Relatorio = {
 const n0 = (v: number | string) => Number(v).toLocaleString("pt-BR");
 
 /** Abastecimento por veículo no mês (litros), com o filtro de secretaria. */
-export async function relatorioAbastecimento(supabase: Banco, mes: string, secretaria: string): Promise<Relatorio | null> {
+export async function relatorioAbastecimento(supabase: Banco, mes: string, secretaria: string, veiculo = ""): Promise<Relatorio | null> {
   const [consumo, veiculos] = await Promise.all([
     supabase.from("consumo_veiculo_mes").select("veiculo_id, referencia, abastecimentos, litros::text, valor::text, km_inicial, km_final, litros_rodados::text").eq("referencia", Number(mes)).limit(1000),
     supabase.from("veiculos_situacao").select("id, placa, marca, modelo, uo_nome").limit(1000),
@@ -29,7 +29,7 @@ export async function relatorioAbastecimento(supabase: Banco, mes: string, secre
   const porId = new Map(veiculos.data.map((v) => [v.id, v]));
   const dados = (consumo.data as unknown as LinhaConsumo[])
     .map((c) => ({ c, v: porId.get(c.veiculo_id) }))
-    .filter(({ v }) => !secretaria || (v?.uo_nome ?? "") === secretaria)
+    .filter(({ c, v }) => (!secretaria || (v?.uo_nome ?? "") === secretaria) && (!veiculo || c.veiculo_id === veiculo))
     .sort((a, b) => (a.v?.placa ?? a.v?.modelo ?? "").localeCompare(b.v?.placa ?? b.v?.modelo ?? ""));
   const linhas = dados.map(({ c, v }) => {
     const km = kmPorLitro(c);

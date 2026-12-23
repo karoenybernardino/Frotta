@@ -24,11 +24,10 @@ O motorista abre `/m/posto`, escolhe o posto e toca em "Estou no posto". O apare
 Celular da prefeitura envia a posição só durante a viagem, pelo PWA do motorista (`/m`, com aviso fixo). Tela `/frota-ao-vivo` para gestor, controle interno e responsável do transporte: mapa sem fundo de ruas com os veículos se movendo (atualiza a cada 15 s), situação, rastro do dia e consumo do mês (km pelo GPS ÷ litros, alerta 20% abaixo da média de 6 meses). Migration `20261227100000_frota_ao_vivo.sql`, prova `supabase/tests/frota_ao_vivo.test.sql`.
 
 **O que só o dono faz:**
-1. Agendar o descarte das posições com mais de 90 dias, no Supabase (SQL Editor), uma vez:
-   `select cron.schedule('descartar-posicoes', '0 3 * * *', 'select public.descartar_posicoes_antigas()');`
-   (se a extensão `pg_cron` não estiver ligada, ligar em Database, Extensions).
+1. Conferir no painel da equipe que a limpeza das posições rodou. A migration `20270110000000` já agenda (`pg_cron`, todo dia); se o painel acusar, ligar a extensão em Database, Extensions, e agendar:
+   `select cron.schedule('descartar-posicoes', '15 3 * * *', 'select public.descartar_posicoes_antigas()');`
 2. Encarregado de cada entidade revisar e assinar o RIPD (seção 7).
 3. Conferir o espaço do banco no plano gratuito durante o piloto (decisão 0008, volume).
 
-**Ainda não feito:** fundo de ruas no mapa (precisa de provedor aprovado); filtro por secretaria e "seguir o selecionado" da tela de referência; rastreio com o app em segundo plano (app nativo); alerta de "sem sinal" na central de alertas; teste Playwright (precisa liberar a localização no navegador).
+**Ainda não feito:** fundo de ruas no mapa (precisa de provedor aprovado); rastreio com o app em segundo plano (app nativo); nada mais da lista anterior: filtro por secretaria, "seguir o selecionado", alerta de "sem sinal" na central, presença do dia no detalhe do abastecimento e teste Playwright (`tests/e2e/frota-ao-vivo.spec.ts`) entraram depois.
 

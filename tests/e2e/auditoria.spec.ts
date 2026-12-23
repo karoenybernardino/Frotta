@@ -2,6 +2,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
+import { aceitar } from "./apoio";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -76,6 +77,7 @@ test.describe("trilha com banco", () => {
     await page.getByLabel("Número de 6 dígitos").fill(totp(segredo));
     await page.getByRole("button", { name: "Confirmar" }).click();
     await expect(page).toHaveURL(/\/inicio$/);
+    await aceitar(page);
 
     await page.goto("/administracao/auditoria");
     const tabela = page.getByRole("region", { name: "Registros de auditoria" });
@@ -111,6 +113,7 @@ test.describe("trilha com banco", () => {
   test("quem não é administrador nem controle interno não abre a trilha", async ({ page }) => {
     await entrar(page, operador);
     await expect(page).toHaveURL(/\/inicio$/);
+    await aceitar(page);
     await page.goto("/administracao/auditoria");
     await expect(page).toHaveURL(/\/inicio$/);
   });

@@ -2,7 +2,7 @@
 
 ## Etapa atual
 
-Etapa 8 (operação) está completa no `main`, partes 8a a 8g. O que ficou de fora de cada parte está em `docs/fases/etapa-8*.md` (foto, GPS, QR, portal do posto no celular, vídeo do treinamento, saída do tanque no 994). Ao mexer em `alter policy auditoria_frota` ou na lista de `acesso_isolamento.test.sql`, mantenha a união das tabelas de todas as partes.
+Etapa 8 (operação) está completa no `main`, partes 8a a 8g. A 8h somou treinamento em perguntas, menu por papel, QR, presença no posto pelo GPS e a Frota ao vivo (decisões 0006 a 0008). O que ficou de fora está em `docs/fases/etapa-8*.md` (foto, fundo de ruas no mapa, app nativo, vídeo do treinamento, saída do tanque no 994). Ao mexer em `alter policy auditoria_frota` ou na lista de `acesso_isolamento.test.sql`, mantenha a união das tabelas de todas as partes.
 
 ## Regras fixas (plano de desenvolvimento, seção 9)
 

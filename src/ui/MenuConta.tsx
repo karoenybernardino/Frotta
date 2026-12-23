@@ -29,11 +29,13 @@ export function MenuConta({
   entidade,
   administracao,
   sair,
+  privacidade,
 }: {
   usuario: Usuario;
   entidade: string;
   administracao?: boolean;
   sair?: () => Promise<void>;
+  privacidade?: string;
 }) {
   const escuro =
     useSyncExternalStore(assinarTema, lerTema, () => "escuro") !== "claro";
@@ -120,6 +122,14 @@ export function MenuConta({
                 </span>
               </li>
             ),
+          )}
+          {privacidade && (
+            <li>
+              <a href={privacidade} className={`${ITEM} text-muted hover:bg-surface-2 hover:text-text`}>
+                <Icone nome="doc" />
+                Privacidade
+              </a>
+            </li>
           )}
           {administracao !== false && (
             <li>

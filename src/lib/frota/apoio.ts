@@ -41,6 +41,7 @@ export const esquemaFornecedor = z
     telefone: opcional(15),
     email: z.union([z.literal(""), z.email("Use um e-mail como nome@empresa.com.br").max(60)]).default(""),
     observacao: opcional(200),
+    endereco: opcional(120),
   })
   .refine(tamanhoDoc, DOC_ERRADO);
 
