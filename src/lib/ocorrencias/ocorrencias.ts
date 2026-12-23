@@ -94,6 +94,7 @@ export const esquemaEntradaPeca = z.object({
 });
 export const esquemaSaidaPeca = z.object({ peca: id, quantidade: quantia("Informe a quantidade."), os: id, retirado: texto(2, 60, "Diga quem retirou.") });
 export const esquemaProcesso = z.object({ veiculo: id, motivo: umDe(MOTIVOS_LEILAO, "Escolha o motivo."), laudo: texto(1, 30, "Informe o número do laudo."), data: data("Informe a data do laudo.") });
+export const esquemaEdicaoProcesso = esquemaProcesso.omit({ veiculo: true }).extend({ id });
 export const esquemaAvaliacao = z.object({ id, valor: quantia("Informe o valor, como 18500,00."), data: data() });
 export const esquemaLeilao = z.object({
   id,
