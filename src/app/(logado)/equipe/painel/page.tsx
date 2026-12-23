@@ -50,7 +50,7 @@ export default async function PainelEquipe() {
       <Cabecalho titulo="Painel" texto={`O que precisa de nós hoje, ${br(dia)}.`} />
       <ul className="grid grid-cols-2 gap-3 min-[900px]:grid-cols-3">
         {cartoes.map(([rotulo, valor]) => (
-          <li key={rotulo} className="salta min-w-0 rounded-[14px] border border-border bg-surface p-4">
+          <li key={rotulo} className="min-w-0 rounded-[14px] border border-border bg-surface p-4">
             <span className="block text-xs text-muted">{rotulo}</span>
             <span className="block font-titulo text-2xl tabular-nums">{valor}</span>
           </li>

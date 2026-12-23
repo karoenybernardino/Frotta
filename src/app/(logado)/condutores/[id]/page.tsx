@@ -101,9 +101,11 @@ export default async function Condutor({ params, searchParams }: { params: Promi
             <span className="text-muted"> (a consulta fica registrada com o seu nome)</span>
           </p>
         )}
-        <p className="text-[13px]">
-          <span className="font-semibold">Termo de responsabilidade:</span> {c.termo_assinado_em ? `assinado em ${dataHora(c.termo_assinado_em)}` : "ainda não assinado"}.
-        </p>
+        {c.termo_assinado_em && (
+          <p className="text-[13px]">
+            <span className="font-semibold">Termo de responsabilidade:</span> assinado em {dataHora(c.termo_assinado_em)}.
+          </p>
+        )}
       </Painel>
 
       {gestor && !c.termo_assinado_em && (

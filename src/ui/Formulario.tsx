@@ -11,6 +11,7 @@ export function Formulario({
   botao,
   variante = "destaque",
   limpar = false,
+  linha = false,
   children,
 }: {
   acao: (estado: Estado, dados: FormData) => Promise<Estado>;
@@ -18,6 +19,8 @@ export function Formulario({
   variante?: "normal" | "principal" | "destaque";
   // Esvazia os campos depois de um envio que deu certo.
   limpar?: boolean;
+  // Campos e botão na mesma linha, para usar dentro de tabela.
+  linha?: boolean;
   children: ReactNode;
 }) {
   const [estado, enviar, enviando] = useActionState(acao, undefined);
@@ -37,7 +40,7 @@ export function Formulario({
         const dados = new FormData(e.currentTarget);
         startTransition(() => enviar(dados));
       }}
-      className="grid gap-5"
+      className={linha ? "flex flex-wrap items-end gap-3" : "grid gap-5"}
     >
       {children}
       {estado?.erro && (
@@ -50,7 +53,7 @@ export function Formulario({
           {estado.ok}
         </p>
       )}
-      <Botao type="submit" variante={variante} disabled={enviando} className="min-h-12 text-sm">
+      <Botao type="submit" variante={variante} disabled={enviando} className={linha ? "min-h-[42px]" : "min-h-12 text-sm"}>
         {enviando ? "Aguarde…" : botao}
       </Botao>
     </form>

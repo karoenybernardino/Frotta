@@ -1,36 +1,39 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { GeoJSONSource, Map as Mapa, Marker } from "maplibre-gl";
+import type { Map as Mapa, Marker } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { SERVIDOR_MAPA } from "@/lib/csp";
 import type { Ponto, Veiculo } from "@/lib/frota/ao-vivo";
 
 export type Posto = { id: string; nome: string } & Ponto;
-type Props = { frota: (Veiculo & Ponto)[]; postos: Posto[]; trilha: Ponto[]; seguido?: Ponto };
+type Props = { frota: (Veiculo & Ponto)[]; postos: Posto[]; seguido?: Ponto };
 
 // Sem nada para mostrar, o mapa abre no Ceará.
 const CEARA: [number, number] = [-39.4, -5.2];
-const COR = { andando: "var(--sucesso)", parado: "var(--info)", sem_sinal: "var(--erro)" } as const;
-const SIMBOLO = { andando: "▲", parado: "●", sem_sinal: "✕" } as const;
+// Carro visto de cima, apontando para o norte: gira conforme a direção. A cor diz a situação (a lista ao lado repete em texto).
+const COR = { andando: "#22e0f0", parado: "#ffc53d", sem_sinal: "#9aa7b5" } as const;
+const CARRO = (cor: string) =>
+  `<svg viewBox="0 0 24 44" width="22" height="40" aria-hidden="true"><rect x="2" y="1" width="20" height="42" rx="9" fill="${cor}" stroke="#04182e" stroke-width="2"/><path d="M5 13q7-5 14 0l-2 6H7z" fill="#04182e"/><path d="M7 31h10l2 6q-7 3-14 0z" fill="#04182e"/></svg>`;
+const POSTO = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#04182e" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="#04182e"/></svg>';
 
 const lngLat = (p: Ponto): [number, number] => [p.longitude, p.latitude];
-const linha = (trilha: Ponto[]) => ({ type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: trilha.map(lngLat) } });
 
-function marca(simbolo: string, rotulo: string, cor: string, giro = 0) {
+function marca(desenho: string, rotulo: string, giro = 0) {
   const el = document.createElement("div");
-  el.className = "grid justify-items-center text-xs font-semibold";
+  el.className = "grid justify-items-center gap-0.5 text-[11px] font-semibold";
   el.title = rotulo;
   const sinal = el.appendChild(document.createElement("span"));
-  sinal.textContent = simbolo;
-  sinal.style.cssText = `color:${cor};font-size:22px;line-height:1;transform:rotate(${giro}deg);text-shadow:0 0 3px #fff`;
+  // Só o desenho fixo daqui entra como HTML; nome de veículo e de posto vão como texto.
+  sinal.innerHTML = desenho;
+  sinal.style.cssText = `display:block;line-height:0;transform:rotate(${giro}deg);filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))`;
   const nome = el.appendChild(document.createElement("span"));
   nome.textContent = rotulo;
-  nome.className = "rounded bg-surface px-1 text-text";
+  nome.className = "rounded-md bg-[#04182e]/85 px-1.5 text-white";
   return el;
 }
 
-export function MapaRuas({ frota, postos, trilha, seguido }: Props) {
+export function MapaRuas({ frota, postos, seguido }: Props) {
   const caixa = useRef<HTMLDivElement>(null);
   const [pronto, setPronto] = useState<{ mapa: Mapa; lib: typeof import("maplibre-gl") } | null>(null);
   const [erro, setErro] = useState(false);
@@ -43,7 +46,7 @@ export function MapaRuas({ frota, postos, trilha, seguido }: Props) {
       .then((lib) => {
         if (saiu || !caixa.current) return;
         lib.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
-        const novo = new lib.Map({ container: caixa.current, style: `${SERVIDOR_MAPA}/styles/liberty`, center: CEARA, zoom: 6, cooperativeGestures: true });
+        const novo = new lib.Map({ container: caixa.current, style: `${SERVIDOR_MAPA}/styles/fiord`, center: CEARA, zoom: 6, cooperativeGestures: true });
         mapa = novo;
         novo.addControl(new lib.NavigationControl({ showCompass: false }));
         novo.on("load", () => setPronto({ mapa: novo, lib }));
@@ -59,17 +62,10 @@ export function MapaRuas({ frota, postos, trilha, seguido }: Props) {
     if (!pronto) return;
     const { mapa, lib } = pronto;
     const marcas: Marker[] = [
-      ...postos.map((p) => new lib.Marker({ element: marca("■", p.nome, "#4a5a6a") }).setLngLat(lngLat(p))),
-      ...frota.map((v) => new lib.Marker({ element: marca(SIMBOLO[v.situacao], v.veiculo.split(",")[0]!, COR[v.situacao], v.situacao === "andando" ? (v.direcao ?? 0) : 0) }).setLngLat(lngLat(v))),
+      ...postos.map((p) => new lib.Marker({ element: marca(POSTO, p.nome) }).setLngLat(lngLat(p))),
+      ...frota.map((v) => new lib.Marker({ element: marca(CARRO(COR[v.situacao]), v.veiculo.split(",")[0]!, v.direcao ?? 0) }).setLngLat(lngLat(v))),
     ];
     for (const m of marcas) m.addTo(mapa);
-
-    const fonte = mapa.getSource<GeoJSONSource>("trilha");
-    if (fonte) fonte.setData(linha(trilha));
-    else {
-      mapa.addSource("trilha", { type: "geojson", data: linha(trilha) });
-      mapa.addLayer({ id: "trilha", type: "line", source: "trilha", paint: { "line-color": "#b86e00", "line-width": 4 } });
-    }
 
     if (seguido) mapa.easeTo({ center: lngLat(seguido), zoom: 16 });
     // Enquadra uma vez, quando há o que mostrar; depois o zoom é de quem está olhando.
@@ -82,11 +78,11 @@ export function MapaRuas({ frota, postos, trilha, seguido }: Props) {
     return () => {
       for (const m of marcas) m.remove();
     };
-  }, [pronto, frota, postos, trilha, seguido]);
+  }, [pronto, frota, postos, seguido]);
 
   return (
     <>
-      <div ref={caixa} role="region" aria-label={`Mapa com ${frota.length} veículos em viagem`} className="h-[420px] w-full overflow-hidden rounded-[10px] border border-border bg-surface-2 text-[#1a1a1a]" />
+      <div ref={caixa} role="region" aria-label={`Mapa com ${frota.length} veículos em viagem`} className="h-[480px] w-full overflow-hidden rounded-[10px] border border-border bg-surface-2 text-[#1a1a1a]" />
       {erro && (
         <p role="alert" className="text-erro">
           O mapa não abriu neste aparelho. A lista ao lado continua atualizando.

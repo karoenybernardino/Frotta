@@ -146,7 +146,7 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
           ["Consumo médio", media === null ? "sem dado" : `${decimal1(media)} km/l`, media === null ? "precisa de 2 abastecimentos por veículo" : `${comConsumo} ${comConsumo === 1 ? "veículo" : "veículos"} com dado`],
           ["Em manutenção", String(ordens.data.length), velhas ? `${velhas} há mais de ${DIAS_OS} dias` : "nenhuma atrasada"],
         ].map(([rotulo, numero, nota]) => (
-          <div key={rotulo} className="salta grid min-w-0 gap-1 rounded-[14px] border border-border bg-surface p-4">
+          <div key={rotulo} className="grid min-w-0 gap-1 rounded-[14px] border border-border bg-surface p-4">
             <dt className="text-xs font-semibold text-muted">{rotulo}</dt>
             <dd className="text-2xl font-semibold tabular-nums">{numero}</dd>
             <dd className="text-xs text-muted">{nota}</dd>
@@ -162,7 +162,7 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
             ["Preventivas em dia", situacoes.length ? `${emDia} de ${situacoes.length}` : "sem plano", "planos preventivos ativos"],
             ["Documentos pendentes", String(documentos), "CNH, contratos e termos vencendo"],
           ].map(([rotulo, numero, nota]) => (
-            <div key={rotulo} className="salta grid min-w-0 gap-1 rounded-[14px] border border-border bg-surface p-4">
+            <div key={rotulo} className="grid min-w-0 gap-1 rounded-[14px] border border-border bg-surface p-4">
               <dt className="text-xs font-semibold text-muted">{rotulo}</dt>
               <dd className="text-2xl font-semibold tabular-nums">{numero}</dd>
               <dd className="text-xs text-muted">{nota}</dd>

@@ -18,7 +18,7 @@ export function Botao({
   return (
     <button
       type={type}
-      className={`salta inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border px-4 text-[13px] leading-5 font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-2 disabled:text-muted ${VARIANTES[variante]} ${className}`}
+      className={`inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border px-4 text-[13px] leading-5 font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-2 disabled:text-muted ${VARIANTES[variante]} ${className}`}
       {...props}
     />
   );
