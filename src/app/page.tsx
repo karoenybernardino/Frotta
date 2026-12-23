@@ -6,6 +6,8 @@ import { Icone, type NomeIcone } from "@/ui/Icone";
 import { MapaDemo } from "./MapaDemo";
 import { MenuSite } from "./MenuSite";
 import { RodapeSite } from "./SiteBase";
+import { Caminho } from "./Caminho";
+import { Jornada } from "./Jornada";
 import { SeletorTema } from "@/ui/SeletorTema";
 
 // Só o que a Frota ao vivo faz de verdade (decisões 0008 e 0013).
@@ -202,9 +204,7 @@ export default function Pagina() {
         <section className="sec faixa-cor" id="como" aria-labelledby="h-como">
           <div className="in">
             <p className="selo">Como funciona</p><h2 id="h-como">Um abastecimento, do pedido ao <em>arquivo do SIM</em></h2>
-            <ol className="caminho">
-              {CAMINHO.map(([t, d, codigo]) => <li key={t}><h3>{t}</h3><p>{d}</p>{codigo && <code>{codigo}</code>}</li>)}
-            </ol>
+            <Caminho passos={CAMINHO} />
           </div>
         </section>
 
@@ -229,8 +229,8 @@ export default function Pagina() {
               <p className="selo">Travas</p><h2 id="h-travas">O erro para <em>antes de virar achado</em> de auditoria</h2>
             </div>
             <ul className="travas">
-              {TRAVAS.map(([t, d, bloqueia]) => (
-                <li key={t}><b>{t}</b><span>{d}</span><em className={bloqueia ? "bloqueia" : "avisa"}>{bloqueia ? "Impede salvar" : "Avisa o fiscal"}</em></li>
+              {TRAVAS.map(([t, , bloqueia]) => (
+                <li key={t}><b>{t}</b><em className={bloqueia ? "bloqueia" : "avisa"}>{bloqueia ? "Impede salvar" : "Avisa o fiscal"}</em></li>
               ))}
             </ul>
           </div>
@@ -281,19 +281,9 @@ export default function Pagina() {
         </section>
 
         <section className="sec faixa-cor" id="app" aria-labelledby="h-app">
-          <div className="in dois meio">
-            <div>
-              <p className="selo">Aplicativo</p><h2 id="h-app">Um app para quem está <em>na rua e no posto</em></h2>
-              <dl className="quem">
-                <div><dt>Motorista</dt><dd>Vê a viagem e as reservas, mostra o QR ao posto, marca a presença e registra ocorrência.</dd></div>
-                <div><dt>Guarda da garagem</dt><dd>Registra quem saiu e quem voltou, com hodômetro e hora.</dd></div>
-                <div><dt>Posto</dt><dd>O frentista lê o QR e confirma os litros. O posto consulta o histórico das próprias requisições.</dd></div>
-              </dl>
-            </div>
-            <div className="celulares">
-              <figure className="fone"><img src="/marca/site/site-app-abastecer.jpg" width={780} height={1560} loading="lazy" alt="App do motorista: QR da requisição para mostrar ao posto, com dados de exemplo." /></figure>
-              <figure className="fone"><img src="/marca/site/site-app.jpg" width={780} height={1560} loading="lazy" alt="App do motorista: viagem em curso e reservas, com dados de exemplo." /></figure>
-            </div>
+          <div className="in">
+            <p className="selo">Aplicativo</p><h2 id="h-app">Um app para quem está <em>na rua e no posto</em></h2>
+            <Jornada />
           </div>
         </section>
 
@@ -308,7 +298,7 @@ export default function Pagina() {
 
         <section className="sec faixa-cor" id="seguranca" aria-labelledby="h-seg">
           <div className="in">
-            <p className="selo">Segurança</p><h2 id="h-seg">Segurança e LGPD: quem lançou, quando e <em>com que prova</em></h2>
+            <p className="selo">Segurança</p><h2 id="h-seg">Segurança e <em>LGPD</em></h2>
             <ul className="colunas">{SEGURANCA.map(([i, t, d]) => <li key={t} className="salta"><i><Icone nome={i} /></i><h3>{t}</h3><p>{d}</p></li>)}</ul>
             <p className="mais"><Link href="/privacidade">Ler a Política de privacidade</Link></p>
           </div>
