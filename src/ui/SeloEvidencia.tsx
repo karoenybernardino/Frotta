@@ -12,7 +12,7 @@ export function SeloEvidencia({ categorias, detalhado = false }: { categorias: r
             const tem = presentes.includes(p);
             return (
               <li key={p} className={`rounded-full border px-2 py-0.5 ${tem ? "border-sucesso text-sucesso" : "border-border text-muted"}`}>
-                {PROVAS[p]}: {tem ? "sim" : p === "qr" || p === "gps" ? "vem com o app" : "falta"}
+                {PROVAS[p]}: {tem ? "sim" : p === "qr" || p === "gps" ? "não registrado" : "falta"}
               </li>
             );
           })}

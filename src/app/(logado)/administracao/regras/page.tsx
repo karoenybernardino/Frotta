@@ -42,7 +42,7 @@ export default async function Regras() {
         </Painel>
         <Painel className="p-5">
           <p className="text-[13px] text-muted">
-            Os alertas aparecem no sistema. Envio por e-mail e WhatsApp e o resumo diário ainda não existem.
+            Os alertas aparecem no sistema.
           </p>
         </Painel>
       </Formulario>

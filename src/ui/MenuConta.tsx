@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { Icone, type NomeIcone } from "./Icone";
+import { Icone } from "./Icone";
 import { fechaAoSair } from "./popover";
 import { assinarTema, escolherTema } from "./SeletorTema";
 
@@ -11,11 +11,6 @@ export type Usuario = { nome: string; cargo: string };
 const ID_CONTA = "menu-conta";
 const ITEM =
   "flex min-h-10 w-full items-center gap-3 rounded-[9px] px-2.5 text-left text-[13px] leading-[18px] max-[961px]:min-h-11";
-const EM_BREVE: [NomeIcone, string][] = [
-  ["ajuda", "Treinamento"],
-  ["ajuda", "Ajuda e suporte"],
-];
-
 const lerTema = () => document.documentElement.getAttribute("data-tema");
 
 const iniciais = (nome: string) => {
@@ -23,19 +18,21 @@ const iniciais = (nome: string) => {
   return `${partes[0]?.[0] ?? ""}${partes.length > 1 ? partes.at(-1)![0] : ""}`.toUpperCase();
 };
 
-// administracao: true mostra o link, false esconde; sem valor (demonstração), "em breve".
+// Só entra no menu o que esta pessoa abre. Sem `sair` é a demonstração, sem perfil nem treinamento.
 export function MenuConta({
   usuario,
   entidade,
   administracao,
   sair,
   privacidade,
+  suporte,
 }: {
   usuario: Usuario;
   entidade: string;
   administracao?: boolean;
   sair?: () => Promise<void>;
   privacidade?: string;
+  suporte?: string;
 }) {
   const escuro =
     useSyncExternalStore(assinarTema, lerTema, () => "escuro") !== "claro";
@@ -76,52 +73,19 @@ export function MenuConta({
           </small>
         </p>
         <ul className="pt-1.5">
-          <li>
-            {sair ? (
-              <Link
-                href="/perfil"
-                className={`${ITEM} text-muted hover:bg-surface-2 hover:text-text`}
-              >
-                <Icone nome="condutor" />
-                Meu perfil
-              </Link>
-            ) : (
-              // Demonstração não tem perfil.
-              <span
-                className={`${ITEM} cursor-default text-muted`}
-                title="Em breve"
-              >
-                <Icone nome="condutor" />
-                <span>
-                  Meu perfil<span className="sr-only"> (em breve)</span>
-                </span>
-              </span>
-            )}
-          </li>
-          {EM_BREVE.map(([icone, nome]) =>
-            nome === "Treinamento" && sair ? (
-              <li key={nome}>
-                <Link
-                  href="/treinamento"
-                  className={`${ITEM} text-muted hover:bg-surface-2 hover:text-text`}
-                >
-                  <Icone nome={icone} />
-                  {nome}
+          {[
+            { href: sair && "/perfil", icone: "condutor" as const, nome: "Meu perfil" },
+            { href: sair && "/treinamento", icone: "ajuda" as const, nome: "Treinamento" },
+            { href: suporte, icone: "ajuda" as const, nome: "Ajuda e suporte" },
+          ].map((i) =>
+            i.href ? (
+              <li key={i.nome}>
+                <Link href={i.href} className={`${ITEM} text-muted hover:bg-surface-2 hover:text-text`}>
+                  <Icone nome={i.icone} />
+                  {i.nome}
                 </Link>
               </li>
-            ) : (
-              <li
-                key={nome}
-                className={`${ITEM} cursor-default text-muted`}
-                title="Em breve"
-              >
-                <Icone nome={icone} />
-                <span>
-                  {nome}
-                  <span className="sr-only"> (em breve)</span>
-                </span>
-              </li>
-            ),
+            ) : null,
           )}
           {privacidade && (
             <li>
@@ -131,27 +95,12 @@ export function MenuConta({
               </a>
             </li>
           )}
-          {administracao !== false && (
+          {administracao && (
             <li>
-              {administracao ? (
-                <Link
-                  href="/administracao"
-                  className={`${ITEM} text-muted hover:bg-surface-2 hover:text-text`}
-                >
-                  <Icone nome="engr" />
-                  Administração
-                </Link>
-              ) : (
-                <span
-                  className={`${ITEM} cursor-default text-muted`}
-                  title="Em breve"
-                >
-                  <Icone nome="engr" />
-                  <span>
-                    Administração<span className="sr-only"> (em breve)</span>
-                  </span>
-                </span>
-              )}
+              <Link href="/administracao" className={`${ITEM} text-muted hover:bg-surface-2 hover:text-text`}>
+                <Icone nome="engr" />
+                Administração
+              </Link>
             </li>
           )}
           <li>

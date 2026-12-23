@@ -12,8 +12,7 @@ export default function PaginaDemonstracao() {
         <p className="mt-1.5 max-w-[70ch] text-muted">Demonstração da barra lateral, do topo e do menu da conta. Os dados são fictícios.</p>
       </header>
       <Painel aria-labelledby="t-demo" className="grid gap-2 p-5">
-        <h2 id="t-demo" className="text-lg leading-[26px]">As telas chegam aos poucos</h2>
-        <p className="text-muted">Os itens do menu sem link ainda não existem e aparecem como “em breve”.</p>
+        <h2 id="t-demo" className="text-lg leading-[26px]">Demonstração</h2>
         <Link href="/" className="text-accent-text underline underline-offset-4">
           Ir para a página inicial
         </Link>

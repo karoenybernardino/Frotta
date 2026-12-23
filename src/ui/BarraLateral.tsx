@@ -105,11 +105,6 @@ export function BarraLateral({ inicio, menu = MENU }: { inicio: string; menu?: E
             <Linha key={entrada.nome} entrada={entrada} caminho={caminho} />
           ))}
         </ul>
-        <hr className="mx-1.5 my-[clamp(4px,1.4vh,20px)] border-border" />
-        <span className={`${ITEM} cursor-default text-muted`} title="Em breve">
-          <Icone nome="lupa" className="size-[22px]" />
-          <Rotulo nome="Buscar" emBreve />
-        </span>
       </nav>
     </aside>
   );

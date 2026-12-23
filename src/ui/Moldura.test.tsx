@@ -11,7 +11,7 @@ const montar = () =>
     </Moldura>,
   );
 
-test("só as telas que existem têm link; o resto aparece como em breve, sem link", () => {
+test("o menu leva só a telas que existem", () => {
   montar();
   const menu = screen.getByRole("navigation", { name: "Menu principal", hidden: true });
   const links = within(menu).getAllByRole("link", { hidden: true });
@@ -50,7 +50,7 @@ test("Meu perfil vira link só com sessão", () => {
   expect(screen.getByRole("link", { name: "Meu perfil", hidden: true }).getAttribute("href")).toBe("/perfil");
 });
 
-test("o atalho que já tem tela vira link com o contador; os outros seguem em breve", () => {
+test("o atalho que já tem tela vira link com o contador; os outros não aparecem", () => {
   render(
     <Moldura inicio="/demonstracao" usuario={{ nome: "Marta Alves", cargo: "Gestão de frota" }} entidade={{ nome: "Prefeitura de Teste" }} avisos={{ caixa: 3 }} ligacoes={{ caixa: "/caixa" }}>
       <h1>Conteúdo</h1>
@@ -61,5 +61,5 @@ test("o atalho que já tem tela vira link com o contador; os outros seguem em br
   expect(caixa.getAttribute("href")).toBe("/caixa");
   expect(caixa.textContent).toContain("3 pendentes");
   expect(within(conta).queryByRole("link", { name: /Suporte/ })).toBeNull();
-  expect(conta.textContent).toContain("Suporte (em breve)");
+  expect(conta.textContent).not.toContain("em breve");
 });

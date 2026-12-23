@@ -28,7 +28,7 @@ export function Moldura({
   usuario: Usuario;
   entidade: { nome: string; brasao?: string };
   avisos?: Avisos;
-  // Atalho do alto que já tem tela: vira link. Sem entrada, continua "em breve".
+  // Atalhos do alto: só aparece o que tem tela para este perfil.
   ligacoes?: Partial<Record<keyof Avisos, string>>;
   inicio?: string;
   menu?: Entrada[];
@@ -57,16 +57,16 @@ export function Moldura({
         <nav aria-label="Conta e avisos" className="ml-auto flex items-center gap-2 max-[420px]:gap-0.5">
           {ATALHOS.map(([chave, icone, nome]) => {
             const href = ligacoes[chave];
-            const Raiz = href ? "a" : "span";
+            if (!href) return null;
             return (
-              <Raiz
+              <a
                 key={chave}
-                {...(href ? { href } : { title: `${nome} (em breve)` })}
-                className={`relative grid size-11 place-items-center rounded-full border border-border bg-surface max-[961px]:w-10 max-[961px]:border-0 max-[961px]:bg-transparent max-[420px]:w-9 ${href ? "text-text hover:bg-surface-2" : "cursor-default text-muted"}`}
+                href={href}
+                className="relative grid size-11 place-items-center rounded-full border border-border bg-surface text-text hover:bg-surface-2 max-[961px]:w-10 max-[961px]:border-0 max-[961px]:bg-transparent max-[420px]:w-9"
               >
                 <Icone nome={icone} />
                 <span className="sr-only">
-                  {href ? nome : `${nome} (em breve)`}
+                  {nome}
                   {avisos[chave] ? `, ${avisos[chave]} pendentes` : ""}
                 </span>
                 {!!avisos[chave] && (
@@ -74,10 +74,10 @@ export function Moldura({
                     {avisos[chave]}
                   </span>
                 )}
-              </Raiz>
+              </a>
             );
           })}
-          <MenuConta usuario={usuario} entidade={entidade.nome} administracao={administracao} sair={sair} privacidade={privacidade} />
+          <MenuConta usuario={usuario} suporte={ligacoes.suporte} entidade={entidade.nome} administracao={administracao} sair={sair} privacidade={privacidade} />
         </nav>
       </header>
 
