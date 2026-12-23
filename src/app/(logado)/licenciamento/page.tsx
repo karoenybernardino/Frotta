@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { exigirPapel } from "@/lib/acesso/sessao";
 import { diasEntre } from "@/lib/alertas/alertas";
 import { hoje } from "@/lib/entidade/regras";
@@ -6,6 +7,7 @@ import { br } from "@/lib/frota/comum";
 import { registrarVencimento } from "@/lib/ocorrencias/acoes";
 import { situacaoPrazo, TIPOS_VENCIMENTO } from "@/lib/ocorrencias/ocorrencias";
 import { clienteSessao } from "@/lib/supabase/servidor";
+import { Anexos } from "@/ui/Anexos";
 import { Cabecalho } from "@/ui/Cabecalho";
 import { Campo } from "@/ui/Campo";
 import { Escolha } from "@/ui/Escolha";
@@ -18,7 +20,7 @@ import { Tabela } from "@/ui/Tabela";
 
 export const metadata: Metadata = { title: "Licenciamento e seguro · FROTTA" };
 
-export default async function Licenciamento() {
+export default async function Licenciamento({ searchParams }: { searchParams: Promise<{ anexos?: string }> }) {
   const pessoa = await exigirPapel("gestor_geral", "controle_interno", "responsavel_transporte", "administrador");
   const supabase = (await clienteSessao())!;
   const [vencimentos, veiculos] = await Promise.all([
@@ -28,6 +30,8 @@ export default async function Licenciamento() {
   if (vencimentos.error || veiculos.error) throw new Error("Não foi possível carregar os vencimentos.");
   const placa = new Map((veiculos.data as VeiculoDaLista[]).map((v) => [v.id, v.placa ?? v.modelo]));
   const dia = hoje();
+  const { anexos } = await searchParams;
+  const escolhido = vencimentos.data.find((v) => v.id === anexos);
 
   return (
     <>
@@ -60,16 +64,24 @@ export default async function Licenciamento() {
 
       <Tabela
         titulo="Vencimentos"
-        colunas={["Veículo", "Documento", "Vence em", "Situação", "Comprovante"]}
+        colunas={["Veículo", "Documento", "Vence em", "Situação", "Comprovante", "Anexos"]}
         vazio="Nenhum vencimento registrado."
         linhas={vencimentos.data.map((v) => {
           const s = situacaoPrazo(diasEntre(dia, v.vence_em));
           return {
             id: v.id,
-            celulas: [placa.get(v.veiculo_id) ?? "", TIPOS_VENCIMENTO[v.tipo as keyof typeof TIPOS_VENCIMENTO], br(v.vence_em), <Situacao key="s" nivel={s.nivel} texto={s.rotulo} />, v.comprovante],
+            celulas: [placa.get(v.veiculo_id) ?? "", TIPOS_VENCIMENTO[v.tipo as keyof typeof TIPOS_VENCIMENTO], br(v.vence_em), <Situacao key="s" nivel={s.nivel} texto={s.rotulo} />, v.comprovante, <Link key="a" href={`/licenciamento?anexos=${v.id}`} className="underline" aria-label={`Anexos de ${placa.get(v.veiculo_id)}, ${TIPOS_VENCIMENTO[v.tipo as keyof typeof TIPOS_VENCIMENTO]}`}>Anexar ou ver</Link>],
           };
         })}
       />
+      {escolhido && (
+        <>
+          <p className="font-semibold">
+            {placa.get(escolhido.veiculo_id)}, {TIPOS_VENCIMENTO[escolhido.tipo as keyof typeof TIPOS_VENCIMENTO]}
+          </p>
+          <Anexos dono="vencimento" donoId={escolhido.id} podeEnviar={pessoa.papeis.includes("gestor_geral")} />
+        </>
+      )}
     </>
   );
 }

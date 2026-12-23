@@ -74,3 +74,6 @@ export async function avaliarProcesso(_: Estado, f: FormData) {
 export async function leiloarProcesso(_: Estado, f: FormData) {
   return gravar(e.esquemaLeilao, f, "leiloar_processo", (d) => ({ p_id: d.id, p_edital: d.edital, p_data: d.data, p_arrematante: d.arrematante, p_valor: d.valor }), "Leilão registrado.");
 }
+export async function editarProcesso(_: Estado, f: FormData) {
+  return gravar(e.esquemaEdicaoProcesso, f, "editar_processo", (d) => ({ p_id: d.id, p_motivo: d.motivo, p_laudo: d.laudo, p_data: d.data }), "Processo alterado.");
+}

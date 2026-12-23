@@ -101,6 +101,17 @@ export const CATEGORIAS = {
     avaliacao: { rotulo: "Avaliação", tipos: QUALQUER, limite: 10 * MB },
     leilao: { rotulo: "Edital e ata do leilão", tipos: QUALQUER, limite: 10 * MB },
   },
+  // Comprovantes de quem abasteceu fora do QR, da nota do posto e do licenciamento e seguro.
+  abastecimento_estrada: {
+    comprovante: { rotulo: "Cupom ou nota fiscal", tipos: QUALQUER, limite: 10 * MB },
+  },
+  nota_posto: {
+    nota_fiscal: { rotulo: "Nota fiscal", tipos: QUALQUER, limite: 10 * MB },
+  },
+  vencimento: {
+    comprovante: { rotulo: "Comprovante de pagamento", tipos: QUALQUER, limite: 10 * MB },
+    apolice: { rotulo: "Apólice ou CRLV", tipos: QUALQUER, limite: 10 * MB },
+  },
   peca: {
     nota_fiscal: { rotulo: "Nota fiscal", tipos: QUALQUER, limite: 10 * MB },
   },

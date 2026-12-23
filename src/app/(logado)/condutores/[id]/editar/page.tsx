@@ -21,6 +21,7 @@ export default async function EditarCondutor({ params }: { params: Promise<{ id:
     .from("condutores")
     .select("id, unidade_id, usuario_id, nome, matricula, vinculo, cnh_categoria, primeira_habilitacao, cnh_validade, cursos, ativo")
     .eq("id", id)
+    .is("excluido_em", null)
     .maybeSingle();
   if (error) throw new Error("Não foi possível carregar o condutor.");
   if (!c) notFound();
