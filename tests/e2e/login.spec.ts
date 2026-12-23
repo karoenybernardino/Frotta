@@ -2,6 +2,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
+import { aceitar } from "./apoio";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -83,6 +84,7 @@ test.describe("com banco", () => {
     await page.getByLabel("Repita a senha", { exact: true }).fill(NOVA);
     await page.getByRole("button", { name: "Salvar senha" }).click();
     await expect(page).toHaveURL(/\/inicio$/);
+    await aceitar(page);
   };
 
   test("senha provisória: troca, entra, vê a entidade e sai", async ({ page }) => {

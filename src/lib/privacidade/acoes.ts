@@ -3,12 +3,26 @@
 import { revalidatePath } from "next/cache";
 import { exigirPapel, exigirSessao } from "@/lib/acesso/sessao";
 import { chamar, type Estado } from "@/lib/uso/rpc";
-import { VERSAO } from "./politica";
+import { clienteSessao } from "@/lib/supabase/servidor";
+import { VERSAO, VERSAO_TERMOS, empresa, versaoPolitica } from "./politica";
 
 export async function registrarCiencia(tipo: "politica" | "localizacao"): Promise<void> {
   await exigirSessao();
   const r = await chamar("registrar_ciencia", { p_tipo: tipo === "localizacao" ? "localizacao" : "politica", p_versao: VERSAO }, "Sem permissão.");
   if (r.erro) throw new Error("Não foi possível registrar.");
+  revalidatePath("/", "layout");
+}
+
+/** Primeiro acesso: Termos de uso e Política de privacidade. A versão é decidida no servidor. */
+export async function aceitarDocumentos(f: FormData): Promise<void> {
+  await exigirSessao();
+  if (f.get("li") !== "sim") return;
+  const dono = await (await clienteSessao())!.from("encarregados").select("id").maybeSingle();
+  if (dono.error) throw new Error("Não foi possível registrar.");
+  for (const [p_tipo, p_versao] of [["termos", VERSAO_TERMOS], ["politica", versaoPolitica(empresa(), !!dono.data)]]) {
+    const r = await chamar("registrar_ciencia", { p_tipo, p_versao }, "Sem permissão.");
+    if (r.erro) throw new Error("Não foi possível registrar.");
+  }
   revalidatePath("/", "layout");
 }
 
