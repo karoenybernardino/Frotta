@@ -145,9 +145,9 @@ O prazo final depende da tabela de temporalidade do município e do advogado.
 
 ## 10. Política de privacidade e termo de uso
 
-- Política em `/privacidade` e `/privacidade/{cnpj}`; ciência registrada no primeiro acesso e a cada versão (versão, data, usuário). Termo de uso: não existe ainda.
+- Política em `/privacidade` e `/privacidade/{cnpj}`; ciência da política e dos Termos de uso (rascunho) registrada no primeiro acesso e a cada versão (versão, data, usuário). Contas da equipe FROTTA não passam por essa tela.
 - O **app do motorista** mostra o aviso de localização antes da primeira viagem. Fotos ainda não são coletadas.
-- Textos finais: advogado.
+- Textos finais: advogado. Revisão de 23/12/2026 (IA, sem advogado), com a base de cada mudança: `docs/lgpd/revisao-termos-politica.md`. O aviso de rascunho some sozinho quando os dados da empresa são configurados (na política da entidade, também o encarregado).
 
 ## 11. RIPD (relatório de impacto)
 

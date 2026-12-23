@@ -103,6 +103,8 @@ jobs:
       # Etapa 7b: o app completo sobe para o reset e a restauração funcionarem.
       - run: bash scripts/teste-carga.sh
       - run: bash scripts/teste-restauracao.sh
+      # Por último: 5 prefeituras usando ao mesmo tempo.
+      - run: bash scripts/teste-5-prefeituras.sh
 
   semgrep:
     runs-on: ubuntu-latest
@@ -148,4 +150,4 @@ jobs:
           BANCO: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           if [ -z "$BANCO" ]; then echo "::notice::Sem SUPABASE_DB_URL: nada a aplicar."; exit 0; fi
-          echo y | supabase db push --remote="$BANCO"
+          supabase db push --remote="$BANCO" --yes

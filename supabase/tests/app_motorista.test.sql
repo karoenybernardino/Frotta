@@ -14,7 +14,7 @@ grant execute on function public.tst_id(text), public.tst_entrar(text) to authen
 select ok(not has_function_privilege('anon', f, 'execute'), 'anon não executa ' || f)
 from unnest(array[
   'public.registrar_ocorrencia(uuid, uuid, text, text, timestamptz)', 'public.meu_cadastro()', 'public.minha_agenda()',
-  'public.minha_viagem()', 'public.minhas_ocorrencias()']) f;
+  'public.minha_viagem()', 'public.minhas_ocorrencias()', 'public.minhas_requisicoes()']) f;
 select table_privs_are('public', 'ocorrencias', 'authenticated', array['SELECT'], 'ocorrencias: só leitura direta');
 select table_privs_are('public', 'ocorrencias', 'anon', array[]::text[], 'ocorrencias: anon sem privilégio');
 
@@ -61,6 +61,11 @@ insert into public.viagens (id, entidade_id, veiculo_id, condutor_id, saida_em, 
 values (public.tst_id('e5'), public.tst_id('0a'), public.tst_id('c1'), public.tst_id('c7'), now() - interval '2 hours', 1000);
 insert into public.agendamentos (entidade_id, veiculo_id, condutor_id, inicio, fim, destino, motivo, passageiros, origem)
 values (public.tst_id('0a'), public.tst_id('c1'), public.tst_id('c7'), now() - interval '2 hours', now() + interval '6 hours', 'Fortaleza', 'Levar paciente ao hospital', 3, 'reserva');
+insert into public.fornecedores (id, entidade_id, tipo, tipo_doc, documento, nome)
+values (public.tst_id('f9'), public.tst_id('0a'), 'posto', '1', '00000000000191', 'Posto Fictício');
+insert into public.requisicoes (entidade_id, ano, numero, codigo, veiculo_id, fornecedor_id, veiculo_resumo, combustivel, litros_max, valida_ate, emitida_por)
+values (public.tst_id('0a'), 2026, 1, 'REQ-2026-0001', public.tst_id('c1'), public.tst_id('f9'), 'sem placa, Marca Modelo', 'D', 40, now() + interval '1 day', public.tst_id('a2')),
+  (public.tst_id('0a'), 2026, 2, 'REQ-2026-0002', public.tst_id('c2'), public.tst_id('f9'), 'sem placa, Marca Outro', 'D', 40, now() + interval '1 day', public.tst_id('a2'));
 
 set local role authenticated;
 
@@ -71,10 +76,12 @@ select public.tst_entrar('a7');
 select is((select nome from public.meu_cadastro()), 'Motorista Fictício', 'o motorista vê o próprio cadastro');
 select is((select count(*)::integer from public.minha_agenda()), 1, 'e a própria agenda');
 select is((select veiculo from public.minha_viagem()), 'sem placa, Marca Modelo', 'e a viagem em curso');
+select is((select string_agg(codigo, ',') from public.minhas_requisicoes()), 'REQ-2026-0001', 'só a requisição do veículo que está com ele');
 select public.tst_entrar('a8');
 select is((select nome from public.meu_cadastro()), 'Outro Motorista', 'o outro vê o dele');
 select is((select count(*)::integer from public.minha_agenda()), 0, 'sem agenda do colega');
 select is((select count(*)::integer from public.minha_viagem()), 0, 'e sem a viagem do colega');
+select is((select count(*)::integer from public.minhas_requisicoes()), 0, 'nem a requisição');
 select public.tst_entrar('a3');
 select is((select count(*)::integer from public.meu_cadastro()), 0, 'quem não é motorista não tem cadastro de motorista');
 

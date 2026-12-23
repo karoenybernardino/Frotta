@@ -21,6 +21,7 @@ const TRACOS = {
   lua: "M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z",
   menu: "M4 7h16M4 12h16M4 17h16",
   baixo: "M6 9l6 6 6-6",
+  entrar: "M14 4h5v16h-5M10 8l4 4-4 4M14 12H3",
   sair: "M10 4H5v16h5M14 8l4 4-4 4M18 12H9",
 } as const;
 

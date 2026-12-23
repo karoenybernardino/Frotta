@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { sair } from "@/lib/acesso/acoes";
-import { VERSAO, empresa, empresaCompleta } from "@/lib/privacidade/politica";
+import { empresa, versaoPolitica, versaoTermos } from "@/lib/privacidade/politica";
 import { Ciencia } from "./Ciencia";
 import { exigirSessao } from "@/lib/acesso/sessao";
 import { clienteSessao } from "@/lib/supabase/servidor";
-import { MENU_EQUIPE, MENU_GUARDA, MENU_MOTORISTA, MENU_OFICINA, MENU_POSTO, MENU_PREFEITO } from "@/ui/menu";
+import { MENU, menuPara, MENU_EQUIPE, MENU_GUARDA, MENU_MOTORISTA, MENU_OFICINA, MENU_POSTO, MENU_PREFEITO } from "@/ui/menu";
 import { Moldura } from "@/ui/Moldura";
 
 export default async function LayoutLogado({ children }: { children: ReactNode }) {
@@ -26,14 +26,15 @@ export default async function LayoutLogado({ children }: { children: ReactNode }
     if (!data) redirect("/entrar");
     entidade = data.nome;
     privacidade = `/privacidade/${data.cnpj}`;
-    // Primeiro acesso e cada versão nova da política vigente: registrar a ciência.
-    if (empresaCompleta(empresa())) {
-      const [dono, ciente] = await Promise.all([
+    // Primeiro acesso e cada versão nova dos termos ou da política: a pessoa confirma que leu.
+    if (pessoa.tabela === "usuarios") {
+      const [dono, cientes] = await Promise.all([
         supabase.from("encarregados").select("id").maybeSingle(),
-        supabase.from("ciencias").select("id").eq("usuario_id", pessoa.id).eq("tipo", "politica").eq("versao", VERSAO).maybeSingle(),
+        supabase.from("ciencias").select("tipo, versao").eq("usuario_id", pessoa.id),
       ]);
-      if (dono.error || ciente.error) throw new Error("Não foi possível carregar a política de privacidade.");
-      if (dono.data && !ciente.data) return <Ciencia href={privacidade} sair={sair} />;
+      if (dono.error || cientes.error) throw new Error("Não foi possível carregar a política de privacidade.");
+      const leu = (tipo: string, versao: string) => cientes.data.some((c) => c.tipo === tipo && c.versao === versao);
+      if (!leu("termos", versaoTermos(empresa())) || !leu("politica", versaoPolitica(empresa(), !!dono.data))) return <Ciencia href={privacidade} sair={sair} />;
     }
     if (imagem.data?.[0]) brasao = `/anexos/${imagem.data[0].id}`;
   }
@@ -44,7 +45,7 @@ export default async function LayoutLogado({ children }: { children: ReactNode }
   const soPapel = (papel: string) => pessoa.tabela === "usuarios" && pessoa.papeis.length > 0 && pessoa.papeis.every((p) => p === papel);
   const portal = posto ? { menu: MENU_POSTO, inicio: "/posto" } : oficina ? { menu: MENU_OFICINA, inicio: "/oficina" } : null;
   return (
-    <Moldura usuario={{ nome: pessoa.nome, cargo: pessoa.tabela === "equipe" ? "Equipe FROTTA" : "Gestão de frota" }} entidade={{ nome: entidade, brasao }} avisos={{ caixa }} ligacoes={pessoa.tabela === "usuarios" && !portal ? { caixa: "/caixa", suporte: "/suporte" } : {}} {...(pessoa.tabela === "equipe" && { menu: MENU_EQUIPE, inicio: "/equipe/clientes" })} {...(portal ?? {})} {...(soPapel("motorista") && { menu: MENU_MOTORISTA, inicio: "/m" })} {...(soPapel("guarda") && { menu: MENU_GUARDA, inicio: "/uso/garagem" })} {...(soPapel("prefeito") && { menu: MENU_PREFEITO, inicio: "/prefeito" })} administracao={pessoa.papeis.some((papel) => papel === "administrador" || papel === "controle_interno")} sair={sair} privacidade={privacidade}>
+    <Moldura usuario={{ nome: pessoa.nome, cargo: pessoa.tabela === "equipe" ? "Equipe FROTTA" : "Gestão de frota" }} entidade={{ nome: entidade, brasao }} avisos={{ caixa }} ligacoes={pessoa.tabela === "usuarios" && !portal ? { caixa: "/caixa", suporte: "/suporte" } : {}} {...(pessoa.tabela === "usuarios" && { menu: menuPara(MENU, pessoa.papeis) })} {...(pessoa.tabela === "equipe" && { menu: MENU_EQUIPE, inicio: "/equipe/clientes" })} {...(portal ?? {})} {...(soPapel("motorista") && { menu: MENU_MOTORISTA, inicio: "/m" })} {...(soPapel("guarda") && { menu: MENU_GUARDA, inicio: "/uso/garagem" })} {...(soPapel("prefeito") && { menu: MENU_PREFEITO, inicio: "/prefeito" })} administracao={pessoa.papeis.some((papel) => papel === "administrador" || papel === "controle_interno")} sair={sair} privacidade={privacidade}>
       {children}
     </Moldura>
   );

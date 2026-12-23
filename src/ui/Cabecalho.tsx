@@ -15,4 +15,4 @@ export function Cabecalho({ titulo, texto, children }: { titulo: string; texto: 
 
 export const LINK_PRINCIPAL =
   "inline-flex min-h-10 items-center rounded-[10px] border border-accent bg-accent px-4 text-[13px] font-medium text-accent-contraste hover:bg-accent-hover";
-export const LINK_NORMAL = "inline-flex min-h-10 items-center rounded-[10px] border border-border-forte px-4 text-[13px] font-medium hover:bg-surface-2";
+export const LINK_NORMAL = "salta inline-flex min-h-10 items-center rounded-[10px] border border-border-forte px-4 text-[13px] font-medium hover:bg-surface-2";

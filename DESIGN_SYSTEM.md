@@ -17,7 +17,7 @@ Princípios:
 
 ## 02 Modos claro e escuro
 
-O sistema tem os dois modos, com troca manual (menu do perfil) e opção "seguir o aparelho". Todo componente precisa funcionar nos dois.
+O sistema tem os dois modos, com troca manual por um botão de sol e lua (no sistema, no menu do perfil). Todo componente precisa funcionar nos dois.
 
 | Superfície | Padrão inicial |
 |---|---|
@@ -108,6 +108,8 @@ Cada componente tem estados: normal, foco, passando o mouse, desativado, carrega
 | **Botão principal** | Fundo meia-noite, texto branco (claro); no escuro, fundo `--surface` com borda. Altura mínima 40 px (web) e 48 px (app) |
 | **Botão de destaque** | Fundo âmbar, texto meia-noite. Um por tela. Ex.: "Gerar arquivos do SIM" |
 | **Campo de texto** | Rótulo sempre visível, mensagem de erro abaixo com a causa e como corrigir |
+| **Seleção** | Lista, data, caixa de marcar, opção única e texto longo usam o controle nativo com o desenho de `globals.css`: 42 px, canto de 10 px. Marcado: meia-noite com sinal âmbar (claro) e âmbar com sinal meia-noite (escuro). Dentro de um grupo, cada opção é uma caixa inteira clicável. A lista aberta só muda onde o navegador tem `appearance: base-select`; o calendário é o do navegador |
+| **Envio de formulário** | Botão do tamanho do texto (mínimo 180 px); largura toda só no celular e nas telas de acesso |
 | **Painel** | Opaco, borda fina, canto de 14 px |
 | **Tabela** | Cabeçalho fixo, linha de 44 px, número alinhado à direita, ordenação, filtro e colunas ajustáveis. Linha com problema mostra o selo de aviso |
 | **Selo "conferido"** | Gota com sinal âmbar (símbolo da marca) ao lado de cada lançamento que passou nas travas |
@@ -143,7 +145,9 @@ Limites para implementar:
 ## 11 Movimento
 
 - Entradas e saídas de 150 a 250 ms. Brilho discreto em foco e em estado de sucesso.
-- Nada de movimento contínuo no sistema de trabalho.
+- Passar o mouse: cartões, botões e itens de menu saltam e a borda acende em âmbar (classe `salta`, 200 ms). Painel com tabela ou formulário não se mexe (pedido da usuária, 23/12/2026).
+- Nada de movimento contínuo no sistema de trabalho (a tela de carregamento é a exceção).
+- Site público: movimento contínuo permitido, sem botão de pausar (pedido da usuária, 22/12/2026).
 - Respeitar `prefers-reduced-motion`: sem animação, só mudança de estado.
 - Animação de carregamento da marca: a gota se desenha e o sinal âmbar aparece ao concluir (`MARCA-FROTTA.md`).
 

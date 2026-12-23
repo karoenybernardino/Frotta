@@ -1,20 +1,21 @@
-import { empresa, pendencias, secoes, type Entidade } from "@/lib/privacidade/politica";
+import { empresa, empresaCompleta, pendencias, secoes, type Entidade } from "@/lib/privacidade/politica";
 import { LinkAcessibilidade } from "@/ui/Acessibilidade";
 import { Painel } from "@/ui/Painel";
 import { SeletorTema } from "@/ui/SeletorTema";
 
 export function Politica({ entidade }: { entidade?: Entidade | null }) {
   const e = empresa();
-  // Sem entidade não há controlador definido: também é rascunho.
-  const rascunho = !entidade || pendencias(e, entidade).length > 0;
+  // Sem entidade é a versão geral: rascunho só enquanto faltam os dados da empresa.
+  const rascunho = entidade ? pendencias(e, entidade).length > 0 : !empresaCompleta(e);
   return (
     <main className="mx-auto grid max-w-[860px] gap-5 px-4 py-8">
       {rascunho && (
         <p role="note" className="rounded-[10px] border border-border-forte bg-surface-2 p-3 font-semibold">
-          {entidade ? "Rascunho, ainda não vigente." : "Rascunho, ainda não vigente. A versão de cada Prefeitura ou Câmara traz o nome e o encarregado dela."}
+          Rascunho, ainda não vigente.
         </p>
       )}
       <h1 className="text-[28px] leading-9">Política de privacidade do FROTTA</h1>
+      {!entidade && <p>Esta é a versão geral. A de cada Prefeitura ou Câmara traz o nome e o encarregado dela.</p>}
       {secoes(e, entidade).map((s) => (
         <Painel key={s.titulo} className="grid gap-3 p-5">
           <h2 className="text-lg">{s.titulo}</h2>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Botao } from "@/ui/Botao";
 import { Campo } from "@/ui/Campo";
+import { Escolha } from "@/ui/Escolha";
 import { Painel } from "@/ui/Painel";
 import { SeletorTema } from "@/ui/SeletorTema";
 
@@ -36,6 +37,45 @@ export default function PaginaDesign() {
           <Campo rotulo="Placa" placeholder="ABC1D23" dica="Sem traço, padrão antigo ou Mercosul." />
           <Campo rotulo="Hodômetro" defaultValue="48210" erro="O hodômetro é menor que o último registrado (48.950 km). Confira o painel do veículo." />
         </div>
+      </Painel>
+
+      <Painel aria-labelledby="t-selecoes" className="grid gap-4 p-5">
+        <h2 id="t-selecoes" className="text-lg leading-[26px]">Seleções e formulário</h2>
+        <form action="/design" className="grid gap-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Escolha rotulo="Documento" name="documento" defaultValue="">
+              <option value="">Escolha</option>
+              <option value="1">Termo de cessão, 2026/014 v1</option>
+              <option value="2">Autorização de viagem, 2026/022 v2</option>
+              <option value="3">Laudo de vistoria, 2026/031 v1</option>
+            </Escolha>
+            <Campo rotulo="Assinar até" name="prazo" type="date" />
+          </div>
+          <fieldset className="grid gap-2">
+            <legend className="text-xs font-semibold">Quem assina</legend>
+            <div className="flex flex-wrap gap-2">
+              <label className="inline-flex items-center gap-2 text-[13px]"><input type="checkbox" name="assinantes" defaultChecked />Marta Alves</label>
+              <label className="inline-flex items-center gap-2 text-[13px]"><input type="checkbox" name="assinantes" />João Sousa</label>
+              <label className="inline-flex items-center gap-2 text-[13px]"><input type="checkbox" name="assinantes" disabled />Sem acesso</label>
+            </div>
+          </fieldset>
+          <fieldset className="grid gap-2">
+            <legend className="text-xs font-semibold">Urgência</legend>
+            <div className="flex flex-wrap gap-2">
+              <label className="inline-flex items-center gap-2 text-[13px]"><input type="radio" name="urgencia" defaultChecked />Normal</label>
+              <label className="inline-flex items-center gap-2 text-[13px]"><input type="radio" name="urgencia" />Urgente</label>
+            </div>
+          </fieldset>
+          <label className="grid gap-1.5 text-xs font-semibold">
+            Recado
+            <textarea name="recado" rows={3} />
+          </label>
+          <label className="grid gap-1.5 text-xs font-semibold">
+            Anexo
+            <input type="file" name="anexo" />
+          </label>
+          <Botao type="submit" variante="destaque" className="min-h-12 text-sm">Enviar para assinatura</Botao>
+        </form>
       </Painel>
     </main>
   );
