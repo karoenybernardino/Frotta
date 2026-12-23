@@ -14,6 +14,7 @@ function Cookies() {
     <div id="cookies" popover="auto" role="dialog" aria-labelledby="h-cookies" className="cookies">
       <h2 id="h-cookies">Preferências de cookies</h2>
       <p>O FROTTA não usa cookie de propaganda nem de medição de visitas.</p>
+      <p>O mapa de demonstração busca as ruas no serviço OpenFreeMap, que recebe o endereço de internet do seu aparelho.</p>
       <dl>
         <dt>Necessários (sempre ativos)</dt>
         <dd>Mantêm o acesso ao sistema e encerram a sessão após 30 minutos sem uso.</dd>

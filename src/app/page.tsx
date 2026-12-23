@@ -3,8 +3,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ARTIGOS } from "@/lib/blog";
 import { Icone, type NomeIcone } from "@/ui/Icone";
+import { MapaDemo } from "./MapaDemo";
 import { MenuSite } from "./MenuSite";
 import { RodapeSite } from "./SiteBase";
+
+// Só o que a Frota ao vivo faz de verdade (decisões 0008 e 0013).
+const MAPA = [
+  ["A garagem registra a saída", "O guarda anota o veículo, o motorista e o hodômetro. A viagem começa aí."],
+  ["O celular envia a posição", "Só durante a viagem, com o app do FROTTA aberto e a tela ligada. O motorista vê o aviso na tela."],
+  ["O gestor acompanha no mapa", "Atualiza a cada 15 segundos: andando, parado ou sem sinal há mais de 5 minutos. Cada responsável vê a sua secretaria."],
+  ["A entrada encerra o envio", "Depois do retorno o sistema não recebe mais posição. As posições são apagadas em 90 dias."],
+];
 
 export const metadata: Metadata = {
   title: "FROTTA: gestão de frota para Prefeituras e Câmaras do Ceará",
@@ -198,6 +207,19 @@ export default function Pagina() {
             <ol className="caminho">
               {CAMINHO.map(([t, d, codigo]) => <li key={t}><h3>{t}</h3><p>{d}</p>{codigo && <code>{codigo}</code>}</li>)}
             </ol>
+          </div>
+        </section>
+
+        <section className="sec noite" id="mapa" aria-labelledby="h-mapa">
+          <div className="in">
+            <h2 id="h-mapa">Veja onde a frota está, enquanto ela roda</h2>
+            <p className="lead">Demonstração com veículos inventados. No sistema, cada carro aparece onde o celular do motorista está.</p>
+            <div className="dois meio mapa-bloco">
+              <MapaDemo />
+              <ol className="passos-mapa">
+                {MAPA.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}
+              </ol>
+            </div>
           </div>
         </section>
 
