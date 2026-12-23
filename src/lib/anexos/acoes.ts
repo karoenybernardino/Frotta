@@ -10,11 +10,14 @@ export type Estado = { erro?: string; ok?: string } | undefined;
 
 // O dono de cada arquivo é conferido pelo banco (app.pode_anexar).
 const QUEM_ENVIA = ["administrador", "gestor_geral"];
+const TAMBEM_ENVIA: Record<string, string[]> = { abastecimento_estrada: ["motorista"], nota_posto: ["fiscal_contrato"] };
+const quemEnvia = (dono: string) => [...QUEM_ENVIA, ...(Object.hasOwn(TAMBEM_ENVIA, dono) ? TAMBEM_ENVIA[dono]! : [])];
+const donoDe = (pedido: unknown) => esquemaEnvio.safeParse(pedido).data?.dono ?? "";
 const FALHOU = { erro: "Não foi possível enviar o arquivo. Tente de novo." };
 
 // Passo 1: endereço assinado para o navegador mandar direto ao Storage (o RLS decide).
 export async function prepararEnvio(pedido: unknown, tamanho: number) {
-  const pessoa = await exigirPapel(...QUEM_ENVIA);
+  const pessoa = await exigirPapel(...quemEnvia(donoDe(pedido)));
   const dados = esquemaEnvio.safeParse(pedido);
   const regra = dados.success ? regraDe(dados.data.dono, dados.data.categoria) : undefined;
   if (!regra) return FALHOU;
@@ -28,7 +31,7 @@ export async function prepararEnvio(pedido: unknown, tamanho: number) {
 
 // Passo 2: o servidor lê o que chegou. Só vira anexo se o conteúdo passar.
 export async function concluirEnvio(pedido: unknown, caminho: string): Promise<Estado> {
-  const pessoa = await exigirPapel(...QUEM_ENVIA);
+  const pessoa = await exigirPapel(...quemEnvia(donoDe(pedido)));
   const dados = esquemaEnvio.safeParse(pedido);
   const regra = dados.success ? regraDe(dados.data.dono, dados.data.categoria) : undefined;
   const [pasta, arquivo, ...resto] = String(caminho).split("/");
@@ -65,7 +68,8 @@ export async function concluirEnvio(pedido: unknown, caminho: string): Promise<E
 }
 
 export async function removerAnexo(_: Estado, formData: FormData): Promise<Estado> {
-  await exigirPapel(...QUEM_ENVIA);
+  // Quem pode remover cada anexo é o banco que decide.
+  await exigirPapel(...QUEM_ENVIA, ...Object.values(TAMBEM_ENVIA).flat());
   const dados = esquemaRemocao.safeParse(Object.fromEntries(formData));
   if (!dados.success) return { erro: dados.error.issues[0]!.message };
   const { id, motivo } = dados.data;

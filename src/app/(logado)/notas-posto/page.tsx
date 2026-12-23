@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { exigirPapel } from "@/lib/acesso/sessao";
 import { br, um } from "@/lib/frota/comum";
 import { registrarNota } from "@/lib/requisicoes/acoes";
 import { clienteSessao } from "@/lib/supabase/servidor";
+import { Anexos } from "@/ui/Anexos";
 import { Cabecalho } from "@/ui/Cabecalho";
 import { Campo } from "@/ui/Campo";
 import { Escolha } from "@/ui/Escolha";
@@ -14,7 +16,7 @@ export const metadata: Metadata = { title: "Notas do posto · FROTTA" };
 
 const reais = (v: string | number) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-export default async function NotasPosto() {
+export default async function NotasPosto({ searchParams }: { searchParams: Promise<{ anexos?: string }> }) {
   const pessoa = await exigirPapel("fiscal_contrato", "gestor_geral", "controle_interno", "administrador");
   const supabase = (await clienteSessao())!;
   const [notas, postos] = await Promise.all([
@@ -26,6 +28,8 @@ export default async function NotasPosto() {
     supabase.from("fornecedores").select("id, nome").eq("tipo", "posto").order("nome"),
   ]);
   if (notas.error || postos.error) throw new Error("Não foi possível carregar as notas.");
+  const { anexos } = await searchParams;
+  const escolhida = notas.data.find((n) => n.id === anexos);
   const pode = pessoa.papeis.some((p) => p === "fiscal_contrato" || p === "gestor_geral");
 
   return (
@@ -73,6 +77,7 @@ export default async function NotasPosto() {
                   <th scope="col">Valor no sistema</th>
                   <th scope="col">Diferença</th>
                   <th scope="col">Situação</th>
+                  <th scope="col">Comprovante</th>
                 </tr>
               </thead>
               <tbody>
@@ -91,6 +96,11 @@ export default async function NotasPosto() {
                     <td>
                       <Situacao nivel={n.situacao === "conferida" ? "ok" : "erro"} texto={n.situacao === "conferida" ? "Confere" : "Diverge"} />
                     </td>
+                    <td>
+                      <Link href={`/notas-posto?anexos=${n.id}`} className="underline">
+                        {pode ? "Anexar ou ver" : "Ver"}<span className="sr-only">: nota {n.numero}</span>
+                      </Link>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -98,6 +108,12 @@ export default async function NotasPosto() {
           </div>
         )}
       </Painel>
+      {escolhida && (
+        <>
+          <p className="font-semibold">Nota {escolhida.numero}</p>
+          <Anexos dono="nota_posto" donoId={escolhida.id} podeEnviar={pode} />
+        </>
+      )}
     </>
   );
 }

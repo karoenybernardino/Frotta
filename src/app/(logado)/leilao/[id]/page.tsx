@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { excluirProcesso } from "@/lib/acesso/excluir";
 import { exigirPapel } from "@/lib/acesso/sessao";
 import { hoje } from "@/lib/entidade/regras";
 import { br } from "@/lib/frota/comum";
-import { avaliarProcesso, leiloarProcesso } from "@/lib/ocorrencias/acoes";
+import { avaliarProcesso, editarProcesso, leiloarProcesso } from "@/lib/ocorrencias/acoes";
 import { MOTIVOS_LEILAO } from "@/lib/ocorrencias/ocorrencias";
 import { decimal2 } from "@/lib/painel/painel";
 import { clienteSessao } from "@/lib/supabase/servidor";
 import { Anexos } from "@/ui/Anexos";
 import { Cabecalho, LINK_NORMAL } from "@/ui/Cabecalho";
 import { Campo } from "@/ui/Campo";
+import { CampoSenha } from "@/ui/CampoSenha";
+import { Escolha } from "@/ui/Escolha";
 import { Formulario } from "@/ui/Formulario";
 import { Painel } from "@/ui/Painel";
 
@@ -87,6 +90,38 @@ export default async function Processo({ params }: { params: Promise<{ id: strin
         </p>
       )}
       <Anexos dono="processo_baixa" donoId={p.id} podeEnviar={gestor} />
+      {gestor && !p.leilao_data && (
+        <>
+          <details>
+            <summary className="cursor-pointer text-[13px] underline">Alterar o laudo</summary>
+            <Painel aria-label="Alterar o laudo" className="mt-3 p-5">
+              <Formulario acao={editarProcesso} botao="Salvar alteração">
+                <input type="hidden" name="id" value={p.id} />
+                <div className="grid gap-4 min-[700px]:grid-cols-3">
+                  <Escolha rotulo="Motivo" name="motivo" required defaultValue={p.motivo}>
+                    {Object.entries(MOTIVOS_LEILAO).map(([k, r]) => (
+                      <option key={k} value={k}>
+                        {r}
+                      </option>
+                    ))}
+                  </Escolha>
+                  <Campo rotulo="Número do laudo" name="laudo" required maxLength={30} defaultValue={p.laudo_numero} />
+                  <Campo rotulo="Data do laudo" name="data" type="date" max={p.avaliacao_data ?? dia} required defaultValue={p.laudo_data} />
+                </div>
+              </Formulario>
+            </Painel>
+          </details>
+          <details>
+            <summary className="cursor-pointer text-[13px] underline">Excluir processo</summary>
+            <Painel aria-label="Excluir processo" className="mt-3 p-5">
+              <Formulario acao={excluirProcesso} botao="Excluir" variante="normal" linha>
+                <input type="hidden" name="id" value={p.id} />
+                <CampoSenha rotulo="Sua senha" name="senha" autoComplete="current-password" required />
+              </Formulario>
+            </Painel>
+          </details>
+        </>
+      )}
     </>
   );
 }

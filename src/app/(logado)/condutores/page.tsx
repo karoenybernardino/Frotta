@@ -17,6 +17,7 @@ export default async function Condutores() {
   const { data, error } = await (await clienteSessao())!
     .from("condutores")
     .select("id, nome, matricula, vinculo, cpf_meio, cnh_final, cnh_categoria, cnh_validade, cursos, ativo, unidades(nome)")
+    .is("excluido_em", null)
     .order("nome")
     // shortcut: 500 condutores; mais que isso pede busca (9d).
     .limit(500);

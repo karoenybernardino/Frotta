@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigirPapel } from "@/lib/acesso/sessao";
+import { excluirCondutor } from "@/lib/acesso/excluir";
 import { dataHora } from "@/lib/auditoria/auditoria";
 import { registrarTermoCondutor } from "@/lib/condutores/acoes";
 import { cnhPorFinal, cpfPorMeio, CURSOS, situacaoCnh, VINCULOS } from "@/lib/condutores/condutores";
@@ -10,6 +11,7 @@ import { br, um } from "@/lib/frota/comum";
 import { clienteSessao } from "@/lib/supabase/servidor";
 import { Anexos } from "@/ui/Anexos";
 import { Cabecalho, LINK_NORMAL, LINK_PRINCIPAL } from "@/ui/Cabecalho";
+import { CampoSenha } from "@/ui/CampoSenha";
 import { Documentos } from "@/ui/Documentos";
 import { Formulario } from "@/ui/Formulario";
 import { Historico } from "@/ui/Historico";
@@ -29,6 +31,7 @@ export default async function Condutor({ params, searchParams }: { params: Promi
     .from("condutores")
     .select("id, nome, matricula, vinculo, cpf_meio, cnh_final, cnh_categoria, primeira_habilitacao, cnh_validade, cursos, termo_assinado_em, ativo, usuario_id, unidades(nome)")
     .eq("id", id)
+    .is("excluido_em", null)
     .maybeSingle();
   if (error) throw new Error("Não foi possível carregar o condutor.");
   if (!c) notFound();
@@ -122,6 +125,18 @@ export default async function Condutor({ params, searchParams }: { params: Promi
 
       <Documentos dono="condutor" donoId={id} podeGerar={verDocumentos} titulo="Ficha do condutor em PDF" />
       {verDocumentos && <Anexos dono="condutor" donoId={id} podeEnviar={gestor} />}
+      {gestor && (
+        <details>
+          <summary className="cursor-pointer text-[13px] underline">Excluir condutor</summary>
+          <Painel aria-label="Excluir condutor" className="mt-3 grid gap-3 p-5">
+            <p className="text-[13px]">O cadastro sai das listas e o login de motorista é desligado. As viagens já feitas continuam no histórico.</p>
+            <Formulario acao={excluirCondutor} botao="Excluir" variante="normal" linha>
+              <input type="hidden" name="id" value={id} />
+              <CampoSenha rotulo="Sua senha" name="senha" autoComplete="current-password" required />
+            </Formulario>
+          </Painel>
+        </details>
+      )}
       <Historico ids={[id]} />
     </>
   );
