@@ -143,6 +143,7 @@ Limites para implementar:
 ## 11 Movimento
 
 - Entradas e saídas de 150 a 250 ms. Brilho discreto em foco e em estado de sucesso.
+- Passar o mouse: cartões, botões e itens de menu saltam e a borda acende em âmbar (classe `salta`, 200 ms). Painel com tabela ou formulário não se mexe (pedido da usuária, 23/12/2026).
 - Nada de movimento contínuo no sistema de trabalho (a tela de carregamento é a exceção).
 - Site público: movimento contínuo permitido, sem botão de pausar (pedido da usuária, 22/12/2026).
 - Respeitar `prefers-reduced-motion`: sem animação, só mudança de estado.
