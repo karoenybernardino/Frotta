@@ -101,7 +101,7 @@ export function secoes(e: Empresa, entidade?: Entidade | null): Secao[] {
         "Posto e oficina: veem só as requisições e os pedidos deles.",
         "Conferência de documento: quem tem o código impresso vê o nome, o cargo e a data de quem assinou.",
         "Equipe do FROTTA: cuida do cadastro do cliente e dos chamados. Para entrar no ambiente da entidade, precisa da autorização do administrador, por até 24 horas, com registro.",
-        "Empresas que hospedam o sistema: Supabase (banco de dados e arquivos, em São Paulo) e Vercel (hospedagem). São empresas estrangeiras. Se houver acesso ou cópia fora do Brasil, valem o art. 33 da LGPD e a Resolução CD/ANPD 19/2024.",
+        "Empresas que hospedam o sistema: Supabase (banco de dados e arquivos, em São Paulo) e Vercel (hospedagem). São empresas estrangeiras. O fundo de ruas do mapa vem do OpenFreeMap: o aparelho de quem abre a Frota ao vivo pede a ele os pedaços do mapa da área na tela, o que revela o IP e a área vista, sem nome, placa ou posição exata. Se houver acesso ou cópia fora do Brasil, valem o art. 33 da LGPD e a Resolução CD/ANPD 19/2024.",
         "Autoridades: quando a lei ou uma ordem judicial obrigar.",
       ],
       paragrafos: ["Não vendemos dados nem os usamos para propaganda."],

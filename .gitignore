@@ -1,5 +1,7 @@
 node_modules/
 .next/
+# copiado de node_modules no build (scripts/copiar-mapa.mjs)
+public/maplibre/
 out/
 coverage/
 *.tsbuildinfo

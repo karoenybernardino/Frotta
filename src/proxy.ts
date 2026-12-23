@@ -63,7 +63,7 @@ export async function proxy(req: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
+      source: "/((?!_next/static|_next/image|favicon.ico|maplibre/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
       // Pré-carregamento do Next não conta como uso.
       missing: [
         { type: "header", key: "next-router-prefetch" },

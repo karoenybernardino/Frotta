@@ -14,5 +14,5 @@ test("em desenvolvimento libera eval, que o Next usa no recarregamento", () => {
 
 test("o Supabase entra só pela origem, e endereço inválido é ignorado", () => {
   expect(politicaCsp("n", { dev: false, supabaseUrl: "https://x.supabase.co/rest/v1" })).toContain("connect-src 'self' https://x.supabase.co");
-  expect(politicaCsp("n", { dev: false, supabaseUrl: "não é url" })).toContain("connect-src 'self';");
+  expect(politicaCsp("n", { dev: false, supabaseUrl: "não é url" })).toContain("connect-src 'self' https://tiles.openfreemap.org;");
 });

@@ -18,6 +18,8 @@ Data: 18/12/2026. Situação: aceita (decisão do dono). Realiza a Frota ao vivo
 
 ## Mapa sem fundo de ruas
 
+> Substituído em 23/12/2026 pela [decisão 0013](0013-mapa-com-ruas.md).
+
 O desenho dos veículos, dos postos e do rastro é nosso (SVG), sem serviço de mapa e sem biblioteca nova. O servidor de blocos do OpenStreetMap não é para uso comercial, e um fundo de ruas precisa de um provedor com plano gratuito para isso (regra 8, e decisão nova pela regra 4). Fica para depois: trocar o desenho por Leaflet ou MapLibre com um provedor aprovado. Nenhuma coordenada vai a terceiro.
 
 ## Limites do PWA (honestos)
