@@ -113,6 +113,7 @@ test.describe("trilha com banco", () => {
   test("quem não é administrador nem controle interno não abre a trilha", async ({ page }) => {
     await entrar(page, operador);
     await expect(page).toHaveURL(/\/inicio$/);
+    await aceitar(page);
     await page.goto("/administracao/auditoria");
     await expect(page).toHaveURL(/\/inicio$/);
   });
