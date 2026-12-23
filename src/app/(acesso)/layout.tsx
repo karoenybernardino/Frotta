@@ -16,7 +16,7 @@ export default function LayoutAcesso({ children }: { children: ReactNode }) {
           <LinkAcessibilidade />
         </div>
       </div>
-      <div className="w-full rounded-[14px] border border-border bg-surface p-6 min-[901px]:max-w-[440px] min-[901px]:justify-self-end min-[901px]:p-9">{children}</div>
+      <div className="acesso w-full rounded-[14px] border border-border bg-surface p-6 min-[901px]:max-w-[440px] min-[901px]:justify-self-end min-[901px]:p-9">{children}</div>
     </main>
   );
 }

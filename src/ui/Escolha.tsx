@@ -11,7 +11,7 @@ export function Escolha({ rotulo, dica, children, ...props }: SelectHTMLAttribut
       <select
         id={id}
         aria-describedby={dica ? `${id}-texto` : undefined}
-        className="min-h-[42px] w-full rounded-[10px] border border-border-forte bg-surface px-3 text-text hover:border-muted"
+        className="w-full min-w-0"
         {...props}
       >
         {children}
