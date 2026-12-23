@@ -96,6 +96,7 @@ Toda entrada nova exige uma decisão em `docs/decisoes/`.
 |---|---|---|---|---|---|
 | Supabase | Banco, login, arquivos (Storage, decisão 0004) | Todos os dados do sistema | São Paulo (`sa-east-1`) | 2 | **Revisar DPA e transferência internacional** |
 | Vercel | Hospedagem e funções | Dados em trânsito, logs técnicos | São Paulo (`gru1`) para funções; **onde ficam os logs: não verificado** | 0 | **Revisar DPA** |
+| OpenFreeMap | Fundo de ruas do mapa (decisão 0013) | IP do gestor e área do mapa vista | Exterior; **local e retenção não verificados** | 0 | **Conferir antes do dado real** |
 | E-mail transacional (a escolher) | Recuperação de senha e avisos | E-mail e texto curto | A verificar | 2 | A escolher |
 | Provedor de WhatsApp (a escolher) | Alertas opcionais | Telefone e texto do alerta | A verificar | 9c | A escolher |
 | OpenStreetMap Nominatim (decisão 0007) | Achar a latitude e a longitude do posto pelo endereço | Só o endereço do posto (pessoa jurídica) e o IP do servidor; nenhum dado pessoal | A verificar | 8h | Aceito; uso manual e raro, 1 pedido por segundo |

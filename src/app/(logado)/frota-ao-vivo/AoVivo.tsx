@@ -2,15 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { carregarFrota, carregarRastro } from "@/lib/frota/acoes-ao-vivo";
-import { consumoBaixo, projetar, SITUACAO, TELA, type Consumo, type Ponto, type Veiculo } from "@/lib/frota/ao-vivo";
+import { consumoBaixo, SITUACAO, type Consumo, type Ponto, type Veiculo } from "@/lib/frota/ao-vivo";
 import { Escolha } from "@/ui/Escolha";
 import { Painel } from "@/ui/Painel";
+import { MapaRuas, type Posto } from "./MapaRuas";
 
 const COR = { andando: "text-sucesso", parado: "text-info", sem_sinal: "text-erro" } as const;
 const hora = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Fortaleza" }) : "nunca");
 const num = (n: number | null, casas = 1) => (n === null ? "—" : n.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas }));
-
-type Posto = { id: string; nome: string; latitude: number; longitude: number };
 
 export function AoVivo({ inicial, consumo, postos, secretarias }: { inicial: Veiculo[]; consumo: Consumo[]; postos: Posto[]; secretarias: Record<string, string> }) {
   const [todos, setFrota] = useState(inicial);
@@ -40,18 +39,12 @@ export function AoVivo({ inicial, consumo, postos, secretarias }: { inicial: Vei
     };
   }, [escolhido, todos]);
 
-  const comPosicao = frota.filter((v): v is Veiculo & { latitude: number; longitude: number } => v.latitude !== null && v.longitude !== null);
+  const comPosicao = useMemo(() => frota.filter((v): v is Veiculo & Ponto => v.latitude !== null && v.longitude !== null), [frota]);
   const trilha = useMemo(() => (escolhido ? rastro : []), [escolhido, rastro]);
   const seguido = seguir ? comPosicao.find((v) => v.veiculo_id === escolhido) : undefined;
-  // Seguindo, o desenho fica centrado no veículo escolhido (área de uns 500 m).
-  const projecao = useMemo(
-    () => projetar(seguido ? [{ latitude: seguido.latitude, longitude: seguido.longitude }] : [...comPosicao.map((v) => ({ latitude: v.latitude, longitude: v.longitude })), ...postos, ...trilha]),
-    [seguido, comPosicao, postos, trilha],
-  );
   const semSinal = frota.filter((v) => v.situacao === "sem_sinal").length;
   const km = frota.reduce((s, v) => s + v.km_hoje, 0);
   const abaixo = consumo.filter(consumoBaixo).length;
-  const linha = trilha.map((p) => projecao(p)).map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
 
   return (
     <>
@@ -82,41 +75,13 @@ export function AoVivo({ inicial, consumo, postos, secretarias }: { inicial: Vei
           <h2 id="av-mapa" className="text-lg">
             Mapa
           </h2>
-          <svg viewBox={`0 0 ${TELA.largura} ${TELA.altura}`} role="img" aria-label={`Mapa esquemático com ${frota.length} veículos em viagem`} className="w-full rounded-[10px] border border-border bg-surface-2">
-            {postos.map((p) => {
-              const { x, y } = projecao(p);
-              return (
-                <g key={p.id} transform={`translate(${x} ${y})`} className="text-muted">
-                  <rect x={-6} y={-6} width={12} height={12} fill="currentColor" />
-                  <title>{`Posto: ${p.nome}`}</title>
-                </g>
-              );
-            })}
-            {linha && <polyline points={linha} fill="none" stroke="currentColor" strokeWidth={3} className="text-accent-text" strokeLinejoin="round" />}
-            {comPosicao.map((v) => {
-              const { x, y } = projecao(v);
-              return (
-                <g key={v.viagem_id} style={{ transform: `translate(${x}px, ${y}px)`, transition: "transform 15s linear" }} className={`${COR[v.situacao]} motion-reduce:transition-none`}>
-                  {v.situacao === "andando" ? (
-                    <polygon points="0,-14 10,10 0,5 -10,10" fill="currentColor" transform={`rotate(${v.direcao ?? 0})`} />
-                  ) : v.situacao === "parado" ? (
-                    <circle r={9} fill="currentColor" />
-                  ) : (
-                    <path d="M-9,-9 L9,9 M9,-9 L-9,9" stroke="currentColor" strokeWidth={5} />
-                  )}
-                  <text y={-18} textAnchor="middle" fontSize={20} fill="currentColor" className="font-semibold">
-                    {v.veiculo.split(",")[0]}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
+          <MapaRuas frota={comPosicao} postos={postos} trilha={trilha} seguido={seguido} />
           {comPosicao.length === 0 && postos.length === 0 && (
             <p role="status" className="font-semibold">
-              O mapa está vazio porque nenhum veículo em viagem enviou posição e nenhum posto tem localização cadastrada.
+              Ainda não há o que marcar: nenhum veículo em viagem enviou posição e nenhum posto tem localização cadastrada.
             </p>
           )}
-          <p className="text-sm text-muted">Mapa esquemático, sem fundo de ruas (decisão 0008). Quadrado: posto. Seta: andando. Círculo: parado. X: sem sinal. A posição atualiza a cada 15 segundos.</p>
+          <p className="text-sm text-muted">Quadrado: posto. Triângulo: andando. Círculo: parado. X: sem sinal. A posição atualiza a cada 15 segundos.</p>
         </Painel>
 
         <Painel aria-labelledby="av-lista">

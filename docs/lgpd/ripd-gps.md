@@ -28,7 +28,7 @@ Finalidade: prevenir fraude e comprovar o gasto público com combustível (contr
 - Posição vai ao servidor por HTTPS, só a do momento; não fica no aparelho nem no banco. A conta da distância é feita na função `registrar_presenca_posto`.
 - Acesso: gestor, controle interno e o próprio motorista; mesmas regras de RLS das demais tabelas; registro de acesso na trilha de auditoria.
 - Retenção: posição bruta, no máximo 1 hora (na prática, não é gravada). Distância e resultado ficam com o registro de presença por 5 anos, igual à prestação de contas.
-- Operador: Supabase (banco) e Vercel (aplicação), já listados no pacote de LGPD. Nenhum serviço de mapa (decisão 0006).
+- Operador: Supabase (banco) e Vercel (aplicação), já listados no pacote de LGPD. Nenhum serviço de mapa no posto (decisão 0006); a Frota ao vivo pede o fundo de ruas ao OpenFreeMap (decisão 0013).
 
 ## 5. Riscos e medidas
 

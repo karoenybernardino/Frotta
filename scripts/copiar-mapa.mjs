@@ -1,0 +1,5 @@
+// O worker do mapa é servido pelo próprio site: assim a CSP não precisa liberar blob: nem CDN.
+import { copyFileSync, mkdirSync } from "node:fs";
+
+mkdirSync("public/maplibre", { recursive: true });
+for (const f of ["maplibre-gl-worker.mjs", "maplibre-gl-shared.mjs"]) copyFileSync(`node_modules/maplibre-gl/dist/${f}`, `public/maplibre/${f}`);

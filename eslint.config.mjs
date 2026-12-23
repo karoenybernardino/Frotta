@@ -23,5 +23,6 @@ export default defineConfig([
     },
   },
   // docs/telas são quadros de referência em HTML, fora do app.
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "docs/**", "marca/**", ".claude/**"]),
+  globalIgnores([".next/**",
+    "public/maplibre/**", "out/**", "build/**", "next-env.d.ts", "docs/**", "marca/**", ".claude/**"]),
 ]);
