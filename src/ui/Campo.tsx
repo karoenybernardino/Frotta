@@ -1,4 +1,5 @@
 import { useId, type InputHTMLAttributes } from "react";
+import { EntradaData } from "./EntradaData";
 
 type Props = InputHTMLAttributes<HTMLInputElement> & {
   rotulo: string;
@@ -12,12 +13,13 @@ export function Campo({ rotulo, dica, erro, id, className = "", ...props }: Prop
   const idCampo = id ?? gerado;
   const idTexto = `${idCampo}-texto`;
   const texto = erro ?? dica;
+  const Entrada = props.type === "date" || props.type === "month" ? EntradaData : "input";
   return (
     <div className={`flex min-w-0 flex-col gap-1.5 ${className}`}>
       <label htmlFor={idCampo} className="text-xs leading-4 font-semibold text-text">
         {rotulo}
       </label>
-      <input
+      <Entrada
         id={idCampo}
         aria-invalid={erro ? true : undefined}
         aria-describedby={texto ? idTexto : undefined}

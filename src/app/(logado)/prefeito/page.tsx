@@ -7,7 +7,7 @@ import { diasParaPrazo, mesPedido, nomeMes } from "@/lib/fechamento/fechamento";
 import { br } from "@/lib/frota/comum";
 import { definirPortal } from "@/lib/gestao/acoes";
 import { custosVeiculos, fimDoMes, inicioDoMes } from "@/lib/gestao/dados";
-import { naFrota, ocioso, somaTotal, total } from "@/lib/gestao/gestao";
+import { antieconomico, diasParado, naFrota, ocioso, somaTotal, total } from "@/lib/gestao/gestao";
 import { decimal1, porSecretaria, reaisInteiros, ultimosMeses, variacao } from "@/lib/painel/painel";
 import { relatorioPortal } from "@/lib/relatorios/gestao";
 import { prazoDeEnvio } from "@/lib/sim/prazo";
@@ -49,6 +49,12 @@ export default async function Prefeito() {
   const custo = totais.at(-1)!;
   const delta = variacao(String(custo), String(totais.at(-2)!));
   const ativos = frota.filter(naFrota);
+  const soma = (campo: "combustivel" | "manutencao" | "locacao" | "despesas") => frota.reduce((t, l) => t + Number(l[campo]), 0);
+  const km = frota.reduce((t, l) => t + Number(l.km), 0);
+  const nome = (l: (typeof frota)[number]) => `${l.placa ?? l.modelo} · ${l.secretaria ?? "Sem secretaria"}`;
+  const caros = [...frota].filter((l) => total(l) > 0).sort((a, b) => total(b) - total(a)).slice(0, 5);
+  const parados = frota.filter((l) => ocioso(l, dia)).sort((a, b) => diasParado(b, dia) - diasParado(a, dia));
+  const leilao = frota.filter(antieconomico);
   const s = (sim.data as Sim[])[0];
   const secretarias = porSecretaria(frota.map((l) => ({ secretaria: l.secretaria ?? "", valor: total(l).toFixed(2) })));
   const maior = Math.max(...totais, 1);
@@ -69,10 +75,14 @@ export default async function Prefeito() {
         {[
           ["Custo da frota", `R$ ${reaisInteiros(String(custo))}`, delta === null ? nomeMes(mes) : `${decimal1(Math.abs(delta))}% ${delta < 0 ? "menos" : "mais"} que no mês anterior`],
           ["Veículos em uso", `${ativos.filter((l) => l.situacao === "1").length} de ${ativos.length}`, "da frota"],
-          ["Ociosos", String(frota.filter((l) => ocioso(l, dia)).length), "sem uso há mais de 30 dias"],
+          ["Ociosos", String(parados.length), "sem uso há mais de 30 dias"],
           ["Alertas graves", s?.total_graves == null ? "sem dado" : String(s.total_graves), s?.conferido_em ? `em ${br(s.conferido_em)}` : "o gestor ainda não conferiu"],
+          ["Combustível", `R$ ${reaisInteiros(String(soma("combustivel")))}`, nomeMes(mes)],
+          ["Manutenção", `R$ ${reaisInteiros(String(soma("manutencao")))}`, nomeMes(mes)],
+          ["Locação e outras despesas", `R$ ${reaisInteiros(String(soma("locacao") + soma("despesas")))}`, nomeMes(mes)],
+          ["Custo por km", km > 0 ? `R$ ${(custo / km).toFixed(2).replace(".", ",")}` : "sem dado", `${reaisInteiros(String(km))} km rodados`],
         ].map(([rotulo, numero, nota]) => (
-          <div key={rotulo} className="salta grid min-w-0 gap-1 rounded-[14px] border border-border bg-surface p-4">
+          <div key={rotulo} className="grid min-w-0 gap-1 rounded-[14px] border border-border bg-surface p-4">
             <dt className="text-xs font-semibold text-muted">{rotulo}</dt>
             <dd className="text-2xl font-semibold tabular-nums">{numero}</dd>
             <dd className="text-xs text-muted">{nota}</dd>
@@ -151,6 +161,32 @@ export default async function Prefeito() {
             <p className="p-5 text-muted">{s?.conferido_em ? "Nenhum alerta grave." : "Aparecem depois que o gestor abrir o Início."}</p>
           )}
         </Painel>
+      </div>
+
+      <div className="grid items-start gap-4 min-[960px]:grid-cols-3">
+        {[
+          { id: "t-caros", titulo: "Veículos que mais custam", vazio: "Nenhum custo lançado no mês.", itens: caros.map((l) => [nome(l), `R$ ${reaisInteiros(String(total(l)))}`]) },
+          { id: "t-parados", titulo: "Parados há mais tempo", vazio: "Nenhum veículo ocioso.", itens: parados.slice(0, 5).map((l) => [nome(l), `${diasParado(l, dia)} dias`]) },
+          { id: "t-leilao", titulo: "Gastando demais em conserto", vazio: "Nenhum veículo antieconômico.", itens: leilao.slice(0, 5).map((l) => [nome(l), `R$ ${reaisInteiros(String(l.manutencao_ano))} no ano`]) },
+        ].map((q) => (
+          <Painel key={q.id} aria-labelledby={q.id}>
+            <h2 id={q.id} className="border-b border-border p-4 text-lg">
+              {q.titulo}
+            </h2>
+            {q.itens.length === 0 ? (
+              <p className="p-5 text-muted">{q.vazio}</p>
+            ) : (
+              <ul className="text-[13px]">
+                {q.itens.map(([rotulo, valor]) => (
+                  <li key={rotulo} className="flex justify-between gap-3 border-b border-border p-3 last:border-0">
+                    <span>{rotulo}</span>
+                    <b className="whitespace-nowrap tabular-nums">{valor}</b>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Painel>
+        ))}
       </div>
 
       <Painel aria-labelledby="t-evolucao">

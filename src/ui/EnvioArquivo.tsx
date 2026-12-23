@@ -68,9 +68,15 @@ export function EnvioArquivo({
       if (fim?.erro) return falhou(fim.erro, false);
       setFase({ nome: "parado" });
       router.refresh();
+      return true;
     } catch {
       falhou("Não foi possível enviar.");
     }
+  }
+
+  // Um por vez; no primeiro que falhar, para e mostra o erro dele.
+  async function enviarTodos(arquivos: File[]) {
+    for (const a of atual ? arquivos.slice(0, 1) : arquivos) if (!(await enviar(a))) return;
   }
 
   return (
@@ -84,8 +90,7 @@ export function EnvioArquivo({
       onDrop={(e) => {
         e.preventDefault();
         setArrastando(false);
-        const arquivo = e.dataTransfer.files[0];
-        if (arquivo && fase.nome !== "enviando") enviar(arquivo);
+        if (fase.nome !== "enviando") void enviarTodos([...e.dataTransfer.files]);
       }}
     >
       <label htmlFor={id} className="text-xs leading-4 font-semibold">
@@ -106,18 +111,19 @@ export function EnvioArquivo({
       <input
         id={id}
         type="file"
+        multiple={!atual}
         accept={regra.tipos.join(",")}
         aria-describedby={`${id}-dica`}
         disabled={fase.nome === "enviando"}
         className="w-full text-xs file:mr-2 file:min-h-9 file:rounded-[10px] file:border file:border-border-forte file:bg-transparent file:px-3 file:text-text"
         onChange={(e) => {
-          const arquivo = e.target.files?.[0];
+          const arquivos = [...(e.target.files ?? [])];
           e.target.value = "";
-          if (arquivo) enviar(arquivo);
+          void enviarTodos(arquivos);
         }}
       />
       <p id={`${id}-dica`} className="text-xs leading-[18px] text-muted">
-        {dica ? `${dica} ` : ""}Até {tamanhoLegivel(regra.limite)}.{atual ? " Escolher outro troca o atual." : ""}
+        {dica ? `${dica} ` : ""}Até {tamanhoLegivel(regra.limite)}{atual ? ". Escolher outro troca o atual." : " cada. Pode escolher vários."}
       </p>
       <p role="status" className="text-xs tabular-nums">
         {fase.nome === "enviando" ? fase.texto : ""}
