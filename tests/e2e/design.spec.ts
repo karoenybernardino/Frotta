@@ -19,3 +19,19 @@ test("o foco do teclado fica visível no botão", async ({ page }) => {
   const contorno = await page.getByRole("button", { name: "Salvar" }).evaluate((b) => getComputedStyle(b).outlineStyle);
   expect(contorno).toBe("solid");
 });
+
+test("a caixa de marcar e a lista funcionam pelo teclado", async ({ page }) => {
+  await page.goto("/design");
+  const caixa = page.getByRole("checkbox", { name: "João Sousa" });
+  await caixa.focus();
+  await page.keyboard.press("Space");
+  await expect(caixa).toBeChecked();
+  expect((await caixa.boundingBox())!.width).toBeGreaterThanOrEqual(20);
+
+  const lista = page.getByRole("combobox", { name: "Documento" });
+  await lista.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(lista).toHaveValue("1");
+});
