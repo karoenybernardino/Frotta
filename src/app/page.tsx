@@ -6,6 +6,7 @@ import { Icone, type NomeIcone } from "@/ui/Icone";
 import { MapaDemo } from "./MapaDemo";
 import { MenuSite } from "./MenuSite";
 import { RodapeSite } from "./SiteBase";
+import { SeletorTema } from "@/ui/SeletorTema";
 
 // Só o que a Frota ao vivo faz de verdade (decisões 0008 e 0013).
 const VANTAGENS = ["Só durante a viagem", "Sem rastreador no veículo", "Cada secretaria vê a sua", "Posições apagadas em 90 dias"];
@@ -147,7 +148,6 @@ export default function Pagina() {
   const email = process.env.FROTTA_CONTATO_EMAIL;
   const zap = process.env.FROTTA_CONTATO_WHATSAPP?.replace(/\D/g, "");
   const temContato = Boolean(email || zap);
-  const temDemo = process.env.FROTTA_DEMO === "1"; // o mesmo que libera /demo (decisão 0012)
   const logo = <img src="/marca/frotta-logo-negativo.svg" alt="FROTTA" width={520} height={92} />;
 
   return (
@@ -160,6 +160,7 @@ export default function Pagina() {
           </nav>
           <div className="acoes">
             <a className="entrar" href="/entrar"><Icone nome="entrar" className="size-4" />Entrar</a>
+            <SeletorTema />
             {temContato && <a className="bt des demo" href="#contato">Pedir demonstração</a>}
             <MenuSite secoes={SECOES} />
           </div>
@@ -176,7 +177,6 @@ export default function Pagina() {
                 <a className="bt" href="#como">Ver como funciona</a>
                 {temContato && <a className="bt des" href="#contato">Pedir demonstração</a>}
               </div>
-              {temDemo && <a className="experimente" href="/demo">Experimentar sem senha, numa prefeitura fictícia</a>}
             </div>
             <div className="vitrine">
               <figure className="janela"><img src="/marca/site/site-inicio.jpg" width={1920} height={1200} alt="Tela inicial do FROTTA: a lista do que resolver no mês e a situação de cada tabela do SIM." /></figure>

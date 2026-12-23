@@ -53,7 +53,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
   .vidro{border:1px solid var(--border);border-radius:14px;background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(12px)}
   .realce{white-space:nowrap;background:linear-gradient(100deg,var(--ambar),color-mix(in srgb,var(--ambar) 55%,white));-webkit-background-clip:text;background-clip:text;color:transparent}
   @media(forced-colors:active){.realce{background:none;color:CanvasText}}
-  .experimente{display:inline-block;margin-top:14px;padding:4px 0;color:var(--accent-text);font-size:14px;text-underline-offset:4px;text-decoration:underline}
   .mais{margin-top:24px;font-size:14px}.mais a,.faq-lado a{color:var(--accent-text);text-decoration:underline;text-underline-offset:4px}
   .passos{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:passo}
   .passos li{padding:22px 20px;counter-increment:passo}
@@ -269,7 +268,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
 .site .mapa-demo{box-shadow:0 30px 60px -30px rgba(4,23,42,.45)}
 .site .mapa-demo .barra span{flex:0 1 340px;padding:3px 12px;border:1px solid var(--border);border-radius:999px;text-align:center}
 .site .mapa-demo .palco{position:relative;overflow:hidden}
-.site .mapa-demo .tela{height:460px}
+.site .mapa-demo{width:100%;max-width:520px;justify-self:center}
+.site .mapa-demo .tela{height:320px}
 .site .mapa-demo .radar{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,rgba(47,107,255,.28),transparent 45deg);animation:radar 6s linear infinite}
 .site .mapa-demo .radar.parado{animation-play-state:paused}
 @keyframes radar{to{transform:rotate(360deg)}}
@@ -278,4 +278,17 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
 .site .mapa-demo figcaption button{margin-left:0;min-height:28px;border-color:#6a93a8}
 .site .bolha-demo{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:#0b4a6f;color:#fff;font-weight:700;font-size:14px;box-shadow:0 0 0 7px rgba(11,74,111,.22)}
 .site .posto-demo{width:14px;height:14px;transform-origin:center;background:#b36a00;border:2px solid #fff;rotate:45deg}
-@media(max-width:560px){.site .mapa-demo .tela{height:360px}.site .mapa-demo figcaption{border-radius:14px}}
+@media(max-width:560px){.site .mapa-demo .tela{height:280px}.site .mapa-demo figcaption{border-radius:14px}}
+
+/* Degradê que corre no trecho em destaque e luz de fundo que se mexe (desligados com movimento reduzido) */
+.site .sec h2 em,.site .realce{background:linear-gradient(90deg,var(--accent-text) 0%,color-mix(in srgb,var(--accent-text) 55%,var(--ambar)) 25%,var(--accent-text) 50%,var(--accent-text) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.site .capa .realce{background-image:linear-gradient(90deg,var(--ambar) 0%,color-mix(in srgb,var(--ambar) 40%,white) 25%,var(--ambar) 50%,var(--ambar) 100%)}
+@media(prefers-reduced-motion:no-preference){
+  .site .sec h2 em,.site .realce{animation:brilho 6s linear infinite}
+  .site .luz{background-size:150% 150%;animation:deriva 18s ease-in-out infinite alternate}
+}
+@keyframes brilho{to{background-position:-200% 0}}
+@keyframes deriva{from{background-position:0 0}to{background-position:100% 100%}}
+@media(forced-colors:active){.site .sec h2 em,.site .realce{background:none;color:CanvasText}}
+.site .mapa-demo figcaption{gap:10px;padding:5px 8px 5px 12px;font-size:12px}
+.site .mapa-demo figcaption button{padding:0 10px}
