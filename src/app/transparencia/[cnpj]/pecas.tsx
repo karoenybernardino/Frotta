@@ -45,7 +45,7 @@ export function Numeros({ itens }: { itens: [string, string | number][] }) {
   return (
     <dl className="grid gap-3 min-[600px]:grid-cols-4">
       {itens.map(([rotulo, valor]) => (
-        <div key={rotulo} className="rounded-[14px] border border-border bg-surface p-4">
+        <div key={rotulo} className="salta rounded-[14px] border border-border bg-surface p-4">
           <dt className="text-xs text-muted">{rotulo}</dt>
           <dd className="text-2xl font-semibold tabular-nums">{valor}</dd>
         </div>

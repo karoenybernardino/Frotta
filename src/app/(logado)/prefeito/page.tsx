@@ -72,7 +72,7 @@ export default async function Prefeito() {
           ["Ociosos", String(frota.filter((l) => ocioso(l, dia)).length), "sem uso há mais de 30 dias"],
           ["Alertas graves", s?.total_graves == null ? "sem dado" : String(s.total_graves), s?.conferido_em ? `em ${br(s.conferido_em)}` : "o gestor ainda não conferiu"],
         ].map(([rotulo, numero, nota]) => (
-          <div key={rotulo} className="grid min-w-0 gap-1 rounded-[14px] border border-border bg-surface p-4">
+          <div key={rotulo} className="salta grid min-w-0 gap-1 rounded-[14px] border border-border bg-surface p-4">
             <dt className="text-xs font-semibold text-muted">{rotulo}</dt>
             <dd className="text-2xl font-semibold tabular-nums">{numero}</dd>
             <dd className="text-xs text-muted">{nota}</dd>
