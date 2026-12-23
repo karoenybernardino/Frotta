@@ -301,7 +301,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
 /* Aplicativo: o passo da vez vira cartão e o celular preso ao lado troca de tela */
 .site .jornada{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;margin-top:24px}
 .site .jornada ol{list-style:none;margin:0;padding:0}
-.site .jornada li{display:flex;align-items:center;min-height:62vh}
+.site .jornada li{display:flex;align-items:center;min-height:max(200px,30vh)}
 .site .jornada .cartao{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 18px;padding:26px 28px;border:1px solid transparent;border-radius:22px;transition:background-color .35s,border-color .35s,box-shadow .35s}
 .site .jornada .cartao span{grid-row:1/span 2;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--border-forte);border-radius:50%;font:600 17px/1 var(--font-barlow),sans-serif;transition:background-color .35s}
 .site .jornada h3{font-size:21px;line-height:28px;color:var(--text-muted)}
@@ -310,7 +310,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 100px; }
 .site .jornada .vez .cartao span{background:var(--ambar);border-color:var(--ambar);color:var(--petroleo)}
 .site .jornada .vez h3{color:var(--text)}
 .site .jornada .preso{position:sticky;top:calc(var(--topo) + 16px);align-self:start;display:grid;justify-items:center}
-.site .jornada .preso .fone{display:grid;width:min(290px,calc((100vh - var(--topo) - 48px)/2))}
+.site .jornada .preso .fone{display:grid;width:min(260px,calc((100vh - var(--topo) - 48px)/2))}
 .site .jornada .preso .fone div{grid-area:1/1;opacity:0;translate:24px 0;transition:opacity .45s,translate .45s}
 .site .jornada .preso .fone div.vez{opacity:1;translate:0}
 .site .jornada .preso img{display:block;width:100%;height:auto}
